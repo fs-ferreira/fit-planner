@@ -1,0 +1,155 @@
+/* A janela modal mantém os controles reais visíveis e inertes durante o guia. */
+html:has(#guide[open]) { overflow: hidden; }
+
+#guide {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: clip;
+}
+
+#guide::backdrop { background: transparent; }
+
+.guide-highlight {
+  position: absolute;
+  border-radius: var(--radius-lg);
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 150vmax rgb(4 7 12 / 72%);
+  pointer-events: none;
+}
+
+.guide-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: min(410px,100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--dialog);
+  box-shadow: 0 16px 48px #0005;
+}
+
+.guide-card::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  transform: translate(-50%,-50%) rotate(var(--angle));
+}
+
+.guide-card[data-arrow=top]::before { left: var(--pointer); top: 0; --angle: 45deg; }
+.guide-card[data-arrow=bottom]::before { left: var(--pointer); top: 100%; --angle: 225deg; }
+.guide-card[data-arrow=left]::before { left: 0; top: var(--pointer); --angle: -45deg; }
+.guide-card[data-arrow=right]::before { left: 100%; top: var(--pointer); --angle: 135deg; }
+
+.guide-top,.guide-actions,.guide-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.guide-top { justify-content: space-between; }
+.guide-label {
+  color: var(--accent);
+  font-size: var(--small);
+  font-weight: var(--bold);
+}
+
+#guide-skip {
+  color: var(--gray);
+  margin-right: calc(-1 * var(--space-2));
+}
+
+#guide-progress {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+#guide-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+#guide-progress .filled { background: var(--accent); }
+
+.guide-copy {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#guide-title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+#guide-description {
+  margin: var(--space-2) 0 0;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+.guide-actions { margin-top: var(--space-6); }
+
+#guide-count {
+  color: var(--gray);
+  margin-right: auto;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-actions svg { width: var(--icon-sm); }
+
+@media (max-width: 455px), (max-height: 540px) {
+  .guide-card { padding: var(--space-3) var(--space-4) var(--space-4); }
+  #guide-progress { margin: var(--space-2) 0 var(--space-3); }
+  #guide-title { font-size: 20px; }
+  #guide-description { font-size: 15px; line-height: 1.4; }
+  .guide-actions { margin-top: var(--space-4); }
+  .guide-actions button { --button-size: var(--size-md); padding-inline: var(--space-3); }
+}
+
+@media (max-width: 390px) {
+  #guide-prev span { display: none; }
+}
+
+@media (max-height: 540px) {
+  .guide-card { padding-block: var(--space-2) var(--space-3); }
+  #guide-progress { margin: var(--space-1) 0 var(--space-2); }
+  #guide-description { margin-top: var(--space-1); }
+  .guide-actions { margin-top: var(--space-2); }
+}
+
+@media (max-height: 400px) {
+  .guide-card { width: min(520px,100% - 24px); }
+  #guide-progress { display: none; }
+  #guide-title { font-size: 18px; }
+  #guide-description { font-size: 14px; }
+}
+
+/* Reserva espaço ao lado das setas entre as duas colunas. */
+@media (min-width: 901px) {
+  .guide-card { width: min(410px,50vw - 64px); }
+}
+
+@media (forced-colors: active) {
+  .guide-highlight { outline-color: Highlight; }
+  .guide-card { border-color: CanvasText; }
+}

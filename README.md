@@ -1,0 +1,190 @@
+# Fit Planner
+
+Abra [index.html](index.html) no navegador. O Fit Planner funciona offline, sem instalação ou servidor. Se copiar o painel, leve também as pastas `assets/`, `js/` e `styles/` ao lado do HTML. Os treinos salvos ficam no armazenamento do navegador. Mudar o caminho do arquivo pode mudar o acesso a esses dados.
+
+O treino inicial usa bicicleta ergométrica, colchonete e barra com até 10 kg em anilhas.
+
+## Página inicial
+
+Escolha **Abrir Planner** para montar um treino ou **Guia rápido** para conhecer as ferramentas. Em **Treino atual**, os cartões mostram o formato, a quantidade de exercícios e a duração de cada seção do último plano aplicado. O tempo total soma as duas seções, sem a preparação. Clique em **Warmup** ou **WOD** para abrir o cronômetro e use **Iniciar** quando estiver pronto.
+
+Clique na marca **Fit Planner** para voltar ao início. Se houver uma contagem em andamento, ela ficará pausada. As alterações do Planner só aparecem nos cartões depois de **Aplicar**.
+
+## Guia rápido
+
+Na primeira entrada no Planner, o guia abre automaticamente se você ainda não o viu. Use **Próximo** e **Voltar** ou as setas **→** e **←**. Para sair a qualquer momento, escolha **Pular guia** ou pressione **Esc**.
+
+Depois de pular ou concluir, use **Ajuda (?)** ao lado do som para rever o guia. Abrir a ajuda durante o treino pausa a contagem. Ao sair, você volta à mesma aba e pode usar **Continuar** para retomar. A preferência do guia fica em `hyrox-guide-v1`, separada dos treinos.
+
+## Meus treinos
+
+Cada treino reúne **Warmup e WOD**, com os formatos, tempos, níveis, exercícios, intervalos, metas e pesos de cada seção.
+
+1. Monte o treino no **Planner**, clique em **Salvar**, dê um nome e confirme. Use nomes distintos para identificar os treinos.
+2. Abra **Meus treinos** pelo botão de pasta, que mostra o nome do treino em edição. Use **Carregar** para trazer as duas seções ao Planner. Se houver alterações pendentes que ainda não foram salvas, confirme a substituição ou cancele para guardá-las antes.
+3. Faça as alterações e escolha **Salvar → Atualizar** para substituir o treino em edição. Escolha **Salvar como novo** para criar uma cópia com outro nome.
+4. Na lista, use o lápis para renomear ou a lixeira para excluir. A exclusão pede confirmação e mantém o conteúdo aberto no Planner e nos cronômetros.
+
+**Aplicar** envia as duas seções do Planner aos cronômetros e guarda o plano de execução. **Salvar** grava uma versão na biblioteca. São ações independentes. **Descartar** volta ao último plano aplicado e preserva a biblioteca. Os dados ficam neste navegador, sem sincronização entre dispositivos.
+
+## Escolher o formato
+
+No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das abas, identificado pelo relógio e pelo lápis. Passe o mouse sobre cada formato ou use **Tab** para ler a descrição. Escolha um formato, ajuste os campos e clique em **Concluir**. **Aplicar** salva as duas seções juntas. Alterar uma seção reinicia o cronômetro dela.
+
+| Formato | Configuração e execução |
+|---|---|
+| AMRAP | Defina a duração e faça o máximo de voltas possível. |
+| For Time | Complete a sequência uma vez dentro do limite e descanse pelo tempo restante. |
+| EMOM | Escolha o total de minutos. Faça a etapa destacada no início de cada minuto e descanse até a próxima. A lista recomeça ao chegar ao fim. |
+| Tabata | Oito ciclos de 20 s de esforço e 10 s de descanso. O painel alterna as etapas automaticamente e usa as cargas configuradas. As metas originais ficam salvas para os outros formatos. |
+| Chipper | Percorra a sequência uma vez. Complete a meta de cada exercício antes de passar ao próximo. |
+| RFT | Defina o número de voltas e um único limite de tempo para completar todas elas. |
+| Ladder | Escolha repetições ou peso e informe a progressão, como `21-15-9` ou `2,5-5-7,5`. O painel exibe todos os valores juntos. Siga um por volta, da esquerda para a direita. A progressão vale para todos os níveis que usam a unidade escolhida. Para peso, ative a carga nesses exercícios. |
+| Death By… | Defina o limite em minutos. A cada minuto, repita toda a sequência. A meta de cada exercício começa em 1 e sobe uma unidade por minuto. Se não conseguir completar, descanse até o fim. |
+
+Em EMOM e Tabata, o exercício de intervalo ocupa uma etapa própria antes de cada exercício. Em Ladder e Death By…, ele conserva a meta configurada.
+
+Para ajustar minutos, segundos ou voltas, digite o valor ou use os botões **−** e **+**. As setas do teclado também funcionam quando o campo está em foco.
+
+Abra **Níveis** no mesmo diálogo para renomear, adicionar ou remover níveis da seção. Cada novo nível copia os valores do último para você ajustar. Mantenha ao menos um nível e use nomes distintos.
+
+## Configurar as metas
+
+1. No **Planner**, escolha **Warmup** ou **WOD**.
+2. Em **Sequência**, clique na meta com o ícone de lápis. O intervalo em destaque também permite edição.
+3. Em **Contar por**, escolha segundos, metros, calorias ou repetições uma vez por exercício e seção. Preencha a meta de cada nível. Use números inteiros positivos para repetições.
+4. Ative **Peso** para preencher as cargas e escolha **kg** ou **lbs** para todos os níveis. Aceita-se vírgula ou ponto decimal. Deixe o campo vazio para um nível sem carga. Desativar o peso e concluir remove todas as cargas do exercício naquela seção.
+5. Trocar a unidade preserva os números digitados. Se um plano antigo misturar unidades, confira os valores anteriores no editor e escolha a unidade comum antes de aplicar.
+6. Use **Concluir** para atualizar o rascunho do exercício e **Aplicar** para salvar as duas seções neste navegador. **Cancelar** fecha a edição atual. **Descartar** cancela as alterações pendentes das duas seções.
+
+Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, use **8 repetições com 4 kg** no nível Iniciante e **12 repetições com 8 kg** no Avançado.
+
+## Montar a sequência
+
+- Escolha **Todos**, **CrossFit** ou **HYROX**. Combine a modalidade com uma categoria e uma busca por nome ou equipamento. Experimente `corrida`, `pular corda`, `barra`, `argolas` ou `kettlebell`.
+- O catálogo mostra apenas os exercícios disponíveis na seção atual. **Limpar** remove os filtros e a busca. Um clique no nome apenas seleciona ou desmarca a linha.
+- Arraste um exercício do catálogo até a **Sequência**. A linha colorida indica a posição de entrada. Solte no início, entre duas estações ou no fim. Para reordenar, arraste a estação dentro da sequência.
+- A **Sequência** tem altura fixa e rolagem própria. O título e o intervalo ficam visíveis enquanto você percorre os exercícios. Ao arrastar, aproxime o ponteiro da borda superior ou inferior da lista para rolar até outra posição.
+- Em telas de toque, arraste pelo puxador de seis pontos. Para rolar a página entre as listas, aproxime o ponteiro da borda da janela. Soltar fora das listas ou pressionar **Esc** cancela o arraste.
+- Para usar os botões centrais, selecione uma linha. **Enviar** acrescenta o exercício ao fim da sequência. **Devolver** o retira. As outras duas setas sobem ou descem a estação selecionada uma posição.
+- Pelo teclado, use **Tab** para focar o exercício e **Enter** ou **Espaço** para selecioná-lo. Com a linha em foco, **Alt + →** envia, **Alt + ←** devolve e **Alt + ↑** ou **Alt + ↓** reordena.
+- Para devolver um exercício, também é possível arrastá-lo da sequência para o catálogo. As metas e cargas são mantidas. O exercício reaparece se corresponder aos filtros atuais. Use **Desfazer** logo após a devolução para recuperar a posição original.
+- O botão de repetição define o intervalo opcional. Ao trocar o intervalo, o anterior ocupa o lugar do exercício escolhido. O intervalo fica fixo durante a reordenação. O ícone de repetição riscado o mantém como estação, enquanto arrastá-lo ao catálogo ou usar **Devolver** o retira da montagem. Mantenha pelo menos um exercício além do intervalo.
+- O ponto na aba Planner indica alterações pendentes. Você pode alternar entre as seções durante a edição. Ao recarregar, o navegador recupera a última montagem salva. Se a gravação falhar, os rascunhos ficam disponíveis até você recarregar ou fechar a página.
+- Clique em **Aplicar** para salvar a ordem de cada seção. As telas de Warmup e WOD exibem a sequência salva.
+
+## Catálogo e metas iniciais
+
+O Planner oferece 60 exercícios. O filtro **CrossFit** reúne 56 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
+
+As metas são sugestões editáveis para Warmup e WOD. As cargas começam em branco. As referências do catálogo são a [prova HYROX](https://hyrox.com/the-fitness-race/), a [biblioteca de movimentos do CrossFit](https://www.crossfit.com/crossfit-movements) e treinos publicados, incluindo [bicicleta ergométrica](https://www.crossfit.com/240313), [SkiErg](https://www.crossfit.com/231117), [Reverse Lunge](https://www.crossfit.com/231229), [Bent-Over Row](https://games.crossfit.com/workouts/open/2026/2?division=12&scaled=2) e [variações de Burpee](https://www.crossfit.com/workout/2025).
+
+| Exercício | Modalidade | Categorias | Warmup | WOD · Iniciante / Avançado |
+|---|---|---|---:|---:|
+| Stationary Bike | CrossFit | Lower Body, Cardio | 20 s | 4 / 7 cal |
+| Running | CrossFit / HYROX | Lower Body, Cardio | 100 m | 200 / 400 m |
+| Jump Rope (Single-Under) | CrossFit | Lower Body, Cardio | 15 rep. | 30 / 60 rep. |
+| SkiErg | CrossFit / HYROX | Upper Pull, Full Body, Cardio | 50 m | 150 / 250 m |
+| Sled Push | HYROX | Lower Body, Upper Push, Full Body | 5 m | 10 / 20 m |
+| Sled Pull | HYROX | Lower Body, Upper Pull, Full Body | 5 m | 10 / 20 m |
+| Burpee Broad Jump | HYROX | Lower Body, Upper Push, Full Body, Cardio | 2 m | 5 / 10 m |
+| Rowing | CrossFit / HYROX | Lower Body, Upper Pull, Full Body, Cardio | 50 m | 150 / 250 m |
+| Farmer’s Carry | CrossFit / HYROX | Lower Body, Full Body | 10 m | 20 / 40 m |
+| Sandbag Lunge | HYROX | Lower Body, Full Body | 5 m | 10 / 20 m |
+| Wall Ball | CrossFit / HYROX | Lower Body, Upper Push, Full Body | 4 rep. | 8 / 12 rep. |
+| Air Bike | CrossFit | Lower Body, Upper Pull, Upper Push, Cardio | 15 s | 5 / 10 cal |
+| Shuttle Run | CrossFit | Lower Body, Cardio | 20 m | 60 / 100 m |
+| Double-Under | CrossFit | Lower Body, Cardio | 5 rep. | 10 / 20 rep. |
+| Reverse Lunge | CrossFit | Lower Body | 4 rep. | 8 / 12 rep. |
+| Air Squat | CrossFit | Lower Body | 6 rep. | 12 / 18 rep. |
+| Front Squat | CrossFit | Lower Body | 4 rep. | 6 / 10 rep. |
+| Back Squat | CrossFit | Lower Body | 4 rep. | 6 / 10 rep. |
+| Walking Lunge | CrossFit | Lower Body | 6 rep. | 10 / 16 rep. |
+| Box Step-Up | CrossFit | Lower Body | 4 rep. | 10 / 16 rep. |
+| Box Jump | CrossFit | Lower Body, Cardio | 3 rep. | 6 / 10 rep. |
+| Deadlift | CrossFit | Lower Body, Full Body | 4 rep. | 6 / 10 rep. |
+| Bent-Over Row | CrossFit | Upper Pull | 4 rep. | 8 / 12 rep. |
+| Pull-Up | CrossFit | Upper Pull | 2 rep. | 4 / 8 rep. |
+| Ring Row | CrossFit | Upper Pull | 4 rep. | 8 / 12 rep. |
+| Push-Up | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
+| Knee Push-Up | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
+| Bench Press | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
+| Strict Press | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
+| Push Press | CrossFit | Lower Body, Upper Push, Full Body | 4 rep. | 8 / 12 rep. |
+| Parallel Bar Dip | CrossFit | Upper Push | 3 rep. | 6 / 10 rep. |
+| No-Jump Burpee | CrossFit | Full Body, Cardio | 2 rep. | 4 / 6 rep. |
+| Burpee | CrossFit | Lower Body, Upper Push, Full Body, Cardio | 2 rep. | 5 / 8 rep. |
+| Thruster | CrossFit | Lower Body, Upper Push, Full Body | 4 rep. | 6 / 10 rep. |
+| Kettlebell Swing | CrossFit | Lower Body, Full Body | 5 rep. | 10 / 15 rep. |
+| Dumbbell Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
+| Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 5 / 8 rep. |
+| Medicine Ball Slam | CrossFit | Full Body, Cardio | 4 rep. | 8 / 12 rep. |
+| Burpee Box Jump-Over | CrossFit | Lower Body, Upper Push, Full Body, Cardio | 2 rep. | 4 / 8 rep. |
+| Overhead Squat | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
+| Pistol Squat | CrossFit | Lower Body | 2 rep. | 4 / 8 rep. |
+| Dumbbell Front-Rack Lunge | CrossFit | Lower Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Dumbbell Deadlift | CrossFit | Lower Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Sumo Deadlift High Pull | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 / 10 rep. |
+| Toes-to-Bar | CrossFit | Upper Pull, Full Body | 2 rep. | 5 / 10 rep. |
+| Chest-to-Bar Pull-Up | CrossFit | Upper Pull | 2 rep. | 4 / 8 rep. |
+| Rope Climb | CrossFit | Upper Pull, Full Body | 1 rep. | 1 / 2 rep. |
+| Bar Muscle-Up | CrossFit | Upper Pull, Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
+| Ring Muscle-Up | CrossFit | Upper Pull, Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
+| Knees-to-Elbows | CrossFit | Upper Pull, Full Body | 3 rep. | 6 / 10 rep. |
+| Handstand Push-Up | CrossFit | Upper Push, Full Body | 1 rep. | 3 / 6 rep. |
+| Wall Walk | CrossFit | Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
+| Ring Dip | CrossFit | Upper Push | 2 rep. | 4 / 8 rep. |
+| Push Jerk | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 5 / 8 rep. |
+| Clean and Jerk | CrossFit | Lower Body, Upper Pull, Upper Push, Full Body | 2 rep. | 4 / 6 rep. |
+| Power Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 2 rep. | 4 / 6 rep. |
+| Hang Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 / 9 rep. |
+| Dumbbell Thruster | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
+| Medicine Ball Clean | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
+| Handstand Walk | CrossFit | Upper Push, Full Body | 2 m | 5 / 10 m |
+
+Cada segmento preenchido representa um exercício selecionado que trabalha aquela categoria. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
+
+No Warmup inicial, use a barra vazia em Bent-Over Row e Thruster. Faça No-Jump Burpee sem flexão no Warmup e no WOD. Ao contar repetições de Reverse Lunge, cada passo para trás vale uma repetição.
+
+## Usar o cronômetro
+
+Os padrões editáveis são **Warmup** em RFT com duas voltas em até oito minutos e **WOD** em AMRAP de 20 minutos.
+
+Com intervalo, faça o exercício destacado antes de cada item. Na montagem inicial, pedale antes de Reverse Lunge, Bent-Over Row, No-Jump Burpee e Thruster, nessa ordem. Cada meta de Stationary Bike vale por trecho. Some a meta à leitura atual do visor da bicicleta. Sem intervalo, percorra a lista uma vez por volta.
+
+- Defina o tempo total da seção no **Planner**. O relógio principal e a barra de progresso cobrem todas as voltas. Em EMOM, Death By… e Tabata, os segundos da etapa aparecem junto à instrução. EMOM e Death By… usam minutos inteiros. Tabata dura quatro minutos.
+- **Iniciar** começa uma preparação de dez segundos. Depois, o relógio segue automaticamente até 00:00 em todos os formatos. O painel emite bipes durante a preparação e nos dez segundos finais, além dos sinais de início, transição e fim.
+- Use **Pausar**, **Continuar** e **Reiniciar** para controlar o cronômetro. Trocar de aba no painel pausa a contagem.
+- Use o cabeçalho para silenciar os avisos, mudar o tema ou entrar em tela cheia. O navegador salva as preferências de tema separadamente.
+
+## Manutenção
+
+O [index.html](index.html) contém a estrutura das telas e o modelo de ações dos diálogos. Os scripts clássicos carregam na ordem indicada no fim do arquivo para permitir a abertura por `file://`. O [app.js](js/app.js) conecta a navegação, o Planner e a execução.
+
+| Para alterar | Arquivos |
+| --- | --- |
+| Exercícios, categorias e ícones | [exercises.js](js/data/exercises.js) e [icons.js](js/data/icons.js) |
+| Regras dos formatos, progressão e tempo das etapas | [formats.js](js/model/formats.js) |
+| Validação, intervalo e armazenamento | [plans.js](js/model/plans.js) |
+| Biblioteca de treinos com nome | [armazenamento](js/model/library.js) e [interface](js/components/library.js) |
+| Rascunhos e aplicação das duas seções | [planner.js](js/planner.js) |
+| Cronômetros e instruções de execução | [workout.js](js/workout.js) |
+| Filtros e esforço por categoria | [catalog.js](js/components/catalog.js) |
+| Sequência, arraste e metas na tela | [sequence.js](js/components/sequence.js), [transfer.js](js/components/transfer.js), [reorder.js](js/components/reorder.js) e [targets.js](js/components/targets.js) |
+| Diálogos e seletores | [ui.js](js/components/ui.js), [choice.js](js/components/choice.js), [format-editor.js](js/components/format-editor.js) e [target-editor.js](js/components/target-editor.js) |
+| Tema, áudio e tela cheia | [toolbar.js](js/components/toolbar.js) |
+| Página inicial e resumo do treino | [home.js](js/components/home.js), [home.css](styles/home.css) e [imagem do banner](assets/treino.png) |
+| Guia rápido | [preferência](js/model/guide.js), [passos e navegação](js/components/guide.js) e [estilos](styles/guide.css) |
+| Sistema de design | [Guia de componentes](DESIGN.md), [valores do tema](styles/tokens.css), [controles](styles/controls.css) e [painéis](styles/surfaces.css) |
+| Estilos da sequência e de cada tela | [sequence.css](styles/sequence.css), [planner.css](styles/planner.css), [editors.css](styles/editors.css), [library.css](styles/library.css) e [workout.css](styles/workout.css) |
+| Ajustes para diferentes larguras | [layout.css](styles/layout.css) e [responsive.css](styles/responsive.css) |
+
+Ao incluir um exercício, escolha um identificador estável em `exercises.js`. Esse identificador liga o catálogo aos planos salvos. O componente `createSequence` recebe os controles de edição no Planner e exibe a mesma sequência em modo de leitura no Warmup e no WOD.
+
+Para verificar as regras de treino e a navegação, execute `node --test tests/model.test.js tests/navigation.test.js` na pasta do projeto com Node.js 22 ou superior. Os testes usam armazenamento em memória. O uso do painel dispensa o Node.js.
+
+## Créditos dos ícones
+
+Os ícones de categoria usam Hugeicons Free. A licença MIT está em [icons.js](js/data/icons.js).
+
+Stationary Bike usa o ícone *Fitness Bicycle 1* de [Streamline Ultimate Free](https://www.streamlinehq.com/discover/ultimate). Thruster usa uma adaptação de *Weightlifting*, da coleção [Streamline Guidance](https://site.streamlinehq.com/set/guidance), com a barra acima da cabeça. Ambos usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

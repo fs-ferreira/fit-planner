@@ -1,0 +1,197 @@
+/* A marca é o caminho de volta em todas as seções. */
+#home-tab {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline-offset: 3px;
+}
+
+header:has(nav[hidden]) {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto;
+}
+
+#home {
+  width: min(92vw,1420px);
+  margin: clamp(20px,3.5vh,48px) auto;
+}
+
+.home-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+  background: #090a0c;
+  color: white;
+  min-height: clamp(390px,54vh,610px);
+  padding: clamp(32px,5vh,80px) 5%;
+}
+
+.home-banner img {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 0;
+  width: 65%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 34%;
+  mask-image: linear-gradient(to right,transparent,#000 42%);
+}
+
+.home-banner::after {
+  content: '';
+  position: absolute;
+  right: 3%;
+  bottom: 0;
+  width: 7%;
+  height: 22%;
+  transform: skew(-26deg);
+  background: linear-gradient(90deg,var(--primary) 0 10%, transparent 10% 19%,var(--primary) 19% 43%, transparent 43% 52%,var(--primary) 52%);
+}
+
+.home-intro h1 {
+  font-size: clamp(56px,min(5.6vw,10vh),100px);
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+
+.home-intro em { color: var(--primary); }
+.home-intro p {
+  color: #d0d3d8;
+  font-size: clamp(16px,1.35vw,21px);
+  line-height: 1.5;
+  max-width: min(41vw,26em);
+  margin: var(--space-5) 0 clamp(24px,4vh,44px);
+  text-wrap: pretty;
+}
+
+.home-intro button { padding-inline: var(--space-5); }
+.home-intro .primary { gap: var(--space-4); }
+.home-intro .secondary { border-color: #66696e; background: #17191cbf; }
+.home-intro .secondary > svg { color: inherit; }
+.home-intro .secondary:hover { background: #282b30; border-color: #ddd; }
+.home-intro .secondary:focus-visible { outline-color: white; }
+
+/* A foto tem fundo escuro mesmo quando a página usa o tema claro. */
+html:not(.light).contrast .home-intro em { color: var(--accent); }
+.light:not(.contrast) .home-intro em { color: color-mix(in srgb,var(--primary) 40%,white); }
+
+.home-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: clamp(24px,4vh,48px) 0 var(--space-4);
+}
+
+.home-heading h2 {
+  margin: 0;
+  font-size: clamp(22px,2vw,32px);
+  letter-spacing: -.03em;
+}
+
+.home-heading > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--gray);
+  font-weight: var(--semibold);
+}
+
+.home-heading svg { width: var(--icon-sm); }
+
+.home-sessions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--space-5);
+}
+
+.home-session {
+  text-align: left;
+  border-radius: var(--radius-panel);
+  border-color: var(--line);
+  background: var(--surface);
+  padding: clamp(20px,3.5vh,36px) clamp(20px,2.2vw,36px);
+  gap: clamp(14px,1.5vw,26px);
+}
+
+.home-session:hover {
+  border-color: var(--accent-border);
+  background: color-mix(in srgb,var(--accent) 5%,var(--surface));
+}
+
+.session-symbol {
+  display: grid;
+  place-items: center;
+  width: clamp(52px,4.8vw,80px);
+  aspect-ratio: 1;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: var(--radius-lg);
+  flex: none;
+}
+
+.session-symbol svg { width: 55%; height: 55%; }
+.session-info { display: grid; gap: var(--space-1); margin-right: auto; }
+.session-info strong { font-size: clamp(21px,1.85vw,30px); letter-spacing: -.025em; }
+.session-summary { color: var(--gray); font-size: clamp(14px,1.15vw,18px); font-weight: 500; }
+.session-time { font-size: clamp(24px,2.2vw,35px); font-weight: var(--bold); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.home-session > svg { color: var(--accent); width: 24px; height: 24px; }
+
+@media (min-width: 901px) and (max-height: 730px) {
+  #home { margin-block: 16px; }
+  .home-banner { padding-block: 26px; min-height: 51vh; }
+  .home-intro p { margin-block: 14px 20px; }
+  .home-heading { margin: 18px 0 12px; }
+  .home-session { padding-block: 16px; }
+}
+
+@media (max-width: 900px) {
+  .home-intro h1 { font-size: 6.2vw; }
+  .home-banner { min-height: 400px; padding-inline: 4%; }
+  .home-intro p { max-width: 44vw; }
+  .home-intro button { padding-inline: var(--space-3); }
+  .home-session { padding: 16px; gap: 12px; }
+  .home-sessions { gap: var(--space-3); }
+}
+
+@media (max-width: 740px) {
+  header:has(nav[hidden]) { height: 62px; }
+  #home { margin-block: 16px; }
+  .home-banner { min-height: 0; padding: min(43vw,260px) 6% 24px; }
+  .home-banner img {
+    width: 100%;
+    height: min(66vw,390px);
+    object-position: 50% 25%;
+    mask-image: linear-gradient(#000 36%,transparent 88%);
+  }
+  .home-banner::after { height: 50px; width: 38px; top: 0; right: 8%; }
+  .home-intro h1 { font-size: clamp(30px,9.7vw,60px); }
+  .home-intro p { max-width: 28em; font-size: 15px; margin: 12px 0 20px; }
+  .home-intro .buttons { gap: 8px; }
+  .home-intro button { padding-inline: 8px; gap: 6px; font-size: 14px; }
+  .home-intro .primary { gap: 8px; }
+  .home-heading { margin: 20px 0 12px; font-size: var(--small); }
+  .home-sessions { grid-template-columns: 1fr; }
+  .home-session { padding: 16px; border-radius: var(--radius-lg); }
+  .session-symbol { width: 46px; border-radius: var(--radius); }
+  .session-info strong { font-size: 19px; }
+  .session-time { font-size: 21px; }
+  .session-summary { font-size: var(--caption); }
+  .home-session > svg { width: var(--icon-sm); }
+}
+
+@media (max-width: 460px) {
+  .home-intro button { flex: auto; }
+}
+
+@media (max-width: 360px) {
+  .home-intro button svg,.home-session > svg { display: none; }
+  .home-session { padding: 12px; gap: 10px; }
+}

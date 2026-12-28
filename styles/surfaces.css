@@ -1,0 +1,131 @@
+.sheet,.editor,.popover {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.sheet {
+  min-width: 0;
+  padding: 0 2vw;
+}
+
+.editor,.popover {
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+}
+
+.editor {
+  background: var(--dialog);
+  width: 610px;
+  max-width: 94vw;
+  padding: clamp(16px,3vw,28px);
+  max-height: 92dvh;
+}
+
+.editor::backdrop { background: var(--backdrop); }
+
+.editor h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  font-size: clamp(20px,3vw,25px);
+  overflow-wrap: anywhere;
+}
+
+.editor .buttons {
+  justify-content: flex-end;
+  margin-top: var(--space-6);
+}
+
+.editor .buttons button {
+  min-width: 100px;
+  padding-inline: var(--space-5);
+}
+
+.note,.form-error,#unit-review {
+  font-size: var(--small);
+  line-height: 1.5;
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--gray);
+  margin-bottom: var(--space-4);
+}
+
+.form-error,#unit-review { color: var(--error); }
+.form-error:empty { display: none; }
+
+.badge {
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: var(--radius-panel);
+  color: var(--accent);
+  background: var(--tint);
+  font-size: var(--caption);
+  text-align: center;
+}
+
+.popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  background: var(--raised);
+  overflow: auto;
+  border-radius: var(--radius);
+}
+
+.format-tip {
+  z-index: 1;
+  pointer-events: none;
+  width: min(320px,calc(100vw - 32px));
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+.choice-menu {
+  padding: var(--space-1);
+  overflow-y: auto;
+}
+
+.choice-menu [role=option] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice-menu [role=option]:hover,.choice-menu .highlight {
+  background: var(--hover);
+}
+
+.choice-menu .highlight {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.choice-menu [aria-selected=true] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 650;
+}
+
+.choice-menu svg {
+  width: 17px;
+  height: 17px;
+  visibility: hidden;
+}
+
+.choice-menu [aria-selected=true] svg {
+  visibility: visible;
+}

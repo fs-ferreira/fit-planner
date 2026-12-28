@@ -1,0 +1,342 @@
+.interval {
+  background: color-mix(in srgb,var(--accent) 7%,transparent);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) 14px;
+  margin-bottom: var(--space-3);
+}
+
+.interval-title,.exercise-info {
+  display: flex;
+  align-items: center;
+}
+
+.interval:focus-visible { outline: var(--ring); outline-offset: -2px; }
+
+.interval-title {
+  gap: 7px;
+  color: var(--accent);
+  font-size: clamp(14px,1.2vw,22px);
+  font-weight: var(--bold);
+  margin-bottom: 9px;
+}
+
+.interval-title b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+#plan-interval .interval-title {
+  font-size: clamp(14px,1.1vw,18px);
+  flex-wrap: wrap;
+}
+
+#clear-interval { color: var(--accent); border-color: var(--accent-border); }
+
+.exercise-info {
+  gap: 1vw;
+  font-size: clamp(18px,1.65vw,36px);
+}
+
+.active #display .exercise-info {
+  font-size: clamp(19px,1.85vw,44px);
+}
+
+ol {
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  min-height: 8.4vh;
+  gap: 1vw;
+  font-size: clamp(18px,1.58vw,36px);
+  font-weight: var(--semibold);
+  padding: 6px 0;
+}
+
+.exercise {
+  background: var(--tint);
+  color: var(--accent);
+  padding: clamp(5px,.45vw,8px);
+  border-radius: var(--radius);
+  width: clamp(36px,3.4vw,66px);
+  height: auto;
+  flex: none;
+  stroke-width: 1.6;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+  line-height: 1.15;
+  font-weight: var(--bold);
+}
+
+.targets {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1) 7px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  max-width: 60%;
+}
+
+.target {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+  font-size: 1.1em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.target small {
+  color: var(--gray);
+  font-size: max(13px,.7em);
+  font-weight: var(--semibold);
+}
+
+.target:last-child:not(:only-child),.divider {
+  color: var(--accent);
+}
+
+.targets.loaded {
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.loaded .target {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.loaded:has(.target+.target) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(4.95em,1fr));
+  gap: var(--space-3);
+  position: relative;
+}
+
+.loaded:has(.target+.target)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: color-mix(in srgb,var(--gray) 28%,transparent);
+}
+
+.loaded .target:not(:only-child) {
+  flex-direction: column;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.loaded .target strong {
+  white-space: nowrap;
+}
+
+.weight {
+  display: inline-flex;
+  align-items: center;
+  gap: .32em;
+  font-size: max(14px,.76em);
+  font-weight: 650;
+  white-space: nowrap;
+  background: color-mix(in srgb,currentColor 9%,transparent);
+  padding: .18em .45em;
+  border-radius: 6px;
+}
+
+.weight svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2;
+}
+
+.target:only-child .weight {
+  color: var(--accent);
+  font-size: max(15px,.82em);
+}
+
+.target-editor {
+  --button-size: var(--size-md);
+  font-size: inherit;
+  background: color-mix(in srgb,var(--gray) 4%,transparent);
+  padding: 7px 9px;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 54%;
+}
+
+.target-editor .targets {
+  max-width: 100%;
+}
+
+.target-editor>svg {
+  color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+#sequence li,#planner .exercise-info {
+  font-size: clamp(16px,1.35vw,22px);
+  gap: 10px;
+}
+
+#sequence li {
+  min-height: clamp(64px,10vh,100px);
+}
+
+#sequence,#plan-interval {
+  container-type: inline-size;
+}
+
+#stations .current-step,.interval.current-step {
+  background: color-mix(in srgb,var(--accent) 13%,transparent);
+  box-shadow: inset 4px 0 var(--accent);
+  padding-left: var(--space-3);
+}
+
+#stations .pair b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#stations .loaded .target :is(strong,.weight) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.targets.pair {
+  display: grid;
+  grid-template-columns: repeat(var(--count),minmax(2em,auto)) auto;
+  align-items: center;
+  gap: 0;
+  font-size: 1.04em;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.pair b {
+  padding: 0 .4em;
+}
+
+.pair b+b {
+  border-left: 1px solid var(--line);
+}
+
+.pair b:last-of-type {
+  color: var(--accent);
+}
+
+.pair small {
+  color: var(--gray);
+  font-size: max(13px,.72em);
+  text-align: left;
+  font-weight: var(--semibold);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pair svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+
+.pair-load {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  background: color-mix(in srgb,var(--accent) 8%,transparent);
+  border-radius: 5px;
+}
+
+.pair-load small {
+  padding-right: var(--space-1);
+}
+
+.pair-load b {
+  font-size: .86em;
+}
+
+.targets.many,.target-editor:has(.many) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pair.many>small:not(:last-of-type) {
+  padding-inline: var(--space-1);
+  justify-content: center;
+  min-width: 50px;
+  overflow-wrap: anywhere;
+}
+
+#planner .pair.many>small:not(:last-of-type) {
+  font-size: 12px;
+}
+
+#planner .pair.many {
+  font-size: var(--body);
+}
+
+#planner .pair.many b {
+  padding-inline: .25em;
+}
+
+.target-editor:has(.many) .targets {
+  flex: 1;
+}
+
+#sequence li:has(.many),.exercise-info:has(.many),#stations li:has(.many) {
+  gap: 7px;
+}
+
+#sequence li:has(.many) .target-editor {
+  max-width: 52%;
+  padding: 6px;
+  gap: var(--space-1);
+}
+
+#sequence li:has(.many) .set-interval { --button-size: var(--size-sm); }
+
+#stations li:has(.many) .targets,.exercise-info:has(.many) .targets {
+  max-width: 65%;
+}
+
+#planner .exercise-info:has(.many) .target-editor {
+  max-width: 65%;
+}
+
+#planner .exercise-info:has(.many) .targets {
+  max-width: 100%;
+}
+
+@container (max-width: 550px) {
+  #sequence li:has(.many) .exercise {
+    display: none;
+  }
+}
+
+.many .target {
+  font-size: .95em;
+}
+
+.many .target small {
+  overflow-wrap: anywhere;
+}

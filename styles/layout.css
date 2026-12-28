@@ -1,0 +1,72 @@
+#format,#volume {
+  overflow-wrap: anywhere;
+  max-width: 65%;
+  text-align: right;
+}
+
+@media(min-width:741px) {
+  #display.compact {
+    grid-template-columns: 40% minmax(0,1fr);
+    gap: 3vw;
+    padding-block: 1.5vh;
+  }
+
+  #display.compact .clock {
+    position: sticky;
+    top: 12vh;
+  }
+
+  #display.compact #time {
+    font-size: 13vw;
+  }
+
+  #display.compact .heading {
+    height: 7vh;
+    min-height: 42px;
+  }
+
+  #display.compact .interval {
+    padding: 6px 10px;
+    margin-bottom: 6px;
+  }
+
+  #display.compact .interval-title {
+    margin-bottom: 3px;
+  }
+
+  #display.compact .exercise {
+    width: clamp(28px,4.7vh,48px);
+    padding: var(--space-1);
+  }
+
+  #display.compact li,#display.compact .exercise-info {
+    font-size: clamp(16px,1.45vw,30px);
+  }
+
+  #display.compact li {
+    min-height: 6.35vh;
+    padding: 3px 0;
+  }
+
+  #display.compact footer {
+    min-height: 5vh;
+    padding: 6px 0;
+  }
+
+  #display.compact #stations:has(>li:nth-child(11)) {
+    columns: 2;
+    column-gap: 1.6vw;
+    column-rule: 1px solid var(--line);
+  }
+
+  #display.compact #stations:has(>li:nth-child(11)) li {
+    break-inside: avoid;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: clamp(15px,1.2vw,22px);
+  }
+
+  #display.compact #stations:has(>li:nth-child(11)) .exercise {
+    display: none;
+  }
+}

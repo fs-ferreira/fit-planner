@@ -1,0 +1,82 @@
+/* Valores de referência. O tema personalizado define --primary, --ink e --accent. */
+:root {
+  color-scheme: dark;
+  --primary: #cbff42;
+  --ink: #111;
+  --accent: var(--primary);
+  --canvas: #0d0f11;
+  --header: #15171a;
+  --surface: #17191c;
+  --dialog: #1b1d20;
+  --raised: #202328;
+  --text: #fafafa;
+  --gray: #c3c8cf;
+  --line: #303338;
+  --border: #44484f;
+  --field: #101113;
+  --track: #34373a;
+  --warning: #ff9955;
+  --error: #ff8992;
+  --danger: #bc2638;
+  --shadow-sm: 0 1px 4px #0002;
+  --shadow: 0 10px 32px #0005;
+  --backdrop: #000b;
+  --hover: color-mix(in srgb,var(--gray) 10%,transparent);
+  --tint: color-mix(in srgb,var(--accent) 10%,transparent);
+  --tint-hover: color-mix(in srgb,var(--accent) 18%,transparent);
+  --accent-border: color-mix(in srgb,var(--accent) 45%,var(--line));
+  --focus: var(--accent);
+
+  --font: 'Segoe UI',Arial,sans-serif;
+  --caption: 13px;
+  --small: 14px;
+  --body: 16px;
+  --number: 18px;
+  --semibold: 600;
+  --bold: 700;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-panel: 20px;
+  --size-xs: 28px;
+  --size-sm: 36px;
+  --size-md: 40px;
+  --size: 48px;
+  --size-lg: 56px;
+  --icon-sm: 18px;
+  --icon: 21px;
+  --ring: 2px solid var(--focus);
+  --speed: .12s;
+}
+
+:root.light {
+  color-scheme: light;
+  --canvas: #f2f4f7;
+  --header: white;
+  --surface: white;
+  --dialog: white;
+  --raised: white;
+  --text: #15181d;
+  --gray: #49525d;
+  --line: #d5dae0;
+  --border: #c9cfd8;
+  --field: #f8f9fb;
+  --track: #cbd1da;
+  --warning: #ad4000;
+  --error: #b01931;
+  --shadow: 0 10px 32px #14213225;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --speed: 0s; }
+}
+
+@media (forced-colors: active) {
+  :root { --focus: Highlight; }
+}

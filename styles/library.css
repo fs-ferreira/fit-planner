@@ -1,0 +1,110 @@
+#open-library {
+  max-width: min(20vw, 245px);
+}
+
+#open-library span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#open-library svg:last-child {
+  width: 15px;
+  color: var(--gray);
+}
+
+#library-dialog {
+  width: 720px;
+}
+
+.library-heading, .workout-row, .workout-summary, .workout-summary span {
+  display: flex;
+  align-items: center;
+}
+
+.library-heading {
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+#library-heading {
+  margin: 0;
+}
+
+#library-list {
+  max-height: 54dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 10px;
+}
+
+.workout-row {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) 10px var(--space-4) 18px;
+  gap: var(--space-1);
+}
+
+.workout-row.selected {
+  border-color: var(--accent-border);
+  background: var(--tint);
+}
+
+.workout-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--number);
+}
+
+.workout-row .load-workout {
+  color: var(--accent);
+  font-size: var(--small);
+  margin-right: 6px;
+  padding-inline: 14px;
+}
+
+.workout-summary {
+  flex-wrap: wrap;
+  gap: var(--space-1) 14px;
+  font-size: var(--caption);
+  margin-top: 7px;
+  color: var(--gray);
+}
+
+.workout-summary span {
+  gap: 5px;
+}
+
+.workout-summary svg {
+  color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+#save-new {
+  width: 100%;
+}
+
+#workout-dialog {
+  width: 470px;
+}
+
+#save-copy { margin-top: var(--space-2); }
+
+@media (max-width: 740px) {
+  .workout-row {
+    flex-wrap: wrap;
+    padding: var(--space-3);
+  }
+
+  .workout-row > div {
+    flex-basis: 100%;
+    margin-bottom: var(--space-2);
+  }
+
+  .workout-row .load-workout {
+    margin-right: auto;
+  }
+}

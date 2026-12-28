@@ -1,0 +1,51 @@
+#themes {
+  width: min(360px,calc(100vw - 24px));
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+#themes h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+#themes .segmented { margin: var(--space-3) 0 var(--space-5); }
+
+#palette {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.swatch,#color {
+  width: min(var(--size-sm),9vw);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #8886;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed=true] {
+  box-shadow: 0 0 0 2px var(--surface),0 0 0 4px var(--gray);
+}
+
+.swatch:focus-visible,#color:focus-visible {
+  outline-offset: 4px;
+  outline-color: var(--text);
+}
+
+#color { overflow: hidden; }
+
+#color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}

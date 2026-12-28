@@ -1,0 +1,135 @@
+#target-heading .exercise { width: var(--size); }
+
+#target-rows {
+  display: grid;
+  grid-template-columns: minmax(158px,1.35fr) repeat(var(--levels),minmax(90px,1fr)) 80px;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  overflow: auto;
+  padding: 6px;
+  margin: -6px;
+}
+
+#level-headings,#amount-fields,#weight-fields,#load-fields {
+  display: contents;
+}
+
+#level-headings span {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  grid-row: 1;
+  text-align: center;
+}
+
+#unit-field {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+#amount-fields input {
+  grid-row: 2;
+}
+
+.section-label {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+#target-rows hr {
+  grid-column: 1/-1;
+  border: none;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  margin: var(--space-3) 0;
+}
+
+#format-options {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+#format-options button {
+  padding-inline: var(--space-1);
+  font-size: 15px;
+}
+
+#format-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+#format-form[data-type="rft"] #format-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#duration-fields:not([hidden]), #ladder-fields:not([hidden]) {
+  display: contents;
+}
+
+#minutes-field {
+  grid-column: 1 / -1;
+}
+
+#steps {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+#level-config {
+  border-block: 1px solid var(--line);
+  margin-top: var(--space-5);
+}
+
+#level-config summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-block: 14px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: var(--semibold);
+}
+
+#level-config summary::-webkit-details-marker {
+  display: none;
+}
+
+#level-config summary svg {
+  margin-left: auto;
+  color: var(--gray);
+  width: 18px;
+}
+
+#level-config[open] summary svg {
+  transform: rotate(180deg);
+}
+
+#level-names {
+  display: grid;
+  gap: var(--space-2);
+}
+
+#add-level { margin-block: var(--space-2); }
+
+@media (max-width: 520px) {
+  #format-form[data-type="rft"] #format-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #rounds-field {
+    grid-column: 1 / -1;
+  }
+
+  .stepper .icon-button.compact-action {
+    --button-size: 32px;
+  }
+}
+
+@media (max-width: 390px) {
+  #ladder-fields .form-field {
+    grid-column: 1 / -1;
+  }
+}
