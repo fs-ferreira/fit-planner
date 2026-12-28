@@ -179,7 +179,7 @@ As metas são sugestões editáveis para Warmup e WOD. As cargas começam em bra
 
 As outras 21 combinações de barra usam como sugestão as metas de Power Clean (3 no Warmup e 5 no WOD) ou Power Snatch (2 e 4). Hang Power Clean mantém 3 e 6. São valores iniciais editáveis do aplicativo.
 
-Escolha um nível acima das barras de esforço. Cada segmento preenchido representa uma estação que trabalha aquela categoria no nível selecionado. Estações repetidas contam separadamente. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
+Cada segmento preenchido representa uma estação que trabalha aquela categoria. Quando os níveis têm distribuições diferentes, os valores e as barras aparecem por nível, na ordem indicada acima dos indicadores. Estações repetidas contam separadamente. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
 
 No Warmup inicial, use a barra vazia em Bent-Over Row e Thruster. Faça No-Jump Burpee sem flexão no Warmup e no WOD. Ao contar repetições de Reverse Lunge, cada passo para trás vale uma repetição.
 

@@ -37,7 +37,7 @@ function initGuide({prepare,previewTimer}){
     {
       target:()=>[innerHeight<520 ? $('#catalog-tools') : $('#stats'),$('#filter-row')],
       title:'Encontre exercícios',
-      text:'Escolha o nível para ver o esforço por categoria. Combine categoria e modalidade com a busca por família, movimento ou equipamento.'
+      text:'Veja o esforço por categoria e combine categoria e modalidade com a busca por família, movimento ou equipamento.'
     },
     {
       target:()=>visibleRow($('#catalog'),'.catalog-item') || visibleStation(),

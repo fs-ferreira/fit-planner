@@ -1,25 +1,31 @@
 'use strict'
 
-function createCatalog({getPlan, getSection, onCatalogChange}) {
+function createCatalog({getPlan, onCatalogChange}) {
   const { $, markSelected } = UI
   const { categories, exercises } = CatalogData
   const { selectedIds } = Plans
   let filter=null
 
-  function renderStats(selected){
+  function renderStats(selected,levels){
     const container=$('#stats')
-    const counts=Stations.counts(selected,level.selectedIndex)
-    const scale=Math.max(5,...Object.values(counts))
+    const counts=levels.map((_,index)=>Stations.counts(selected,index))
+    const different=Object.keys(categories).some(key=>counts.some(count=>count[key]!==counts[0][key]))
+    const legend=$('#stats-legend')
+    legend.hidden=!different
+    legend.textContent=different?'Ordem dos níveis: '+levels.join(' / '):''
+    const scale=Math.max(5,...counts.flatMap(count=>Object.values(count)))
     container.replaceChildren()
     for(const [key,label] of Object.entries(categories)){
-      const count=counts[key]
+      const values=counts.map(count=>count[key])
+      const shown=different?values:[values[0]]
       const button=UI.createButton('option stat')
       button.setAttribute('aria-pressed',filter===key)
-      button.setAttribute('aria-label',label+', '+count+(count===1?' ponto':' pontos'))
+      const description=different?values.map((value,index)=>levels[index]+': '+value).join(', '):values[0]+' '+(values[0]===1?'ponto':'pontos')
+      button.setAttribute('aria-label',label+', '+description)
       button.title=filter===key?'Limpar categoria':'Filtrar por '+label
-      const segments=Array.from({length:scale},(_,i)=>i<count?'<i class="filled"></i>':'<i></i>')
-      button.innerHTML='<span class="stat-score">'+icon(key,'stat-icon')+count+'</span><span class="stat-name">'+label+'</span>'+
-        '<span class="meter" aria-hidden="true">'+segments.join('')+'</span>'
+      const meters=shown.map(count=>'<span class="meter">'+Array.from({length:scale},(_,i)=>i<count?'<i class="filled"></i>':'<i></i>').join('')+'</span>').join('')
+      button.innerHTML='<span class="stat-score">'+icon(key,'stat-icon')+'<span class="stat-values">'+shown.join(' / ')+'</span></span><span class="stat-name">'+label+'</span>'+
+        '<span class="stat-meters" aria-hidden="true">'+meters+'</span>'
       button.onclick=()=>{
         filter=filter===key?null:key
         $('#catalog').scrollTop=0
@@ -42,14 +48,6 @@ function createCatalog({getPlan, getSection, onCatalogChange}) {
       $('#catalog').scrollTop=0
       renderCatalog(getPlan())
     }
-  }
-
-  const level=$('#stats-level')
-  const indexes=[0,0]
-  level.onchange=()=>{
-    indexes[getSection()]=level.selectedIndex
-    const plan=getPlan()
-    renderStats(selectedIds(plan).map(id=>plan.stations[id]))
   }
 
   function renderCatalog(plan){
@@ -110,11 +108,8 @@ function createCatalog({getPlan, getSection, onCatalogChange}) {
   function render(){
     const plan=getPlan()
     const selected=selectedIds(plan)
-    level.replaceChildren(...plan.levels.map((label,i)=>new Option(label,i)))
-    level.hidden=plan.levels.length===1
-    level.selectedIndex=indexes[getSection()]=Math.min(indexes[getSection()],plan.levels.length-1)
     $('#selected-count').textContent=selected.length+(selected.length===1?' estação':' estações')
-    renderStats(selected.map(id=>plan.stations[id]))
+    renderStats(selected.map(id=>plan.stations[id]),plan.levels)
     renderCatalog(plan)
   }
   return {render, resetFilters}
