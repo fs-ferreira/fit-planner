@@ -193,6 +193,30 @@
   font-size: clamp(16px,1.23vw,21px);
 }
 
+.catalog-item .category-icons {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.category-icons small {
+  font-size: 12px;
+  font-weight: var(--semibold);
+  padding-left: 5px;
+  border-left: 1px solid var(--border);
+}
+
+#stats-level {
+  width: auto;
+  max-width: 38%;
+  margin-left: auto;
+  font-size: var(--small);
+  padding: 5px 8px;
+  min-height: 32px;
+}
+
+#catalog-panel .plan-title { flex-wrap: wrap; gap: 6px; }
+#stats-level option { background: var(--surface); color: var(--text); }
+
 .catalog-item + .catalog-item::before {
   content: '';
   position: absolute;

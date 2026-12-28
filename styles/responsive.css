@@ -76,42 +76,17 @@
   #weight-fields input,#weightUnit-shared {
     grid-row: 7;
   }
+
+  #lift-label { grid-row: 3; grid-column: 1 / -1; }
+  .shared-lift #amount-fields input { grid-row: 4; grid-column: 1 / -1; }
+  .shared-lift #level-headings span { grid-row: 7; grid-column: var(--level); }
+  .shared-lift #weight-switch { grid-row: 6; }
+  .shared-lift #weight-fields input,.shared-lift #weightUnit-shared { grid-row: 8; }
 }
 
 @media(max-width:560px) {
   #format-options {
     grid-template-columns: repeat(2,1fr);
-  }
-
-  #sequence li:has(.many),.exercise-info:has(.many),#stations li:has(.many) {
-    flex-wrap: wrap;
-  }
-
-  #planner .exercise-info:has(.many) .target-editor,#stations li:has(.many) .targets,.exercise-info:has(.many) .targets {
-    max-width: 100%;
-  }
-
-  #sequence li,.exercise-info,#stations li {
-    flex-wrap: wrap;
-  }
-
-  #stations .name,#display .exercise-info .name {
-    min-width: calc(100% - 72px);
-  }
-
-  #planner .transfer-item { flex-basis: 100%; }
-
-  .target-editor,#sequence .target-editor {
-    margin-right: auto;
-    max-width: 100%;
-  }
-
-  .targets {
-    max-width: 100%;
-  }
-
-  .loaded:has(.target+.target) {
-    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .weight {
@@ -135,7 +110,7 @@
   }
 
   #sequence li {
-    min-height: 60px;
+    height: 64px;
   }
 }
 
@@ -208,6 +183,24 @@
 }
 
 @media (max-width: 740px) {
+  .expanded .clock {
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-areas: "time actions" "mode status" "progress progress";
+    gap: 7px 10px;
+    padding-inline: 0;
+  }
+
+  .expanded #time { font-size: clamp(38px,10vw,56px); }
+  .expanded #status { font-size: 14px; text-align: right; }
+  #display.expanded #mode { letter-spacing: .04em; font-size: 12px; }
+  .expanded .clock .buttons { justify-content: flex-end; gap: 6px; }
+  .expanded .clock button {
+    --button-size: 40px;
+    font-size: 14px;
+    padding: 6px 9px;
+    gap: 4px;
+  }
+
   #open-library {
     width: 100%;
     max-width: 100%;
@@ -352,15 +345,7 @@
 }
 
 @media(max-width:420px) {
-  #sequence li {
-    flex-wrap: wrap;
-    column-gap: var(--space-2);
-  }
-
-  #planner .exercise-info .exercise {
-    display: none;
-  }
-
+  .expanded .clock button svg { display: none; }
   .interval-title {
     flex-wrap: wrap;
   }
@@ -397,22 +382,4 @@
   #target-rows { grid-template-columns: repeat(var(--levels),minmax(54px,1fr)) 64px; }
   #level-headings { font-size: 12px; }
   .stepper .icon-button.compact-action { --button-size: var(--size-xs); }
-}
-
-/* Reserve uma linha para metas com muitos níveis em colunas estreitas. */
-@container (max-width: 500px) {
-  #sequence li:has(.many),#planner .exercise-info:has(.many) {
-    flex-wrap: wrap;
-  }
-
-  #sequence li:has(.many) .transfer-item,#planner .exercise-info:has(.many) .transfer-item {
-    flex-basis: 100%;
-  }
-
-  #sequence li:has(.many) .target-editor {
-    max-width: calc(100% - 44px);
-    margin-right: auto;
-  }
-
-  #planner .exercise-info:has(.many) .target-editor { max-width: 100%; }
 }

@@ -12,7 +12,7 @@ const CatalogData = (() => {
       warm:100, easy:200, hard:400, unit:'m', keywords:'corrida correr rua esteira sem equipamento'
     },
     rope:{
-      name:'Jump Rope (Single-Under)', symbol:'jumpRope', groups:['legs','cardio'], sports:['CrossFit'],
+      name:'Single-Under', symbol:'jumpRope', groups:['legs','cardio'], sports:['CrossFit'],
       warm:15, easy:30, hard:60, unit:'reps', keywords:'pular corda single under skipping'
     },
     ski:{
@@ -149,7 +149,7 @@ const CatalogData = (() => {
     },
     clean:{
       name:'Power Clean', symbol:'clean', groups:['legs','pull','body'], sports:['CrossFit'],
-      warm:3, easy:5, hard:8, unit:'reps', keywords:'levantamento olímpico barra barbell'
+      warm:3, easy:5, unit:'reps', keywords:'levantamento olímpico barra barbell'
     },
     slam:{
       name:'Medicine Ball Slam', symbol:'slam', groups:['body','cardio'], sports:['CrossFit'],
@@ -225,11 +225,11 @@ const CatalogData = (() => {
     },
     powerSnatch:{
       name:'Power Snatch', symbol:'wideGrip', groups:['legs','pull','body'], sports:['CrossFit'],
-      warm:2, easy:4, hard:6, unit:'reps', keywords:'arranco barra'
+      warm:2, easy:4, unit:'reps', keywords:'arranco barra'
     },
     hangClean:{
       name:'Hang Power Clean', symbol:'hangClean', groups:['legs','pull','body'], sports:['CrossFit'],
-      warm:3, easy:6, hard:9, unit:'reps', keywords:'levantamento olímpico suspensão barra'
+      warm:3, easy:6, unit:'reps', keywords:'levantamento olímpico suspensão barra'
     },
     dbThruster:{
       name:'Dumbbell Thruster', symbol:'dbThruster', groups:['legs','push','body'], sports:['CrossFit'],
@@ -244,7 +244,25 @@ const CatalogData = (() => {
       warm:2, easy:5, hard:10, unit:'m', keywords:'caminhada de mãos invertida sem equipamento hsw'
     }
   }
+  // As três chaves históricas da barra continuam válidas em planos antigos.
+  const starts=['Floor','Low Hang','Hang','High Hang']
+  const catches=['Squat','Power','Muscle']
+  const knownLifts={'Power Clean':'clean','Hang Power Clean':'hangClean','Power Snatch':'powerSnatch'}
+  const position={'Floor':'chão solo','Low Hang':'abaixo joelho','Hang':'meio coxa','High Hang':'quadril bolso'}
+  for(const lift of ['Clean','Snatch']){
+    const base=exercises[lift==='Clean'?'clean':'powerSnatch']
+    for(const start of starts){
+      for(const receive of catches){
+        const name=[start==='Floor'?'':start,receive==='Squat'?'':receive,lift].filter(Boolean).join(' ')
+        const id=knownLifts[name] ?? 'bar'+name.replaceAll(' ','')
+        const entry=exercises[id] ?? {...base,name}
+        exercises[id]={...entry,hard:entry.easy,lift,start,receive,
+          keywords:[entry.keywords,'barra barbell',lift==='Clean'?'arremesso encaixe':'arranco',
+            start,position[start],receive,receive==='Squat'?'agachamento':''].join(' ')}
+      }
+    }
+  }
   const exerciseIds=Object.keys(exercises)
 
-  return { categories, exercises, exerciseIds }
+  return { categories, exercises, exerciseIds, starts, catches }
 })()

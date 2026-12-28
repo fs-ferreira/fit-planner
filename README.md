@@ -6,7 +6,7 @@ O treino inicial usa bicicleta ergométrica, colchonete e barra com até 10 kg e
 
 ## Página inicial
 
-Escolha **Abrir Planner** para montar um treino ou **Guia rápido** para conhecer as ferramentas. Em **Treino atual**, os cartões mostram o formato, a quantidade de exercícios e a duração de cada seção do último plano aplicado. O tempo total soma as duas seções, sem a preparação. Clique em **Warmup** ou **WOD** para abrir o cronômetro e use **Iniciar** quando estiver pronto.
+Escolha **Abrir Planner** para montar um treino ou **Guia rápido** para conhecer as ferramentas. Em **Treino atual**, os cartões mostram o formato, a quantidade de estações e a duração de cada seção do último plano aplicado. O tempo total soma as duas seções, sem a preparação. Clique em **Warmup** ou **WOD** para abrir o cronômetro e use **Iniciar** quando estiver pronto.
 
 Clique na marca **Fit Planner** para voltar ao início. Se houver uma contagem em andamento, ela ficará pausada. As alterações do Planner só aparecem nos cartões depois de **Aplicar**.
 
@@ -29,7 +29,7 @@ Cada treino reúne **Warmup e WOD**, com os formatos, tempos, níveis, exercíci
 
 ## Escolher o formato
 
-No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das abas, identificado pelo relógio e pelo lápis. Passe o mouse sobre cada formato ou use **Tab** para ler a descrição. Escolha um formato, ajuste os campos e clique em **Concluir**. **Aplicar** salva as duas seções juntas. Alterar uma seção reinicia o cronômetro dela.
+No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das abas, identificado pelo relógio e pelo lápis. Passe o mouse sobre cada formato ou use **Tab** para ler a descrição. Escolha um formato, ajuste os campos e clique em **Concluir**. **Aplicar** salva as duas seções juntas. Alterar o conteúdo em execução reinicia o cronômetro da seção. Editar somente as metas de uma variação inativa preserva a contagem.
 
 | Formato | Configuração e execução |
 |---|---|
@@ -42,18 +42,52 @@ No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das 
 | Ladder | Escolha repetições ou peso e informe a progressão, como `21-15-9` ou `2,5-5-7,5`. O painel exibe todos os valores juntos. Siga um por volta, da esquerda para a direita. A progressão vale para todos os níveis que usam a unidade escolhida. Para peso, ative a carga nesses exercícios. |
 | Death By… | Defina o limite em minutos. A cada minuto, repita toda a sequência. A meta de cada exercício começa em 1 e sobe uma unidade por minuto. Se não conseguir completar, descanse até o fim. |
 
-Em EMOM e Tabata, o exercício de intervalo ocupa uma etapa própria antes de cada exercício. Em Ladder e Death By…, ele conserva a meta configurada.
+Em EMOM e Tabata, o exercício de intervalo ocupa uma etapa própria antes de cada exercício. Em listas longas no notebook, a tela acompanha a etapa destacada e mantém os nomes dos níveis no topo. Em Ladder e Death By…, o intervalo conserva a meta configurada.
 
 Para ajustar minutos, segundos ou voltas, digite o valor ou use os botões **−** e **+**. As setas do teclado também funcionam quando o campo está em foco.
 
 Abra **Níveis** no mesmo diálogo para renomear, adicionar ou remover níveis da seção. Cada novo nível copia os valores do último para você ajustar. Mantenha ao menos um nível e use nomes distintos.
 
+## Escolher o movimento
+
+Arraste o exercício para a sequência ou selecione a linha e use a seta central **Enviar**. Nos exercícios individuais, a estação entra com as metas iniciais. Nas famílias, escolha o movimento e confirme em **Adicionar**. O lápis permite rever essa configuração depois.
+
+- Nas famílias simples, comece com o mesmo movimento para todos. Se houver dois ou mais níveis, ative **Variar movimento por nível** para escolher uma opção por coluna. Ao desligar, escolha qual movimento compartilhar se as opções forem diferentes.
+- Cada nível lembra as metas e cargas que você usou em cada variação daquela estação. Por exemplo, configure 25 Double-Unders, troque para Single-Under e volte para Double-Under. A meta volta a 25.
+- No WOD e no Warmup, encontre seu nível uma vez no cabeçalho e siga a mesma coluna nas estações e no intervalo. A coluna mostra a variação, a meta e a carga quando informada. Se só o peso mudar, a meta comum fica junto ao nome do exercício. Um traço na coluna de peso indica que o nível está sem carga.
+
+| Família | Movimentos |
+| --- | --- |
+| Jump Rope | Single-Under, Double-Under |
+| Push-Up | Knee Push-Up, Push-Up |
+| Pull-Up | Pull-Up, Chest-to-Bar Pull-Up |
+| Burpee | No-Jump Burpee, Burpee |
+| Muscle-Up | Bar Muscle-Up, Ring Muscle-Up |
+| Dip | Parallel Bar Dip, Ring Dip |
+| Toes-to-Bar | Knees-to-Elbows, Toes-to-Bar |
+| Box Jump | Box Step-Up, Box Jump |
+| Deadlift | Deadlift, Dumbbell Deadlift |
+| Thruster | Thruster, Dumbbell Thruster |
+| Lunge | Reverse Lunge, Walking Lunge, Dumbbell Front-Rack Lunge |
+| Squat | Air Squat, Front Squat, Back Squat |
+| Clean e Snatch | Cada família combina quatro saídas e três recepções com barra. |
+
+### Clean e Snatch
+
+Cada estação de Clean ou Snatch com barra tem uma única variação e uma **Meta comum** para todos. Só os pesos variam por nível. Para usar outra variação no mesmo treino, adicione outra estação. Ao voltar a uma variação, você recupera a meta comum e as cargas individuais.
+
+Se um treino antigo tiver variações ou quantidades diferentes na mesma estação, o Planner sugere o movimento e a meta do primeiro nível e mostra os valores anteriores para revisão antes de salvar ou aplicar. Uma carga de outro movimento fica na memória da variação original.
+
+Em **Saída**, escolha Floor (chão), Low Hang (abaixo dos joelhos), Hang (meio da coxa) ou High Hang (quadril). Em **Recepção**, escolha Muscle, Power ou Squat. O nome omite Floor e Squat. Por exemplo, Floor com Squat aparece como Clean e Hang com Power aparece como Hang Power Clean.
+
+As 24 configurações resultam da combinação das [posições de saída](https://library.crossfit.com/premium/pdf/56_07_Snatch_to_Clean.pdf#page=4) e [recepções descritas pelo CrossFit](https://www.crossfit.com/cf-seminars/SMERefs/Competitor/CrossFitCompetitorsTrainingGuide.pdf#page=30). Consulte também as [alturas de suspensão](https://www.catalystathletics.com/video/1573/Snatch-Clean-Hang-Positions/), o [Hang Muscle Clean](https://www.catalystathletics.com/exercise/664/Hang-Muscle-Clean/) e o [Hang Muscle Snatch](https://catalystathletics.com/exercise/465/Hang-Muscle-Snatch/). Os nomes seguem a convenção do Planner. Dumbbell Snatch, Medicine Ball Clean e Clean and Jerk continuam individuais.
+
 ## Configurar as metas
 
 1. No **Planner**, escolha **Warmup** ou **WOD**.
-2. Em **Sequência**, clique na meta com o ícone de lápis. O intervalo em destaque também permite edição.
-3. Em **Contar por**, escolha segundos, metros, calorias ou repetições uma vez por exercício e seção. Preencha a meta de cada nível. Use números inteiros positivos para repetições.
-4. Ative **Peso** para preencher as cargas e escolha **kg** ou **lbs** para todos os níveis. Aceita-se vírgula ou ponto decimal. Deixe o campo vazio para um nível sem carga. Desativar o peso e concluir remove todas as cargas do exercício naquela seção.
+2. Em **Sequência**, o resumo mostra as metas na ordem dos níveis, por exemplo **30 / 20 rep.**. Clean e Snatch mostram a meta comum uma vez. Clique no resumo com o lápis para ver e editar movimentos, metas e pesos. O intervalo em destaque também permite edição.
+3. Em **Contar por**, escolha segundos, metros, calorias ou repetições uma vez por estação, para todos os níveis e variações. Preencha a meta de cada nível. Use números inteiros positivos para repetições.
+4. Ative **Peso** para preencher as cargas e escolha **kg** ou **lbs** para todos os níveis. Aceita-se vírgula ou ponto decimal. Deixe o campo vazio para um nível sem carga. Desativar o peso e concluir remove as cargas dos movimentos ativos da estação.
 5. Trocar a unidade preserva os números digitados. Se um plano antigo misturar unidades, confira os valores anteriores no editor e escolha a unidade comum antes de aplicar.
 6. Use **Concluir** para atualizar o rascunho do exercício e **Aplicar** para salvar as duas seções neste navegador. **Cancelar** fecha a edição atual. **Descartar** cancela as alterações pendentes das duas seções.
 
@@ -62,20 +96,21 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, us
 ## Montar a sequência
 
 - Escolha **Todos**, **CrossFit** ou **HYROX**. Combine a modalidade com uma categoria e uma busca por nome ou equipamento. Experimente `corrida`, `pular corda`, `barra`, `argolas` ou `kettlebell`.
-- O catálogo mostra apenas os exercícios disponíveis na seção atual. **Limpar** remove os filtros e a busca. Um clique no nome apenas seleciona ou desmarca a linha.
+- O catálogo mantém todos os exercícios disponíveis. O número ao lado de cada item indica quantas vezes ele aparece na seção, incluindo o intervalo uma vez. **Limpar** remove os filtros e a busca. Um clique no nome apenas seleciona ou desmarca a linha.
 - Arraste um exercício do catálogo até a **Sequência**. A linha colorida indica a posição de entrada. Solte no início, entre duas estações ou no fim. Para reordenar, arraste a estação dentro da sequência.
 - A **Sequência** tem altura fixa e rolagem própria. O título e o intervalo ficam visíveis enquanto você percorre os exercícios. Ao arrastar, aproxime o ponteiro da borda superior ou inferior da lista para rolar até outra posição.
 - Em telas de toque, arraste pelo puxador de seis pontos. Para rolar a página entre as listas, aproxime o ponteiro da borda da janela. Soltar fora das listas ou pressionar **Esc** cancela o arraste.
 - Para usar os botões centrais, selecione uma linha. **Enviar** acrescenta o exercício ao fim da sequência. **Devolver** o retira. As outras duas setas sobem ou descem a estação selecionada uma posição.
 - Pelo teclado, use **Tab** para focar o exercício e **Enter** ou **Espaço** para selecioná-lo. Com a linha em foco, **Alt + →** envia, **Alt + ←** devolve e **Alt + ↑** ou **Alt + ↓** reordena.
-- Para devolver um exercício, também é possível arrastá-lo da sequência para o catálogo. As metas e cargas são mantidas. O exercício reaparece se corresponder aos filtros atuais. Use **Desfazer** logo após a devolução para recuperar a posição original.
+- **Duplicar** cria uma cópia independente com a memória das variações. A cópia entra abaixo da estação original. Duplicar o intervalo insere a cópia no início da sequência.
+- Para remover uma estação, arraste-a de volta ao catálogo ou selecione-a e use **Devolver**. **Desfazer** recupera a última remoção de cada seção no rascunho, sem perder edições posteriores. Adicionar pelo catálogo começa uma nova estação. O histórico de remoções termina ao aplicar, descartar, carregar outro treino ou recarregar a página.
 - O botão de repetição define o intervalo opcional. Ao trocar o intervalo, o anterior ocupa o lugar do exercício escolhido. O intervalo fica fixo durante a reordenação. O ícone de repetição riscado o mantém como estação, enquanto arrastá-lo ao catálogo ou usar **Devolver** o retira da montagem. Mantenha pelo menos um exercício além do intervalo.
 - O ponto na aba Planner indica alterações pendentes. Você pode alternar entre as seções durante a edição. Ao recarregar, o navegador recupera a última montagem salva. Se a gravação falhar, os rascunhos ficam disponíveis até você recarregar ou fechar a página.
 - Clique em **Aplicar** para salvar a ordem de cada seção. As telas de Warmup e WOD exibem a sequência salva.
 
 ## Catálogo e metas iniciais
 
-O Planner oferece 60 exercícios. O filtro **CrossFit** reúne 56 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
+O Planner reúne 81 movimentos em 45 entradas, com 14 famílias e 31 exercícios individuais. O filtro **CrossFit** reúne 77 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
 
 As metas são sugestões editáveis para Warmup e WOD. As cargas começam em branco. As referências do catálogo são a [prova HYROX](https://hyrox.com/the-fitness-race/), a [biblioteca de movimentos do CrossFit](https://www.crossfit.com/crossfit-movements) e treinos publicados, incluindo [bicicleta ergométrica](https://www.crossfit.com/240313), [SkiErg](https://www.crossfit.com/231117), [Reverse Lunge](https://www.crossfit.com/231229), [Bent-Over Row](https://games.crossfit.com/workouts/open/2026/2?division=12&scaled=2) e [variações de Burpee](https://www.crossfit.com/workout/2025).
 
@@ -83,7 +118,7 @@ As metas são sugestões editáveis para Warmup e WOD. As cargas começam em bra
 |---|---|---|---:|---:|
 | Stationary Bike | CrossFit | Lower Body, Cardio | 20 s | 4 / 7 cal |
 | Running | CrossFit / HYROX | Lower Body, Cardio | 100 m | 200 / 400 m |
-| Jump Rope (Single-Under) | CrossFit | Lower Body, Cardio | 15 rep. | 30 / 60 rep. |
+| Single-Under | CrossFit | Lower Body, Cardio | 15 rep. | 30 / 60 rep. |
 | SkiErg | CrossFit / HYROX | Upper Pull, Full Body, Cardio | 50 m | 150 / 250 m |
 | Sled Push | HYROX | Lower Body, Upper Push, Full Body | 5 m | 10 / 20 m |
 | Sled Pull | HYROX | Lower Body, Upper Pull, Full Body | 5 m | 10 / 20 m |
@@ -117,7 +152,7 @@ As metas são sugestões editáveis para Warmup e WOD. As cargas começam em bra
 | Thruster | CrossFit | Lower Body, Upper Push, Full Body | 4 rep. | 6 / 10 rep. |
 | Kettlebell Swing | CrossFit | Lower Body, Full Body | 5 rep. | 10 / 15 rep. |
 | Dumbbell Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
-| Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 5 / 8 rep. |
+| Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 5 rep. para todos |
 | Medicine Ball Slam | CrossFit | Full Body, Cardio | 4 rep. | 8 / 12 rep. |
 | Burpee Box Jump-Over | CrossFit | Lower Body, Upper Push, Full Body, Cardio | 2 rep. | 4 / 8 rep. |
 | Overhead Squat | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
@@ -136,13 +171,15 @@ As metas são sugestões editáveis para Warmup e WOD. As cargas começam em bra
 | Ring Dip | CrossFit | Upper Push | 2 rep. | 4 / 8 rep. |
 | Push Jerk | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 5 / 8 rep. |
 | Clean and Jerk | CrossFit | Lower Body, Upper Pull, Upper Push, Full Body | 2 rep. | 4 / 6 rep. |
-| Power Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 2 rep. | 4 / 6 rep. |
-| Hang Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 / 9 rep. |
+| Power Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 2 rep. | 4 rep. para todos |
+| Hang Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 rep. para todos |
 | Dumbbell Thruster | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
 | Medicine Ball Clean | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
 | Handstand Walk | CrossFit | Upper Push, Full Body | 2 m | 5 / 10 m |
 
-Cada segmento preenchido representa um exercício selecionado que trabalha aquela categoria. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
+As outras 21 combinações de barra usam como sugestão as metas de Power Clean (3 no Warmup e 5 no WOD) ou Power Snatch (2 e 4). Hang Power Clean mantém 3 e 6. São valores iniciais editáveis do aplicativo.
+
+Escolha um nível acima das barras de esforço. Cada segmento preenchido representa uma estação que trabalha aquela categoria no nível selecionado. Estações repetidas contam separadamente. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
 
 No Warmup inicial, use a barra vazia em Bent-Over Row e Thruster. Faça No-Jump Burpee sem flexão no Warmup e no WOD. Ao contar repetições de Reverse Lunge, cada passo para trás vale uma repetição.
 
@@ -156,6 +193,7 @@ Com intervalo, faça o exercício destacado antes de cada item. Na montagem inic
 - **Iniciar** começa uma preparação de dez segundos. Depois, o relógio segue automaticamente até 00:00 em todos os formatos. O painel emite bipes durante a preparação e nos dez segundos finais, além dos sinais de início, transição e fim.
 - Use **Pausar**, **Continuar** e **Reiniciar** para controlar o cronômetro. Trocar de aba no painel pausa a contagem.
 - Use o cabeçalho para silenciar os avisos, mudar o tema ou entrar em tela cheia. O navegador salva as preferências de tema separadamente.
+- Em Warmup ou WOD, clique na seta da borda esquerda da sequência para expandi-la. A lista ocupa a largura da tela e o cronômetro, os avisos e os controles ficam na faixa superior. A seta invertida restaura a tela dividida sem interromper a contagem. A escolha vale para as duas seções até recarregar a página e funciona também em tela cheia.
 
 ## Manutenção
 
@@ -179,9 +217,11 @@ O [index.html](index.html) contém a estrutura das telas e o modelo de ações d
 | Estilos da sequência e de cada tela | [sequence.css](styles/sequence.css), [planner.css](styles/planner.css), [editors.css](styles/editors.css), [library.css](styles/library.css) e [workout.css](styles/workout.css) |
 | Ajustes para diferentes larguras | [layout.css](styles/layout.css) e [responsive.css](styles/responsive.css) |
 
+Os dados de [famílias](js/data/families.js) associam identificadores existentes. O [modelo de famílias](js/model/families.js) agrupa os resultados da busca e o [modelo de estações](js/model/stations.js) administra metas e movimentos. Cada seção usa a versão interna 2. A ordem e o intervalo apontam para estações independentes. As chaves `hyrox-planner-v1` e `hyrox-workouts-v1` permanecem as mesmas. A leitura converte montagens antigas em memória e preserva as posições separadas. A gravação inclui somente as estações ativas e as metas lembradas por elas.
+
 Ao incluir um exercício, escolha um identificador estável em `exercises.js`. Esse identificador liga o catálogo aos planos salvos. O componente `createSequence` recebe os controles de edição no Planner e exibe a mesma sequência em modo de leitura no Warmup e no WOD.
 
-Para verificar as regras de treino e a navegação, execute `node --test tests/model.test.js tests/navigation.test.js` na pasta do projeto com Node.js 22 ou superior. Os testes usam armazenamento em memória. O uso do painel dispensa o Node.js.
+Para verificar as regras de treino, a navegação e a apresentação das metas, execute `node --test tests/model.test.js tests/navigation.test.js tests/targets.test.js` na pasta do projeto com Node.js 22 ou superior. Os testes usam armazenamento em memória. O uso do painel dispensa o Node.js.
 
 ## Créditos dos ícones
 

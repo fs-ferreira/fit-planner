@@ -2,9 +2,12 @@
 
 function createWorkout(plans, {enableAudio, beep}) {
   const { $ } = UI
-  const { exercises } = CatalogData
-  const { names, samePlan, levelLabel } = Plans
+  const stageName=(plan,id)=>Stations.heading(plan.stations[id]).name
+  const { names, samePlan } = Plans
   const { formats, timeline, rotatesStations, clockText, stageInfo } = WorkoutFormats
+  const display=$('#display')
+  const sheet=$('#workout-sequence')
+  const expand=$('#expand-sequence')
   const renderSequence=createSequence({list:$('#stations'), interval:$('#interval')})
 
   function timerState(duration){
@@ -15,11 +18,40 @@ function createWorkout(plans, {enableAudio, beep}) {
   let current=sections[index]
   let lastSecond
 
+  function revealStep(){
+    const row=sheet.querySelector('.current-step')
+    if(!row || display.hidden) return
+    const bounds=row.getBoundingClientRect()
+    const heading=sheet.querySelector('.heading')
+    if(display.classList.contains('expanded')){
+      const top=heading.getBoundingClientRect().bottom
+      const bottom=sheet.getBoundingClientRect().bottom-2
+      if(bounds.top<top) sheet.scrollTop+=bounds.top-top
+      else if(bounds.bottom>bottom) sheet.scrollTop+=bounds.bottom-bottom
+    }else if(innerWidth>740){
+      const top=heading.offsetHeight+8
+      if(bounds.top<top || bounds.bottom>innerHeight){
+        row.style.setProperty('--heading-offset',top+'px')
+        row.scrollIntoView({block:'nearest'})
+      }
+    }
+  }
+
+  expand.onclick=()=>{
+    const expanded=display.classList.toggle('expanded')
+    expand.setAttribute('aria-expanded',expanded)
+    UI.setLabel(expand,expanded?'Restaurar tela dividida':'Expandir sequência')
+    if(expanded) sheet.tabIndex=0
+    else sheet.removeAttribute('tabindex')
+    revealStep()
+  }
+
   function applyPlans(next){
     sections.forEach((section,i)=>{
-      if(!samePlan(section.plan,next[i])){
-        Object.assign(section,timerState(next[i].format.duration),{plan:next[i]})
+      if(!samePlan(Plans.execution(section.plan),Plans.execution(next[i]))){
+        Object.assign(section,timerState(next[i].format.duration))
       }
+      section.plan=next[i]
     })
     renderList()
   }
@@ -28,38 +60,37 @@ function createWorkout(plans, {enableAudio, beep}) {
     index=i
     current=sections[i]
     $('#mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
-    $('#format').textContent=levelLabel(current.plan)
+    const levels=current.plan.levels
+    sheet.scrollTop=0
+    sheet.style.setProperty('--levels',levels.length)
+    sheet.classList.toggle('one-level',levels.length===1)
+    sheet.classList.toggle('many-levels',levels.length>=3)
+    sheet.classList.toggle('wide-goals',levels.length>=4)
+    $('#format').replaceChildren(...levels.map((name,index)=>{
+      const column=document.createElement('span')
+      column.id='level-column-'+index
+      column.textContent=levels.length===1 && name===names[i]?'Meta':name
+      return column
+    }))
     renderList()
     update()
   }
 
   function renderList(){
     const plan=current.plan
-    $('#display').classList.toggle('compact',plan.order.length>5)
-    const {type}=plan.format
+    const varied=Plans.selectedIds(plan).filter(id=>Stations.varied(plan.stations[id])).length
+    display.classList.toggle('compact',plan.order.length+varied>5 || plan.levels.length>=3)
     renderSequence(plan,current.step)
-    const order=timeline(plan)
-    const focus=rotatesStations(type)
-    const inRest=stageInfo(current).rest && current.step<7
-    const next=order[(current.step+(inRest?1:0))%order.length]
-    if(focus){
+    if(rotatesStations(plan.format.type)){
+      const order=timeline(plan)
+      const inRest=stageInfo(current).rest && current.step<7
+      const next=order[(current.step+(inRest?1:0))%order.length]
       $('#interval').classList.toggle('current-step',plan.interval===next)
       for(const [i,row] of Array.from($('#stations').children).entries()){
         row.classList.toggle('current-step',plan.order[i]===next)
       }
+      if(current.phase==='work') revealStep()
     }
-    const reminder=order.includes('lunge') && plan.targets.lunge.every(t=>t.unit==='reps') ? ' Cada passo para trás vale uma repetição.' : ''
-    const hints={
-      amrap:'Faça o máximo de voltas possível.'+reminder,
-      time:'Complete a sequência uma vez e descanse até o fim.',
-      rft:plan.format.rounds===1?'Faça uma volta dentro do tempo total.':'Faça '+plan.format.rounds+' voltas dentro do tempo total.',
-      emom:'Faça a meta destacada e descanse até o próximo minuto.',
-      tabata:'Alterne 20 s de esforço e 10 s de descanso.',
-      chipper:'Complete a meta de cada exercício antes de passar ao próximo.',
-      ladder:'Siga os valores da esquerda para a direita, um por volta.',
-      death:'Repita a sequência a cada minuto. Se não atingir a meta, descanse até o fim.'
-    }
-    $('footer').textContent=hints[type]
   }
 
   function paint(seconds){
@@ -79,8 +110,8 @@ function createWorkout(plans, {enableAudio, beep}) {
       const order=timeline(plan)
       const next=order[step%order.length]
       if(type==='death') status='Meta · '+(step+1)+' por exercício'
-      else if(stage.rest) status=step===7?'Descanso final':'Descanso · A seguir, '+exercises[order[(step+1)%order.length]].name
-      else status=exercises[next].name
+      else if(stage.rest) status=step===7?'Descanso final':'Descanso · A seguir, '+stageName(plan,order[(step+1)%order.length])
+      else status=stageName(plan,next)
       status+=' · '+stage.seconds+' s'
     }
     if(!current.running && (prep || active)) status+=' · Pausado'
@@ -127,7 +158,7 @@ function createWorkout(plans, {enableAudio, beep}) {
     const restChanged=Boolean(stage.rest)!==Boolean(current.rest)
     current.rest=Boolean(stage.rest)
     if(newStage) current.step=stage.step
-    if(newStage || restChanged) renderList()
+    if(newStage || restChanged || (started && rotatesStations(current.plan.format.type))) renderList()
     if(started) beep(1200,.7)
     else if(newStage) beep(1200,.4)
     else if(stage.rest && restChanged) beep(500,.4)
@@ -157,6 +188,7 @@ function createWorkout(plans, {enableAudio, beep}) {
 
   function reset(){
     Object.assign(current,timerState(current.duration))
+    sheet.scrollTop=0
     renderList()
     update()
   }

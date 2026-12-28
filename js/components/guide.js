@@ -37,12 +37,12 @@ function initGuide({prepare,previewTimer}){
     {
       target:()=>[innerHeight<520 ? $('#catalog-tools') : $('#stats'),$('#filter-row')],
       title:'Encontre exercícios',
-      text:'As barras mostram o esforço por categoria. Combine os filtros de categoria e modalidade com a busca por nome ou equipamento.'
+      text:'Escolha o nível para ver o esforço por categoria. Combine categoria e modalidade com a busca por família, movimento ou equipamento.'
     },
     {
       target:()=>visibleRow($('#catalog'),'.catalog-item') || visibleStation(),
       title:'Monte a sequência',
-      text:'Arraste pelos seis pontos até a Sequência. Solte na linha colorida para escolher a posição. Para retirar, arraste de volta ao catálogo.'
+      text:'Arraste até a posição desejada ou selecione e use a seta central. Escolha a variação da família ao adicionar. Você pode repetir qualquer exercício.'
     },
     {
       target:()=>$('.transfer-tools'),
@@ -52,7 +52,7 @@ function initGuide({prepare,previewTimer}){
     {
       target:visibleStation,
       title:'Ajuste metas e intervalos',
-      text:'O lápis abre as metas e os pesos por nível. O botão de repetição transforma o exercício em um intervalo antes de cada estação.'
+      text:'Use o lápis para variar movimentos e metas por nível. Duplique para criar uma cópia independente ou use o botão de repetição para definir o intervalo.'
     },
     {
       target:()=>$('.plan-actions'),
@@ -63,7 +63,7 @@ function initGuide({prepare,previewTimer}){
       timer:true,
       target:()=>innerWidth>=900 && innerHeight>=520 ? $('.clock') : $('.clock .buttons'),
       title:'Controle o tempo',
-      text:'Iniciar dá 10 segundos de preparação. Use Pausar, Continuar ou Reiniciar. Trocar de aba ou abrir a ajuda pausa o treino.'
+      text:'Iniciar dá 10 segundos de preparação. Use a seta na borda esquerda da sequência para ampliá-la sem pausar. Trocar de aba ou abrir a ajuda pausa o treino.'
     },
     {
       timer:true,

@@ -1,7 +1,7 @@
 'use strict'
 
-function createSequence({list, interval, onEdit, onChange}) {
-  const { exerciseHeading, iconButton } = UI
+function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
+  const { iconButton } = UI
   const { exercises } = CatalogData
   const { displayedTargets, rotatesStations } = WorkoutFormats
   const { setIntervalExercise, clearIntervalExercise } = Plans
@@ -10,21 +10,30 @@ function createSequence({list, interval, onEdit, onChange}) {
   let step
 
   function renderExercise(container,id){
-    const exercise=exercises[id]
-    let targets=planning ? plan.targets[id] : displayedTargets(plan,id,step)
-    if(!planning && targets.every(t=>t.amount===targets[0].amount && t.unit===targets[0].unit && t.weight===targets[0].weight && t.weightUnit===targets[0].weightUnit)){
-      targets=targets.slice(0,1)
-    }
-    const markup=targetMarkup(targets,plan.levels)
+    const station=plan.stations[id]
+    const exercise=Stations.heading(station)
+    const targets=planning ? Stations.active(station) : displayedTargets(plan,id,step)
+    const variants=Stations.varied(station)?station.levels.map(l=>exercises[l.exerciseId].name):null
     if(planning){
       const editor=iconButton('pencil','Editar metas de '+exercise.name,()=>onEdit(id),'secondary target-editor')
+      const description=targets.map((target,i)=>{
+        const movement=variants ? variants[i]+' · ' : ''
+        const load=target.weight===null?'':' · '+WorkoutFormats.formatNumber(target.weight)+' '+target.weightUnit
+        return plan.levels[i]+' · '+movement+WorkoutFormats.formatNumber(target.amount)+' '+target.unit+load
+      })
+      UI.setLabel(editor,editor.title+'. '+description.join('. '))
+      editor.setAttribute('aria-haspopup','dialog')
       editor.dataset.target=id
-      editor.insertAdjacentHTML('afterbegin',markup)
-      const item=transferItem(id)
+      editor.style.setProperty('--levels',targets.length)
+      editor.insertAdjacentHTML('afterbegin',plannerTargetMarkup(targets,Stations.isLift(station)))
+      const item=transferItem(id,exercise.name,'',exercise.symbol)
       item.setAttribute('aria-keyshortcuts',plan.interval===id?'Alt+ArrowLeft':'Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown')
-      container.append(item,editor)
+      const actions=document.createElement('div')
+      actions.className='station-actions'
+      actions.append(iconButton('duplicate','Duplicar '+exercise.name,()=>onDuplicate(id),'icon-button compact-action duplicate-station'))
+      container.append(item,editor,actions)
     }else{
-      container.innerHTML=exerciseHeading(id)+markup
+      container.innerHTML=workoutRow(exercise,targets,variants)
     }
   }
 
@@ -39,7 +48,7 @@ function createSequence({list, interval, onEdit, onChange}) {
       '<div class="exercise-info"></div>'
     renderExercise(target.querySelector('.exercise-info'),plan.interval)
     if(planning){
-      const clear=iconButton('repeatOff','Desativar intervalo e manter '+exercises[plan.interval].name+' na sequência',()=>{
+      const clear=iconButton('repeatOff','Desativar intervalo e manter '+Stations.heading(plan.stations[plan.interval]).name+' na sequência',()=>{
         const position=clearIntervalExercise(plan)
         onChange()
         list.children[position].querySelector('.set-interval').focus()
@@ -54,7 +63,7 @@ function createSequence({list, interval, onEdit, onChange}) {
     list.replaceChildren()
     const order=plan.order
     order.forEach((id,i)=>{
-      const name=exercises[id].name
+      const name=Stations.heading(plan.stations[id]).name
       const row=document.createElement('li')
       renderExercise(row,id)
       if(planning){
@@ -64,7 +73,8 @@ function createSequence({list, interval, onEdit, onChange}) {
           interval.focus()
         })
         repeat.classList.add('secondary','set-interval')
-        row.append(repeat)
+        repeat.classList.add('compact-action')
+        row.querySelector('.station-actions').prepend(repeat)
       }
       list.append(row)
     })

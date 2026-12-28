@@ -1,31 +1,40 @@
 'use strict'
 
-function targetMarkup(targets,levels){
-  const { sharedValue, conflictingUnits } = Plans
-  const { formatNumber } = WorkoutFormats
-  const unitLabel=unit=>unit==='reps' ? 'rep.' : unit
-  function levelHeading(level){
-    const label=document.createElement('small')
-    label.textContent=level
-    return label.outerHTML
-  }
-  const many=targets.length>2
-  const hasWeight=targets.some(target=>target.weight!==null)
-  if((many || hasWeight) && targets.length>1 && !conflictingUnits(targets)){
-    const unit=targets[0].unit
-    const load=targets.find(t=>t.weight!==null)
-    const row=key=>targets.map(t=>'<b>'+(t[key]===null?'—':formatNumber(t[key]))+'</b>').join('')
-    const headings=many ? levels.map(levelHeading).join('')+'<span></span>' : ''
-    const weights=load ? '<span class="pair-load">'+row('weight')+'<small>'+icon('dumbbell')+load.weightUnit+'</small></span>' : ''
-    return '<span class="targets pair'+(many?' many':'')+'" style="--count:'+targets.length+'">'+headings+
-      row('amount')+'<small>'+unitLabel(unit)+'</small>'+weights+'</span>'
-  }
-  const share=!hasWeight && !many && sharedValue(targets,'unit')
-  const values=targets.map(({amount,unit,weight,weightUnit},i)=>{
-    const suffix=share && i<targets.length-1 ? '' : ' <small>' + unitLabel(unit) + '</small>'
-    const load=weight===null ? '' : '<span class="weight">'+icon('dumbbell')+formatNumber(weight)+' '+weightUnit+'</span>'
-    return '<span class="target">'+(many?levelHeading(levels[i]):'')+'<strong>'+formatNumber(amount)+suffix+'</strong>'+load+'</span>'
+const unitLabel=unit=>unit==='reps' ? 'rep.' : unit
+
+function plannerTargetMarkup(targets,lift){
+  const unit=Plans.sharedValue(targets,'unit')
+  const visible=lift && unit ? targets.slice(0,1) : targets
+  const values=visible.map(t=>'<b>'+WorkoutFormats.formatNumber(t.amount)+'</b>'+
+    (unit?'':' <small>'+unitLabel(t.unit)+'</small>'))
+  const suffix=unit?' <small>'+unitLabel(unit)+'</small>':''
+  return '<span class="goal-summary">'+values.join(' <span class="divider">/</span> ')+suffix+'</span>'
+}
+
+// A posição de cada célula corresponde ao cabeçalho da seção, mesmo sem carga.
+function workoutGoals(targets,variants){
+  const first=targets[0]
+  const common=targets.length>1 && !variants && targets.every(t=>t.amount===first.amount && t.unit===first.unit)
+  const sameLoad=targets.every(t=>t.weight===first.weight && (t.weight===null || t.weightUnit===first.weightUnit))
+  const shared=common && sameLoad
+  const amountByName=common && !sameLoad
+  return {shared,amountByName,cells:shared ? [first] : targets}
+}
+
+function workoutRow(exercise,targets,variants){
+  const {formatNumber}=WorkoutFormats
+  const {shared,amountByName,cells}=workoutGoals(targets,variants)
+  const amount=t=>'<strong class="goal-value">'+formatNumber(t.amount)+' <small>'+unitLabel(t.unit)+'</small></strong>'
+  const title='<span class="station-heading">'+icon(exercise.symbol,'exercise')+
+    '<span class="name">'+exercise.name+(amountByName?amount(targets[0]):'')+'</span></span>'
+  const columns=cells.map((t,i)=>{
+    const movement=variants?'<b class="movement">'+variants[i]+'</b>':''
+    const load=t.weight!==null
+      ? '<span class="weight">'+icon('dumbbell')+formatNumber(t.weight)+' '+t.weightUnit+'</span>'
+      : amountByName?'<span class="empty-load" aria-label="Sem carga">—</span>':''
+    const label=shared?'aria-label="Todos os níveis"':'aria-labelledby="level-column-'+i+'"'
+    return '<span class="goal-cell" role="group" '+label+'>'+movement+(amountByName?'':amount(t))+load+'</span>'
   })
-  const style=many?' many':hasWeight?' loaded':''
-  return '<span class="targets'+style+'">'+values.join(style?'':'<span class="divider">/</span>')+'</span>'
+  const style=shared?' shared':targets.length===1?' single':''
+  return title+'<span class="workout-goals'+style+'">'+columns.join('')+'</span>'
 }

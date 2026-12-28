@@ -1,17 +1,14 @@
 'use strict'
 
-function createCatalog({getPlan, onCatalogChange}) {
+function createCatalog({getPlan, getSection, onCatalogChange}) {
   const { $, markSelected } = UI
-  const { categories, exercises, exerciseIds } = CatalogData
-  const { selectedIds, availableIds } = Plans
+  const { categories, exercises } = CatalogData
+  const { selectedIds } = Plans
   let filter=null
 
   function renderStats(selected){
     const container=$('#stats')
-    const counts=Object.fromEntries(Object.keys(categories).map(key=>[key,0]))
-    for(const id of selected){
-      for(const group of exercises[id].groups) counts[group]++
-    }
+    const counts=Stations.counts(selected,level.selectedIndex)
     const scale=Math.max(5,...Object.values(counts))
     container.replaceChildren()
     for(const [key,label] of Object.entries(categories)){
@@ -33,6 +30,10 @@ function createCatalog({getPlan, onCatalogChange}) {
     }
   }
   const searchInput=$('#exercise-search')
+  searchInput.oninput=()=>{
+    $('#catalog').scrollTop=0
+    renderCatalog(getPlan())
+  }
   const sportButtons=$('#sports').children
   let sport=''
   for(const button of sportButtons){
@@ -43,51 +44,55 @@ function createCatalog({getPlan, onCatalogChange}) {
     }
   }
 
-  function searchText(value){
-    return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+  const level=$('#stats-level')
+  const indexes=[0,0]
+  level.onchange=()=>{
+    indexes[getSection()]=level.selectedIndex
+    const plan=getPlan()
+    renderStats(selectedIds(plan).map(id=>plan.stations[id]))
   }
-  const searchIndex=Object.fromEntries(exerciseIds.map(id=>{
-    const {name,keywords,sports}=exercises[id]
-    const terms=searchText([name,keywords,...sports].join(' '))
-    return [id,terms+' '+searchText(name).replaceAll(' ','')]
-  }))
 
   function renderCatalog(plan){
     const catalog=$('#catalog')
     const scrollTop=catalog.scrollTop
-    const terms=searchText(searchInput.value).split(' ')
     markSelected(sportButtons,button=>button.value===sport)
-    const available=availableIds(plan)
-    const matches=available.filter(id=>
-      (!sport || exercises[id].sports.includes(sport)) &&
-      (!filter || exercises[id].groups.includes(filter)) &&
-      terms.every(term=>searchIndex[id].includes(term))
-    )
+    const results=Families.search(searchInput.value,sport,filter)
+    const quantities=new Map()
+    for(const id of selectedIds(plan)){
+      const key=plan.stations[id].familyId
+      quantities.set(key,(quantities.get(key)??0)+1)
+    }
     catalog.replaceChildren()
-    $('#filter-label').textContent=matches.length+(matches.length===1?' disponível':' disponíveis')
+    $('#filter-label').textContent=results.length+(results.length===1?' disponível':' disponíveis')
     $('#show-all').hidden=!filter && !searchInput.value && !sport
-    if(!matches.length){
+    if(!results.length){
       const message=document.createElement('p')
-      message.textContent=available.length
-        ? 'Nenhum exercício disponível com esses filtros. Tente outra busca ou limpe os filtros.'
-        : 'Todos os exercícios já estão na sequência.'
+      message.textContent='Nenhum exercício disponível com esses filtros. Tente outra busca ou limpe os filtros.'
       catalog.append(message)
     }
-    for(const id of matches){
-      const groups=exercises[id].groups
-      const groupIcons=groups.map(key=>'<span title="'+categories[key]+'">'+icon(key)+'</span>')
-      const button=transferItem(id,'<span class="category-icons">'+groupIcons.join('')+'</span>')
+    for(const {family,matches} of results){
+      const groups=[...new Set(matches.flatMap(id=>exercises[id].groups))]
+      const groupIcons=groups.map(key=>'<span title="'+categories[key]+'">'+icon(key)+'</span>').join('')
+      const count=quantities.get(family.id)??0
+      const variants=family.variants.length
+      const note=variants===1?'':matches.length<variants ? exercises[matches[0]].name : variants+' variações'
+      const button=transferItem(matches[0],family.name,
+        '<span class="category-icons">'+groupIcons+(note?'<small>'+note+'</small>':'')+'</span>')
       button.classList.add('catalog-item')
       button.setAttribute('aria-keyshortcuts','Alt+ArrowRight')
-      button.setAttribute('aria-label',button.title+', '+groups.map(key=>categories[key]).join(', '))
+      const quantity=count===1?'1 ocorrência':count+' ocorrências'
+      button.setAttribute('aria-label',[button.title,note,...groups.map(key=>categories[key]),quantity].filter(Boolean).join(', '))
+      if(count){
+        const badge=document.createElement('span')
+        badge.className='badge'
+        badge.textContent=count
+        badge.title=quantity
+        button.append(badge)
+      }
       catalog.append(button)
     }
     catalog.scrollTop=scrollTop
     onCatalogChange()
-  }
-  searchInput.oninput=()=>{
-    $('#catalog').scrollTop=0
-    renderCatalog(getPlan())
   }
 
   function resetFilters(){
@@ -105,8 +110,11 @@ function createCatalog({getPlan, onCatalogChange}) {
   function render(){
     const plan=getPlan()
     const selected=selectedIds(plan)
-    $('#selected-count').textContent=selected.length+' de '+exerciseIds.length+' selecionados'
-    renderStats(selected)
+    level.replaceChildren(...plan.levels.map((label,i)=>new Option(label,i)))
+    level.hidden=plan.levels.length===1
+    level.selectedIndex=indexes[getSection()]=Math.min(indexes[getSection()],plan.levels.length-1)
+    $('#selected-count').textContent=selected.length+(selected.length===1?' estação':' estações')
+    renderStats(selected.map(id=>plan.stations[id]))
     renderCatalog(plan)
   }
   return {render, resetFilters}

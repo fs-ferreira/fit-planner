@@ -1,47 +1,13 @@
 'use strict'
 
 const Plans = (() => {
-  const { exercises, exerciseIds } = CatalogData
   const { defaultFormat, validFormat, ladderApplies } = WorkoutFormats
+  const { units,validTarget,shared:sharedValue,conflicting:conflictingUnits,active }=Stations
   const planKey='hyrox-planner-v1'
   const names=['Warmup','WOD']
-  const units = {s:'Tempo (s)', m:'Distância (m)', cal:'Calorias (cal)', reps:'Repetições'}
 
   function selectedIds(plan){
     return plan.interval===null ? plan.order : [plan.interval,...plan.order]
-  }
-
-  function validTarget(target){
-    if(!target || !Object.hasOwn(units,target.unit)) return false
-    const {amount,unit,weight,weightUnit}=target
-    if(weightUnit!=='kg' && weightUnit!=='lbs') return false
-    if(!Number.isFinite(amount) || amount<=0) return false
-    if(unit==='reps' && !Number.isSafeInteger(amount)) return false
-    return weight===null || (Number.isFinite(weight) && weight>=0)
-  }
-
-  // Planos antigos podem conter somente a sequência e o intervalo.
-
-  function loadTargets(plan,section){
-    const targets={}
-    for(const id of exerciseIds){
-      const exercise=exercises[id]
-      const amounts=plan.levels.map((_,i)=>section ? (i===0?exercise.easy:exercise.hard) : exercise.warm)
-      const unit=section ? exercise.unit : exercise.warmUnit ?? exercise.unit
-      targets[id]=amounts.map((amount,i)=>{
-        const savedTarget=plan.targets?.[id]?.[i]
-        const target={weightUnit:'kg',...savedTarget}
-        if(validTarget(target)) return target
-        return {weightUnit:'kg',unit,amount,weight:null}
-      })
-    }
-    return targets
-  }
-
-  function validPlan(plan){
-    if(!plan || !Array.isArray(plan.order) || !plan.order.length) return false
-    const ids=selectedIds(plan)
-    return ids.every(id=>exerciseIds.includes(id)) && new Set(ids).size===ids.length
   }
 
   function loadPlans(){
@@ -55,43 +21,44 @@ const Plans = (() => {
   }
 
   function normalizePlans(plans){
-    return names.map((_,section)=>{
-      const savedPlan=plans?.[section]
-      const plan=Array.isArray(savedPlan?.order) ? {...savedPlan} : {}
-      // Reaproveita as estações válidas na ordem salva, independentemente da outra seção.
-      const available=id=>exerciseIds.includes(id)
-      plan.interval=available(plan.interval) ? plan.interval : null
-      plan.order=[...new Set((plan.order || []).filter(id=>available(id) && id!==plan.interval))]
+    return names.map((name,section)=>{
+      const saved=Array.isArray(plans?.[section]?.order) ? plans[section] : {}
+      const levels=Array.isArray(saved.levels) && saved.levels.length &&
+        saved.levels.every(level=>typeof level==='string' && level.trim())
+        ? [...saved.levels] : section ? ['Iniciante','Avançado'] : [name]
+      const plan={version:2,levels,format:validFormat(saved.format)?saved.format:defaultFormat(section),
+        stations:{},order:[],interval:null}
+      function accept(id){
+        if(typeof id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(id) || id in plan.stations) return false
+        const station=saved.version===2
+          ? Stations.read(id,saved.stations?.[id],section,levels.length)
+          : Families.byExercise.has(id) && Stations.legacy(id,section,levels.length,saved.targets?.[id])
+        if(!station) return false
+        plan.stations[id]=station
+        return true
+      }
+      if(accept(saved.interval)) plan.interval=saved.interval
+      plan.order=(saved.order||[]).filter(accept)
       if(!plan.order.length){
         if(plan.interval){
-          plan.order=[plan.interval]
+          plan.order.push(plan.interval)
           plan.interval=null
         }else{
           plan.interval='bike'
           plan.order=['lunge','row','burpee','press']
+          for(const id of selectedIds(plan)){
+            plan.stations[id]=Stations.legacy(id,section,levels.length,saved.targets?.[id])
+          }
         }
-        delete plan.returnIndex
+      }else if(plan.interval && Number.isInteger(saved.returnIndex)){
+        plan.returnIndex=Math.max(0,Math.min(saved.returnIndex,plan.order.length))
       }
-      if(!Array.isArray(plan.levels) || !plan.levels.length || !plan.levels.every(name=>typeof name==='string' && name.trim())){
-        plan.levels=section ? ['Iniciante','Avançado'] : ['Warmup']
-      }
-      if(!validFormat(plan.format)) plan.format=defaultFormat(section)
-      plan.targets=loadTargets(plan,section)
       return plan
     })
   }
 
   function copyPlans(plans){
     return structuredClone(plans)
-  }
-
-  function sharedValue(targets,key){
-    return targets.every(target=>target[key]===targets[0][key]) ? targets[0][key] : ''
-  }
-
-  function conflictingUnits(targets){
-    const loaded=targets.filter(t=>t.weight!==null)
-    return !sharedValue(targets,'unit') || (loaded.length>0 && !sharedValue(loaded,'weightUnit'))
   }
 
   function levelLabel(plan){
@@ -103,22 +70,46 @@ const Plans = (() => {
     localStorage.setItem(planKey,JSON.stringify(plans))
   }
 
+  // A ordem das chaves de um objeto não altera o conteúdo do treino.
   function samePlan(a,b){
-    return JSON.stringify(a)===JSON.stringify(b)
+    if(a===b) return true
+    if(!a || !b || typeof a!=='object' || typeof b!=='object' || Array.isArray(a)!==Array.isArray(b)) return false
+    const keys=Object.keys(a)
+    return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) && samePlan(a[k],b[k]))
+  }
+
+  function execution(plan){
+    return {format:plan.format,levels:plan.levels,interval:plan.interval,order:plan.order,
+      stations:selectedIds(plan).map(id=>{
+        const station=plan.stations[id]
+        return {movements:station.levels.map(l=>l.exerciseId),targets:active(station)}
+      })}
   }
 
   function validateDrafts(drafts){
-    const invalid=drafts.findIndex(plan=>!validPlan(plan))
-    if(invalid!==-1){
-      return {section:invalid, message:'Inclua pelo menos um exercício na sequência de '+names[invalid]+'.'}
-    }
     for(const [section,plan] of drafts.entries()){
-      const conflict=selectedIds(plan).find(id=>conflictingUnits(plan.targets[id]))
-      if(conflict) return {section, conflict}
+      const ids=selectedIds(plan)
+      if(!plan.order.length || new Set(ids).size!==ids.length || !ids.every(id=>plan.stations[id]?.id===id)){
+        return {section,message:'Inclua pelo menos um exercício na sequência de '+names[section]+'.'}
+      }
+      for(const id of ids){
+        const station=plan.stations[id]
+        const family=Families.byId.get(station.familyId)
+        if(!family || station.levels.length!==plan.levels.length ||
+          station.levels.some(l=>!family.variants.includes(l.exerciseId)) ||
+          (!station.varyByLevel && Stations.varied(station))){
+          return {section,message:'Revise os movimentos de '+names[section]+'.'}
+        }
+        const targets=active(station)
+        if(Stations.isLift(station) && (station.varyByLevel || station.liftReview || !sharedValue(targets,'amount'))){
+          return {section,conflict:id}
+        }
+        if(conflictingUnits(targets) || !targets.every(validTarget)) return {section,conflict:id}
+      }
       const {type,metric}=plan.format
-      if(type==='ladder' && !plan.order.some(id=>plan.targets[id].some(target=>ladderApplies(target,metric)))){
+      if(type==='ladder' && !plan.order.some(id=>active(plan.stations[id]).some(t=>ladderApplies(t,metric)))){
         const unit=metric==='reps'?'repetições':'peso em '+metric
-        return {section, message:'Ladder · Inclua um exercício com '+unit+' na sequência de '+names[section]+'.'}
+        return {section,message:'Ladder · Inclua um exercício com '+unit+' na sequência de '+names[section]+'.'}
       }
     }
     return null
@@ -145,17 +136,19 @@ const Plans = (() => {
     plan.interval=id
   }
 
-  function availableIds(plan){
-    const selected=new Set(selectedIds(plan))
-    return exerciseIds.filter(id=>!selected.has(id))
-  }
-
-  function addExercise(plan,id,index=plan.order.length){
-    if(!exerciseIds.includes(id) || selectedIds(plan).includes(id)) return false
-    if(!Number.isInteger(index) || index<0 || index>plan.order.length) return false
-    plan.order.splice(index,0,id)
+  function insert(plan,station,index=plan.order.length){
+    if(station.id in plan.stations || !Number.isInteger(index) || index<0 || index>plan.order.length) return false
+    plan.stations[station.id]=station
+    plan.order.splice(index,0,station.id)
     if(index<plan.returnIndex) plan.returnIndex++
     return true
+  }
+
+  function duplicate(plan,id){
+    const station=structuredClone(plan.stations[id])
+    station.id=crypto.randomUUID()
+    insert(plan,station,plan.order.indexOf(id)+1)
+    return station.id
   }
 
   function moveExercise(plan,id,index){
@@ -167,18 +160,29 @@ const Plans = (() => {
   }
 
   function removeExercise(plan,id){
-    if(plan.interval===id){
+    const station=plan.stations[id]
+    if(!station) return null
+    const interval=plan.interval===id
+    const index=interval ? plan.returnIndex??0 : plan.order.indexOf(id)
+    if(interval){
       plan.interval=null
       delete plan.returnIndex
-      return
+    }else{
+      plan.order.splice(index,1)
+      if(index<plan.returnIndex) plan.returnIndex--
     }
-    const index=plan.order.indexOf(id)
-    if(index<0) return
-    plan.order.splice(index,1)
-    if(index<plan.returnIndex) plan.returnIndex--
+    delete plan.stations[id]
+    return {station,index,interval}
   }
 
-  return { names, units, selectedIds, validTarget, loadPlans, normalizePlans, savePlans, copyPlans, samePlan,
-    sharedValue, conflictingUnits, levelLabel, validateDrafts, clearIntervalExercise,
-    setIntervalExercise, availableIds, addExercise, moveExercise, removeExercise }
+  function restore(plan,{station,index,interval}){
+    const position=Math.min(index,plan.order.length)
+    if(!insert(plan,station,position)) return false
+    if(interval && !plan.interval) setIntervalExercise(plan,position)
+    return true
+  }
+
+  return {names,units,selectedIds,validTarget,loadPlans,normalizePlans,savePlans,copyPlans,samePlan,
+    sharedValue,conflictingUnits,levelLabel,validateDrafts,clearIntervalExercise,execution,
+    setIntervalExercise,insert,duplicate,moveExercise,removeExercise,restore}
 })()

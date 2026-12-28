@@ -84,12 +84,18 @@
     <div class="track"><div id="bar"></div></div>
     <div class="buttons"><button class="primary" id="play"></button><button class="secondary" id="reset" data-icon="reset">Reiniciar</button></div>
   </section>
-  <section class="sheet">
-    <div class="heading"><h1>Exercícios</h1><div class="label" id="format"></div></div>
-    <div id="interval"></div>
-    <ol id="stations"></ol>
-    <footer></footer>
-  </section>
+  <div class="workout-frame">
+    <button id="expand-sequence" data-icon="chevronLeft" aria-expanded="false"
+      aria-controls="workout-sequence" aria-label="Expandir sequência" title="Expandir sequência"></button>
+    <section class="sheet" id="workout-sequence" aria-labelledby="workout-heading-list">
+      <div class="heading">
+        <h1 id="workout-heading-list">Exercícios</h1>
+        <div class="label" id="format"></div>
+      </div>
+      <div id="interval"></div>
+      <ol id="stations"></ol>
+    </section>
+  </div>
 </main>
 <section id="planner" hidden aria-label="Planner">
   <div class="plan-bar">
@@ -108,7 +114,7 @@
   </div>
   <div class="plan-columns">
     <section class="sheet" id="catalog-panel">
-      <div class="plan-title"><h2>Esforço por categoria</h2><small id="selected-count"></small></div>
+      <div class="plan-title"><h2>Esforço por categoria</h2><select class="field" id="stats-level" aria-label="Nível dos indicadores" hidden></select><small id="selected-count"></small></div>
       <div id="stats" role="group" aria-label="Esforço por categoria e filtros"></div>
       <div id="catalog-tools">
         <div id="sports" class="segmented small" role="group" aria-label="Modalidade">
@@ -211,8 +217,15 @@
 <dialog id="target-dialog" class="editor" aria-labelledby="target-heading">
   <form id="target-form" novalidate>
     <h2 id="target-heading"></h2>
+    <section id="movement-options" hidden>
+      <button type="button" id="vary-movement" class="toggle" role="switch" aria-checked="false" aria-controls="movement-fields">
+        <span aria-hidden="true"></span>Variar movimento por nível
+      </button>
+      <div id="movement-fields"></div>
+    </section>
     <div id="target-rows">
       <div class="section-label field-label">Contar por</div>
+      <div class="field-label" id="lift-label" hidden>Meta comum</div>
       <div id="level-headings" class="field-label"></div>
       <div id="unit-field">
         <select name="unit" aria-label="Contar por"></select>
@@ -266,6 +279,9 @@
 <!-- Scripts clássicos em ordem de dependência para abertura local via file://. -->
 <script src="js/data/exercises.js"></script>
 <script src="js/data/icons.js"></script>
+<script src="js/data/families.js"></script>
+<script src="js/model/families.js"></script>
+<script src="js/model/stations.js"></script>
 <script src="js/model/formats.js"></script>
 <script src="js/model/plans.js"></script>
 <script src="js/model/library.js"></script>

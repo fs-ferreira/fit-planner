@@ -1,16 +1,15 @@
 'use strict'
 
-function transferItem(id,details=''){
+function transferItem(id,name,details='',symbol=CatalogData.exercises[id].symbol){
   const button=UI.createButton('transfer-item')
-  const name=CatalogData.exercises[id].name
   button.dataset.exercise=id
   button.setAttribute('aria-pressed','false')
   UI.setLabel(button,'Selecionar ou arrastar '+name)
-  button.innerHTML='<span class="grip">'+icon('grip')+'</span>'+UI.exerciseHeading(id,details)
+  button.innerHTML='<span class="grip">'+icon('grip')+'</span>'+icon(symbol,'exercise')+'<span class="name">'+name+details+'</span>'
   return button
 }
 
-function createTransfers({getPlan,onChange,onRemove}){
+function createTransfers({getPlan,onChange,onRemove,onAdd}){
   const { $ }=UI
   const columns=$('.plan-columns')
   const send=$('#send-exercise')
@@ -23,7 +22,7 @@ function createTransfers({getPlan,onChange,onRemove}){
     if(!selected?.isConnected) selected=null
     const fromCatalog=selected?.classList.contains('catalog-item')
     const order=getPlan().order
-    const index=selected ? order.indexOf(selected.dataset.exercise) : -1
+    const index=selected && !fromCatalog ? order.indexOf(selected.dataset.exercise) : -1
     send.disabled=!fromCatalog
     back.disabled=!selected || fromCatalog
     up.disabled=index<=0
@@ -49,9 +48,13 @@ function createTransfers({getPlan,onChange,onRemove}){
       if(!fromCatalog) onRemove(id)
       return
     }
-    const change=fromCatalog ? Plans.addExercise : Plans.moveExercise
-    if(!change(getPlan(),id,index)) return
+    if(fromCatalog) return onAdd(id,index)
+    if(!Plans.moveExercise(getPlan(),id,index)) return
     onChange()
+    focusStation(id)
+  }
+
+  function focusStation(id){
     const station=$('#sequence [data-exercise="'+id+'"]')
     select(station)
     station.focus({preventScroll:true})
@@ -59,6 +62,7 @@ function createTransfers({getPlan,onChange,onRemove}){
   }
 
   function move(item,delta){
+    if(item.classList.contains('catalog-item')) return
     const index=getPlan().order.indexOf(item.dataset.exercise)
     if(index>=0) transfer(item,'sequence',index+delta)
   }
@@ -84,5 +88,5 @@ function createTransfers({getPlan,onChange,onRemove}){
     if(event.key==='ArrowDown') move(item,1)
   })
   enableReorder(columns,transfer)
-  return {clear,refresh}
+  return {clear,refresh,focusStation}
 }

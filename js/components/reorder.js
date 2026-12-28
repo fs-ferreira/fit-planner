@@ -38,7 +38,7 @@ function enableReorder(columns,onDrop){
       item.classList.add('drag-source')
       ghost.className='drag-preview'
       ghost.setAttribute('aria-hidden','true')
-      ghost.innerHTML=UI.exerciseHeading(item.dataset.exercise)
+      ghost.append(item.querySelector('.exercise').cloneNode(true),item.querySelector('.name').firstChild.cloneNode(true))
       marker.className='drop-marker'
       marker.hidden=true
       document.body.append(ghost,marker)

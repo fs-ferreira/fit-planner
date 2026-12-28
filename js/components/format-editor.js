@@ -1,8 +1,7 @@
 'use strict'
 
-function createFormatEditor({getPlan, getSection, onChange}) {
+function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
   const { $, createEditor, iconButton, markSelected } = UI
-  const { exerciseIds } = CatalogData
   const { names } = Plans
   const { formats, validFormat, formatNumber, readDecimal, usesMinutes } = WorkoutFormats
   const { setupChoice, setChoice } = Choice
@@ -156,9 +155,9 @@ function createFormatEditor({getPlan, getSection, onChange}) {
       return fail(rows[invalid].firstChild,'Use um nome diferente para cada nível.')
     }
     const plan=getPlan()
-    for(const id of exerciseIds){
-      plan.targets[id]=rows.map(row=>({...plan.targets[id][row.dataset.source]}))
-    }
+    const sources=rows.map(row=>Number(row.dataset.source))
+    for(const station of Object.values(plan.stations)) Stations.remap(station,sources)
+    remapRemoved(sources)
     plan.levels=levels
     plan.format=format
     return true

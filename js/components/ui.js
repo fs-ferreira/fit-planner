@@ -91,11 +91,6 @@ const UI = (() => {
     return sync
   }
 
-  function exerciseHeading(id,details=''){
-    const exercise=CatalogData.exercises[id]
-    return icon(exercise.symbol,'exercise')+'<span class="name">'+exercise.name+details+'</span>'
-  }
-
   function createEditor(name,onChange){
     const dialog=$('#'+name+'-dialog')
     const form=dialog.querySelector('form')
@@ -140,8 +135,8 @@ const UI = (() => {
         onChange()
       }
     }
-    return {dialog,form,open,onSubmit,clearError}
+    return {dialog,form,open,onSubmit,clearError,fail}
   }
 
-  return { $, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, exerciseHeading, createEditor, createStepper }
+  return { $, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, createEditor, createStepper }
 })()

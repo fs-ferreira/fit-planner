@@ -55,7 +55,7 @@ const WorkoutFormats = (() => {
 
   function displayedTargets(plan,id,step){
     const {type,metric,steps}=plan.format
-    return plan.targets[id].map(target=>{
+    return Stations.active(plan.stations[id]).map(target=>{
       if(type==='tabata') return {...target,amount:20,unit:'s'}
       if(id===plan.interval) return target
       if(type==='death') return {...target,amount:step+1}

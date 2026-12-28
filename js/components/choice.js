@@ -46,7 +46,7 @@ const Choice = (() => {
       }
     }
     function highlight(index){
-      menu.children[active].classList.remove('highlight')
+      menu.children[active]?.classList.remove('highlight')
       active=index
       const option=menu.children[active]
       option.classList.add('highlight')
@@ -62,16 +62,17 @@ const Choice = (() => {
     }
     function choose(index){
       field.selectedIndex=index
-      field.dispatchEvent(new Event('change',{bubbles:true}))
       menu.hidePopover()
       trigger.focus()
+      field.dispatchEvent(new Event('change',{bubbles:true}))
     }
     for(const source of field.options){
       const item=document.createElement('div')
       item.id=menu.id+'-'+source.index
       item.dataset.value=source.value
       item.setAttribute('role','option')
-      item.innerHTML=source.textContent+icon('check')
+      item.textContent=source.textContent
+      item.insertAdjacentHTML('beforeend',icon('check'))
       item.onpointermove=()=>highlight(source.index)
       item.onclick=()=>choose(source.index)
       menu.append(item)

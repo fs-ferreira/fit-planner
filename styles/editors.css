@@ -1,5 +1,56 @@
 #target-heading .exercise { width: var(--size); }
 
+#movement-options {
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+#movement-fields {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+#movement-fields > * { flex: 1 1 155px; }
+
+.movement-group {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.movement-group:has(strong),.movement-group:has(.form-field:only-child) {
+  grid-template-columns: minmax(0,1fr);
+}
+
+.movement-group strong,.movement-group output {
+  grid-column: 1/-1;
+  color: var(--accent);
+  font-size: var(--small);
+  font-weight: var(--bold);
+  overflow-wrap: anywhere;
+}
+
+.movement-group output {
+  text-align: center;
+  padding: 7px;
+  background: var(--tint);
+  border-radius: var(--radius-sm);
+}
+
+#movement-fields .choice {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  padding: 7px 10px;
+}
+
+#movement-fields .choice-menu { min-width: min(210px,85vw); }
+
 #target-rows {
   display: grid;
   grid-template-columns: minmax(158px,1.35fr) repeat(var(--levels),minmax(90px,1fr)) 80px;
@@ -29,6 +80,21 @@
 #amount-fields input {
   grid-row: 2;
 }
+
+#lift-label {
+  grid-column: 2 / -1;
+  grid-row: 1;
+  text-align: center;
+  color: var(--accent);
+}
+
+.shared-lift #amount-fields input { grid-column: 2 / -1; }
+.shared-lift #level-headings span {
+  grid-row: 4;
+  grid-column: calc(var(--level) + 1);
+}
+.shared-lift #weight-switch,.shared-lift #weight-fields input,
+.shared-lift #weightUnit-shared { grid-row: 5; }
 
 .section-label {
   grid-row: 1;

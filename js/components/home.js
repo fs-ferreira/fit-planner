@@ -15,7 +15,7 @@ function initHome({openPlanner,openTimer,openGuide}){
       const count=Plans.selectedIds(plan).length
       const format=formats[plan.format.type][0]
       seconds+=plan.format.duration
-      button.querySelector('.session-summary').textContent=format+' · '+count+(count===1?' exercício':' exercícios')
+      button.querySelector('.session-summary').textContent=format+' · '+count+(count===1?' estação':' estações')
       button.querySelector('.session-time').textContent=clockText(plan.format.duration)
       button.title='Abrir cronômetro de '+Plans.names[i]
     })
