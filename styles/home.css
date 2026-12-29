@@ -12,6 +12,8 @@ header:has(nav[hidden]) {
   grid-template-rows: auto;
 }
 
+header:has(nav[hidden]) .tools { display: none; }
+
 #home {
   width: min(92vw,1420px);
   margin: clamp(20px,3.5vh,48px) auto;
