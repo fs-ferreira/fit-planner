@@ -116,25 +116,28 @@ function createWorkout(plans, {enableAudio, beep}) {
       :issue.message || 'Revise as metas e unidades desta seção no Planner.'
     for(const button of [$('#play'),$('#reset'),$('#adjust-loads')]) button.disabled=Boolean(issue)
     $('#session-mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
-    const levels=current.plan.levels
-    const single=levels.length===1
-    $('#format').hidden=!Plans.selectedIds(current.plan).length
     sheet.scrollTop=0
+    renderHeadings()
+    renderList()
+    update()
+    if(switched) UI.animate(sheet,{opacity:.55,transform:'translateY(6px)'})
+  }
+
+  function renderHeadings(){
+    const {plan}=current
+    const {levels}=plan
+    const single=levels.length===1
+    $('#format').hidden=!plan.order.length && !plan.interval
     sheet.style.setProperty('--levels',levels.length)
     sheet.classList.toggle('one-level',single)
     sheet.classList.toggle('many-levels',levels.length>=3)
     sheet.classList.toggle('wide-goals',levels.length>=4)
-    $('#single-level').textContent=single && levels[0]!==names[i] ? levels[0] : ''
-    const headings=single ? ['Meta','Peso'] : levels
-    $('#format').replaceChildren(...headings.map((name,index)=>{
+    $('#format').replaceChildren(...workoutHeadings(plan).map((name,index)=>{
       const column=document.createElement('span')
       column.id='level-column-'+index
       column.textContent=name
       return column
     }))
-    renderList()
-    update()
-    if(switched) UI.animate(sheet,{opacity:.55,transform:'translateY(6px)'})
   }
 
   function renderList(){
@@ -264,6 +267,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   $('#reset').onclick=reset
   const editLoads=createSessionLoads(plan=>{
     current.plan=samePlan(current.base,plan)?current.base:plan
+    renderHeadings()
     renderList()
   })
   $('#adjust-loads').onclick=()=>{

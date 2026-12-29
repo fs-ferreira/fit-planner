@@ -203,6 +203,33 @@ test('a sessão aceita uma carga feminina isolada, inclusive na Ladder, e rejeit
   assert.equal(Stations.femaleWeight(displayed),'10–20')
 })
 
+test('o nível único dispensa nome, inclusive após salvar e reabrir o WOD',()=>{
+  const storage=new Map()
+  const {Plans,Stations,WorkoutLibrary}=setup(storage)
+  const [initialWarm,initialWod]=Plans.emptyPlans()
+  assert.equal(initialWarm.levels.length,1)
+  assert.equal(Plans.levelName(initialWarm,0),'')
+  assert.equal(Plans.levelLabel(initialWarm),'')
+  assert.equal(Plans.levelName(initialWod,1),'Avançado')
+  const plans=Plans.normalizePlans([
+    {levels:['Antigo'],order:['bike']},
+    {levels:[''],order:['plankHold'],interval:'row'}
+  ])
+  assert.equal(Plans.matchLevels(initialWod,{levels:['Avançado']}).join(),'0')
+  plans[1].stations.plankHold.levels[0].targets.plankHold.amount=31
+  assert.ok(WorkoutLibrary.save('Sem divisões',plans).entry)
+  const [warm,wod]=setup(storage).WorkoutLibrary.list()[0].plans
+  assert.equal(warm.levels[0],'Antigo')
+  for(const plan of [warm,wod]){
+    assert.equal(plan.levels.length,1)
+    assert.equal(Plans.levelName(plan,0),'')
+    assert.equal(Plans.levelLabel(plan),'')
+  }
+  assert.equal(wod.interval,'row')
+  assert.equal(Stations.active(wod.stations.plankHold)[0].amount,31)
+  assert.equal(Plans.validateDrafts([warm,wod]),null)
+})
+
 test('agrupar pares antigos é explícito, respeita a origem das metas e preserva as duas cargas',()=>{
   const {Plans,Stations}=setup()
   const plan=Plans.normalizePlans([null,{levels:['Masc Base','Fem Base','Fem Forte','Masc Forte'],order:['row']}])[1]
@@ -276,14 +303,15 @@ test('os planos antigos preservam estações válidas e pesos sem unidade', () =
   assert.equal(wod.interval, null)
 })
 
-test('o catálogo reúne 14 famílias, incluindo 24 combinações de barra, e mantém os filtros',()=>{
+test('o catálogo reúne 18 famílias, incluindo 24 combinações de barra, e mantém os filtros',()=>{
   const { Families,CatalogData }=setup()
-  assert.equal(Families.entries.length,45)
-  assert.equal(Families.entries.filter(f=>f.variants.length>1).length,14)
-  assert.equal(CatalogData.exerciseIds.length,81)
+  assert.equal(Families.entries.length,57)
+  assert.equal(Families.entries.filter(f=>f.variants.length>1).length,18)
+  assert.equal(CatalogData.exerciseIds.length,101)
+  assert.equal(Families.search('','CrossFit').flatMap(f=>f.matches).length,97)
   assert.equal(Families.search('','HYROX').length,9)
-  assert.equal(Families.search('joelhos','CrossFit','push')[0].family.id,'pushUps')
-  assert.equal(Families.search('up down','CrossFit','push').length,0)
+  assert.equal(Families.search('joelhos','CrossFit','upper')[0].family.id,'pushUps')
+  assert.equal(Families.search('burpee sem salto','CrossFit','upper').length,0)
   assert.equal(CatalogData.exercises[Families.search('Hang Clean')[0].matches[0]].name,'Hang Clean')
   assert.equal(CatalogData.exercises[Families.byId.get('cleanFamily').variants[0]].name,'Clean')
   for(const name of ['cleanFamily','snatchFamily']){
@@ -291,6 +319,80 @@ test('o catálogo reúne 14 famílias, incluindo 24 combinações de barra, e ma
     assert.equal(new Set(lifts.map(x=>x.start+x.receive)).size,12)
     assert.equal(new Set(lifts.map(x=>x.name)).size,12)
   }
+})
+
+test('a busca em português seleciona a variação certa e combina equipamento, modalidade e categoria',()=>{
+  const {Families}=setup()
+  const find=(...args)=>Array.from(Families.search(...args)).flatMap(result=>result.matches)
+  for(const [id,singular,plural] of [
+    ['mountainClimber','escalador','escaladores'],
+    ['jumpingSquat','agachamento com salto','agachamentos com salto'],
+    ['plankShoulderTap','prancha com toque no ombro','pranchas com toque no ombro'],
+    ['walkingLunge','avanco caminhando','avanços caminhando'],
+    ['vUp','abdominal canivete','abdominais canivete (V-up)'],
+    ['gluteBridge','elevacao de quadril','elevações de quadril'],
+    ['fullBurpee','burpee','burpees']
+  ]){
+    for(const query of [singular,plural]) assert.equal(find(query,'CrossFit')[0],id,query)
+  }
+  const bodyweight=find('sem equipamento')
+  assert.equal(bodyweight.length,32)
+  for(const query of ['sem equip','sem equipamentos','peso corporal','calistenia']){
+    assert.deepEqual(find(query),bodyweight)
+  }
+  assert.deepEqual(find('sem equipamento','HYROX'),['run','broadBurpee'])
+  assert.deepEqual(find('agachamento sem equipamento','CrossFit','legs'),['airSquat','jumpingSquat','pistol'])
+  assert.deepEqual(find('prancha sem equipamento','CrossFit','upper'),['plankShoulderTap','plankUpDown'])
+  assert.deepEqual(find('toque no ombro','CrossFit','core'),['plankShoulderTap'])
+  assert.deepEqual(find('polichinelo sem salto'),['standingJumpingJack'])
+  assert.deepEqual(find('prancha','HYROX','core'),[])
+})
+
+test('as categorias contam apenas uma vez por estação e por nível, inclusive nos treinos antigos',()=>{
+  const {CatalogData,Plans,Stations}=setup()
+  assert.deepEqual(Object.values(CatalogData.categories),['Lower Body','Upper Body','Core','Full Body','Cardio'])
+  for(const exercise of Object.values(CatalogData.exercises)){
+    assert.equal(new Set(exercise.groups).size,exercise.groups.length,exercise.name)
+    for(const group of exercise.groups) assert.ok(Object.hasOwn(CatalogData.categories,group),exercise.name)
+  }
+  const [plan]=Plans.normalizePlans([{order:['airBike','barMuscle','ringMuscle','cleanJerk']}])
+  const selected=Plans.selectedIds(plan).map(id=>plan.stations[id])
+  assert.equal(Stations.counts(selected,0).upper,4)
+  const station=Stations.create('plankShoulderTap',1,3)
+  station.varyByLevel=true
+  assert.ok(Stations.choose(station,1,'plankUpDown',1))
+  const stations=[station,...['kneesElbow','toesBar','airSquat'].map(id=>Stations.create(id,1,3))]
+  for(const i of [0,1,2]) assert.equal(Stations.counts(stations,i).core,3)
+})
+
+test('os novos movimentos funcionam como estação e intervalo nas duas seções, sem perder as metas',()=>{
+  const {Plans,Stations,WorkoutLibrary,Families,CatalogData}=setup()
+  const timed=['plankHold','sidePlank','hollowHold','archHold']
+  const reps=['plankShoulderTap','plankUpDown','sitUp','vUp','tuckUp','hollowRock','deadBug',
+    'mountainClimber','jumpingSquat','jumpingLunge','gluteBridge','broadJump','pikePushUp',
+    'handReleasePushUp','jumpingJack','standingJumpingJack']
+  const plans=Plans.emptyPlans()
+  for(const [section,plan] of plans.entries()){
+    for(const id of [...timed,...reps]){
+      const station=Stations.create(id,section,plan.levels.length)
+      assert.equal(station.unit,timed.includes(id)?'s':'reps',id)
+      assert.ok(CatalogData.exercises[id].noEquipment)
+      for(const target of Stations.active(station)){
+        assert.ok(Stations.validTarget(target),id)
+        assert.equal(target.weight,null)
+      }
+      for(const variant of Families.byExercise.get(id).variants){
+        assert.equal(CatalogData.exercises[variant].unit,station.unit)
+      }
+      Plans.insert(plan,station)
+      Plans.setIntervalExercise(plan,plan.order.length-1)
+      assert.equal(plan.interval,station.id)
+      Plans.clearIntervalExercise(plan)
+    }
+    Plans.setIntervalExercise(plan,0)
+  }
+  assert.ok(WorkoutLibrary.save('Sem equipamento',plans).entry)
+  assert.ok(Plans.samePlan(WorkoutLibrary.list()[0].plans,plans))
 })
 
 test('repetir e duplicar cria estações independentes e o intervalo conta uma vez por nível',()=>{
@@ -305,9 +407,80 @@ test('repetir e duplicar cria estações independentes e o intervalo conta uma v
   assert.equal(Stations.active(station)[1].amount,8)
   Plans.setIntervalExercise(plan,plan.order.indexOf(copy))
   const selected=Plans.selectedIds(plan).map(id=>plan.stations[id])
-  assert.equal(Stations.counts(selected,1).push-Stations.counts(selected,0).push,2)
+  assert.equal(Stations.counts(selected,1).upper-Stations.counts(selected,0).upper,2)
   assert.equal(plan.interval,copy)
   assert.ok(plan.order.includes(station.id))
+})
+
+test('colar no WOD mantém séries, intervalo e cargas em cópias independentes por nível',()=>{
+  const {Plans,Stations,WorkoutLibrary}=setup()
+  const [warm,wod]=Plans.emptyPlans()
+  assert.equal(Plans.copySequence(warm),null)
+  const bike=Stations.create('bike',0,1)
+  bike.sets=3
+  bike.splitWeights=true
+  bike.weightUnit='lbs'
+  Stations.setWeights(bike.levels[0].targets.bike,7.5,5)
+  Plans.insert(warm,bike)
+  Plans.duplicate(warm,bike.id)
+  Plans.insert(warm,Stations.create('sidePlank',0,1))
+  Plans.setIntervalExercise(warm,2)
+  const snapshot=Plans.copySequence(warm)
+  bike.levels[0].targets.bike.amount=99
+  const pasted=Plans.pasteSequence(wod,snapshot)
+  assert.equal(pasted.format.type,'amrap')
+  assert.equal(pasted.format.duration,1200)
+  assert.equal(pasted.levels.join(),'Iniciante,Avançado')
+  assert.equal(pasted.returnIndex,2)
+  assert.equal(pasted.stations[pasted.interval].levels[1].exerciseId,'sidePlank')
+  const [first,second]=pasted.order.map(id=>pasted.stations[id])
+  assert.notEqual(first.id,bike.id)
+  assert.notEqual(first.id,second.id)
+  assert.equal(first.sets,3)
+  for(const t of Stations.active(first)){
+    assert.equal(t.unit,'s')
+    assert.equal(t.amount,20)
+    assert.equal(t.weightUnit,'lbs')
+    assert.equal(t.weight,7.5)
+    assert.equal(t.femaleWeight,5)
+  }
+  first.levels[0].targets.bike.amount=14
+  assert.equal(Stations.active(first)[1].amount,20)
+  assert.equal(Stations.active(second)[0].amount,20)
+  assert.equal(Stations.active(bike)[0].amount,99)
+  assert.equal(Stations.active(snapshot.stations[bike.id])[0].amount,20)
+  assert.ok(WorkoutLibrary.save('Cópia',[warm,pasted]).entry)
+  assert.ok(Plans.samePlan(WorkoutLibrary.list()[0].plans[1],pasted))
+})
+
+test('colar no Warmup usa o nível escolhido, preserva variações e substitui o intervalo antigo',()=>{
+  const {Plans,Stations}=setup()
+  const [warm,wod]=Plans.normalizePlans()
+  const station=Stations.create('plankShoulderTap',1,2)
+  station.varyByLevel=true
+  station.levels[1].targets.plankShoulderTap.amount=37
+  Stations.choose(station,1,'plankUpDown',1)
+  Plans.insert(wod,station)
+  Plans.clearIntervalExercise(wod)
+  const snapshot=Plans.copySequence(wod)
+  const pasted=Plans.pasteSequence(warm,snapshot,[1])
+  assert.equal(pasted.interval,null)
+  assert.equal(pasted.returnIndex,undefined)
+  assert.equal(Object.keys(pasted.stations).length,wod.order.length)
+  assert.equal(pasted.format.type,'rft')
+  assert.equal(pasted.format.duration,480)
+  const copy=pasted.stations[pasted.order.at(-1)]
+  assert.equal(copy.varyByLevel,false)
+  assert.equal(copy.levels[0].exerciseId,'plankUpDown')
+  assert.ok(Stations.choose(copy,0,'plankShoulderTap'))
+  assert.equal(Stations.active(copy)[0].amount,37)
+  assert.equal(Plans.validateDrafts([pasted,wod]),null)
+  assert.equal(warm.interval,'bike')
+  assert.equal(station.levels[1].exerciseId,'plankUpDown')
+  warm.levels=['Avançado','Iniciante','Extra']
+  const triple=Plans.pasteSequence(warm,snapshot)
+  assert.equal(triple.stations[triple.order.at(-1)].levels.map(l=>l.exerciseId).join(),
+    'plankUpDown,plankShoulderTap,plankUpDown')
 })
 
 test('a inserção respeita a posição escolhida e mantém o intervalo e as metas', () => {

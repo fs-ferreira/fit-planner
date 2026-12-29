@@ -23,7 +23,8 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       const description=targets.map((target,i)=>{
         const movement=variants ? variants[i]+' · ' : ''
         const load=Stations.hasLoad(target)?' · '+loadDescription(target):''
-        return plan.levels[i]+' · '+movement+WorkoutFormats.formatNumber(target.amount)+' '+target.unit+load
+        const level=Plans.levelName(plan,i)
+        return (level?level+' · ':'')+movement+WorkoutFormats.formatNumber(target.amount)+' '+target.unit+load
       })
       UI.setLabel(editor,editor.title+'. '+(sets>1?sets+' séries. ':'')+description.join('. '))
       editor.setAttribute('aria-haspopup','dialog')

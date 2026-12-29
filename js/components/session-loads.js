@@ -35,7 +35,7 @@ function createSessionLoads(onChange){
       const exercise=CatalogData.exercises[station.levels[i].exerciseId].name
       if(varied) cell.append(label(exercise))
       row.append(cell)
-      const pair=weightInputs(target,[position,exercise,plan.levels[i]].join(' · '),station.splitWeights,
+      const pair=weightInputs(target,[position,exercise,Plans.levelName(plan,i)].filter(Boolean).join(' · '),station.splitWeights,
         fixedUnit && station.weightUnit===plan.format.metric)
       cell.append(pair)
       return pair.querySelectorAll('input')
@@ -65,7 +65,8 @@ function createSessionLoads(onChange){
     }
     const header=document.createElement('div')
     header.className='load-row load-head'
-    header.append(...['Exercício',...plan.levels,'Unid.'].map(label))
+    const columns=plan.levels.length===1 ? ['Peso'] : plan.levels
+    header.append(...['Exercício',...columns,'Unid.'].map(label))
     list.replaceChildren(header)
     list.style.setProperty('--levels',plan.levels.length)
     rows=Plans.selectedIds(plan).map((id,i)=>renderRow(plan,id,i))

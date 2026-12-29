@@ -8,6 +8,7 @@ const icon = (() => {
     folder:'M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM3 10h18',
     save:'M5 3h11l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2ZM7 3v6h9V3M7 21v-8h10v8',
     duplicate:'M9 9h12v12H9zM15 6V3H3v12h3',
+    paste:'M9 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-4M9 3h6v4H9zM8 12h8m-8 4h6',
     trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
     plus:'M12 5v14M5 12h14',
     minus:'M5 12h14',
@@ -204,6 +205,38 @@ const icon = (() => {
     ballClean:athlete(16,4,'M16 17v5','M16 22l-9-1 2 8M16 22l9-1-2 8',
       'M5 11l2 6 5 1M27 11l-2 6-5 1',disc(16,13,4.6)),
 
+    // Pranchas, abdominais e estabilização do tronco
+    plankHold:athlete(27,15,'M21 16l-9 4','M12 20l-9 5','M21 16v9h8',floor),
+    sidePlank:athlete(26,10,'M20 13l-9 6','M11 19l-9 7','M20 2v24h4',floor),
+    plankShoulderTap:athlete(27,12,'M21 14l-9 5','M12 19L3 25','M21 14v11h4M21 14l-5 8 9-5',floor),
+    plankUpDown:athlete(27,13,'M21 15l-9 5','M12 20l-9 5','M21 15v10h6M21 15l-5 9h5',
+      floor+stroke('M9 4v11m-3-8 3-3 3 3m-6 5 3 3 3-3',1.8)),
+    sitUp:athlete(6,8,'M8 14l5 11','M13 25l8-9 6 9h3','M8 14l8-1 7-3',floor),
+    vUp:athlete(5,10,'M9 15l7 10','M16 25L27 5','M9 15l14-8',floor),
+    tuckUp:athlete(5,9,'M9 14l7 11','M16 25l4-11 8 5','M9 14l12-5',floor),
+    hollowHold:athlete(5,15,'M9 20l8 5','M17 25l12-11','M9 20L2 6',floor),
+    hollowRock:athlete(5,12,'M9 17l8 4','M17 21l12-10','M9 17L2 3',
+      stroke('M4 24Q16 33 28 24m-23 4-1-4 4-1m16 0 4 1-1 4',1.9)),
+    archHold:athlete(6,15,'M10 20l8 4','M18 24l11-12','M10 20l-8-1',floor),
+    deadBug:athlete(4,23,'M10 24h8','M18 24V12h9M18 24l11-6','M10 24V10M10 24L2 13',floor),
+
+    // Movimentos sem equipamento
+    mountainClimber:athlete(27,11,'M21 13l-10 3','M11 16L2 25M11 16l6 5-8 4','M21 13l3 12h4',floor),
+    jumpingSquat:athlete(16,4,'M16 10v7','M16 17l-5 4 3 4M16 17l5 4-3 4',
+      'M5 4l5 7 6-1 6 1 5-7',floor+stroke('M5 23v-7m-3 3 3-3 3 3',1.8)),
+    jumpingLunge:athlete(15,4,'M14 10v7','M14 17l9 1 1 7h3M14 17l-5 6H3',
+      'M14 10L8 9l-4 5M14 10l6 4 4-5',floor+stroke('M5 28h5m11 0h5',1.8)),
+    gluteBridge:athlete(4,24,'M10 23l7-5','M17 18l6-5 5 12','M10 23l10 2',
+      floor+stroke('M14 13V4m-3 3 3-3 3 3',1.9)),
+    standingBroadJump:athlete(21,5,'M17 10l-6 8','M11 18L3 23M11 18l9-3 6 6','M17 10l10-1 3-5',
+      stroke('M2 28h27m-4-3 4 3-4 3',1.9)),
+    pikePushUp:athlete(24,21,'M21 16l-8-9','M13 7L3 25','M21 16l7 1-1 8h-4',floor),
+    handReleasePushUp:athlete(27,21,'M21 22l-10 2','M11 24l-9 1','M21 22l-5-7 10 1',
+      floor+stroke('M9 17V7m-3 3 3-3 3 3',2)),
+    jumpingJack:athlete(16,5,'M16 11v7','M16 18L7 27M16 18l9 9','M4 3l6 9 6-1 6 1 6-9'),
+    standingJumpingJack:athlete(13,5,'M13 11v8','M13 19v10M13 19l10 10',
+      'M3 4l5 8 5-1 5 1 6-8',stroke('M22 21h8m-3-3 3 3-3 3',1.9)),
+
     // Ginástica, suspensão e inversões
     toesBar:athlete(6,12,'M11 16l7 10','M18 26l9-22-3-1',
       'M11 16l3-13',highBar),
@@ -229,8 +262,9 @@ const icon = (() => {
 
   const trainingIcons={
     legs:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M5.002 2c2.691.314 8.897 1.896 11.64 5.746c.337.47.69.804 1.27.95c.724.18 1.324.666 1.542 1.4c.232.798.66 1.64.524 2.494c-.052.327-.212.628-.532 1.23L15.099 22"/><path d="M4.002 12c1 1.726 4.164 2.596 8 1.726a10.1 10.1 0 0 0-2.685 2.225c-.559.646-.797 1.544-.836 2.452c-.052 1.212-.232 2.53-.854 3.597M5.002 7s1.959.29 3.5 1.5c1 .786 2.916 1.31 3.5 1.5"/></g>',
-    pull:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M15.5 10A1.5 1.5 0 0 1 14 8.5M8.5 10A1.5 1.5 0 0 0 10 8.5M14 2v.643c0 .587 0 .88.065 1.13a2 2 0 0 0 1.16 1.336c.237.1.527.141 1.108.224c1.162.166 1.743.25 2.218.45a4 4 0 0 1 2.318 2.672C21 8.954 21 9.54 21 10.714V22M10 2v.643c0 .587 0 .88-.065 1.13a2 2 0 0 1-1.16 1.336c-.237.1-.527.141-1.108.224c-1.162.166-1.743.25-2.218.45A4 4 0 0 0 3.13 8.454C3 8.954 3 9.54 3 10.714V22m9-9v9"/><path d="M18 11.5s-.545 2.864-.497 5.727C17.535 19.127 18 22 18 22M6 11.5s.545 2.864.497 5.727C6.465 19.127 6 22 6 22"/></g>',
-    push:'<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18 3v5M6 3v5m14.5-4v1.5m0 0V7m0-1.5H22M3.5 4v1.5m0 0V7m0-1.5H2m16 0H6m4 0V10m4-4.5V10m4.952 6H5.062m9.194-6h-4.05c-1.007 0-1.38.144-1.934.992l-3.013 4.612c-.186.284-.259.51-.259.854C5 18.611 5.873 19 7.847 19h8.25C18.133 19 19 18.616 19 16.408c0-.306-.057-.51-.204-.773l-2.537-4.53c-.534-.953-.918-1.105-2.003-1.105M16 19v2m-8-2v2"/>',
+    upper:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M15.5 10A1.5 1.5 0 0 1 14 8.5M8.5 10A1.5 1.5 0 0 0 10 8.5M14 2v.643c0 .587 0 .88.065 1.13a2 2 0 0 0 1.16 1.336c.237.1.527.141 1.108.224c1.162.166 1.743.25 2.218.45a4 4 0 0 1 2.318 2.672C21 8.954 21 9.54 21 10.714V22M10 2v.643c0 .587 0 .88-.065 1.13a2 2 0 0 1-1.16 1.336c-.237.1-.527.141-1.108.224c-1.162.166-1.743.25-2.218.45A4 4 0 0 0 3.13 8.454C3 8.954 3 9.54 3 10.714V22m9-9v9"/><path d="M18 11.5s-.545 2.864-.497 5.727C17.535 19.127 18 22 18 22M6 11.5s.545 2.864.497 5.727C6.465 19.127 6 22 6 22"/></g>',
+    // Adaptação do tronco de Hugeicons Free com destaque para o abdômen.
+    core:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 2c0 5 2 6 2 11s-1 7-1 9M20 2c0 5-2 6-2 11s1 7 1 9M4.5 6q4 2 7.5 0 3.5 2 7.5 0M12 6v12M9 11h6m-6 4h6M6 17l4 4m8-4-4 4"/></g>',
     body:'<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m19 21l-.456-3.47c-.254-1.928-.38-2.892-1.053-3.4c-.672-.509-1.619-.357-3.513-.054l-1.838.295l-.507.081c-1.386.222-2.08.333-2.441-.081c-.362-.415-.169-1.099.217-2.467l.668-2.372c.222-.788.333-1.182.638-1.388c.304-.206.705-.158 1.508-.062l1.755.21L19 8.89m-5.022-.6l-1.838 6.08M10 17l-.553 1.106a3 3 0 0 1-1.341 1.341L5 21"/></g>',
     cardio:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M10.41 19.968C7.59 17.858 2 13.035 2 8.694C2 5.826 4.105 3.5 7 3.5c1.5 0 3 .5 5 2.5c2-2 3.5-2.5 5-2.5c2.895 0 5 2.326 5 5.194c0 4.34-5.59 9.164-8.41 11.274c-.95.71-2.23.71-3.18 0"/><path d="M20.001 13h-3.972c-.212 0-.318 0-.41-.036a.5.5 0 0 1-.137-.08c-.075-.063-.122-.154-.217-.335c-.273-.521-.41-.782-.605-.844a.52.52 0 0 0-.318 0c-.196.062-.332.323-.605.844l-.62 1.185c-.473.903-.71 1.355-1.046 1.328c-.338-.026-.493-.51-.804-1.475l-.465-1.442c-.335-1.042-.503-1.563-.852-1.581c-.348-.018-.573.483-1.023 1.485l-.166.372c-.126.28-.19.421-.314.5c-.126.08-.286.08-.605.08H4"/></g>'
   }

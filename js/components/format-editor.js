@@ -5,13 +5,17 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
   const { names } = Plans
   const { formats, validFormat, formatNumber, readSteps, usesMinutes } = WorkoutFormats
   const { setupChoice, setChoice } = Choice
-  const editor=createEditor('format',onChange)
+  let rows
+  const editor=createEditor('format',()=>{
+    onChange()
+    if(rows.length===1) $('#edit-format').focus()
+  })
   const formatDialog=editor.dialog
   const steppers=Array.from(editor.form.querySelectorAll('input[type=number]'),UI.createStepper)
   setupChoice($('#metric'),'ladder')
   const levelNames=$('#level-names')
   const groupPanel=$('#group-levels')
-  let sources
+  const addButton=$('#add-level')
 
   function offerGrouping(plan){
     const match=Plans.genderPairs(plan)
@@ -25,57 +29,58 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     $('#group-female').hidden=!match.different
     $('#group-male').textContent=match.different?'Manter metas masculinas':'Agrupar por gênero'
     function group(preferFemale){
-      sources=match.pairs.map(pair=>({...pair,preferFemale}))
-      levelNames.replaceChildren()
-      match.pairs.forEach(({name},i)=>addLevel(name,i))
-      groupPanel.hidden=true
-      editor.clearError()
-      levelNames.querySelector('input').focus()
+      rows=match.pairs.map(pair=>({name:pair.name,source:{...pair,preferFemale}}))
+      refreshLevels(0)
     }
     $('#group-male').onclick=()=>group(false)
     $('#group-female').onclick=()=>group(true)
   }
 
-  levelNames.oninput=()=>{groupPanel.hidden=true}
-
-  function refreshLevelSummary(){
-    const count=levelNames.children.length
-    $('#level-count').textContent=count
-    Array.from(levelNames.children).forEach((row,index)=>{
-      const number=index+1
-      row.firstChild.setAttribute('aria-label','Nome do nível '+number)
-      const remove=row.querySelector('button')
-      remove.disabled=count===1
-      UI.setLabel(remove,'Remover nível '+number)
+  function renderLevels(){
+    const single=rows.length===1
+    $('#levels-heading').hidden=single
+    $('#level-count').textContent=single?'':rows.length
+    levelNames.hidden=single
+    levelNames.replaceChildren()
+    if(single) return
+    rows.forEach((row,index)=>{
+      const field=document.createElement('div')
+      field.className='field field-group'
+      const input=document.createElement('input')
+      input.value=row.name
+      input.maxLength=24
+      input.placeholder='Nome do nível'
+      input.setAttribute('aria-label','Nome do nível '+(index+1))
+      input.oninput=()=>{
+        row.name=input.value
+        groupPanel.hidden=true
+      }
+      const remove=iconButton('remove','Remover nível '+(index+1),()=>{
+        rows.splice(index,1)
+        refreshLevels(Math.min(index,rows.length-1))
+      },'icon-button compact-action')
+      field.append(input,remove)
+      levelNames.append(field)
     })
   }
 
-  function addLevel(name,source){
-    const row=document.createElement('div')
-    const input=document.createElement('input')
-    row.className='field field-group'
-    input.value=name
-    input.maxLength=24
-    input.placeholder='Nome do nível'
-    row.dataset.source=source
-    const remove=iconButton('remove','Remover nível',()=>{
-      groupPanel.hidden=true
-      const next=row.nextElementSibling || row.previousElementSibling
-      row.remove()
-      editor.clearError()
-      refreshLevelSummary()
-      next?.querySelector('input').focus()
-    })
-    remove.classList.add('compact-action')
-    row.append(input,remove)
-    levelNames.append(row)
-    refreshLevelSummary()
-    return input
-  }
-  $('#add-level').onclick=()=>{
+  function refreshLevels(index){
     groupPanel.hidden=true
-    const source=levelNames.lastElementChild.dataset.source
-    addLevel('Nível '+(levelNames.children.length+1),source).select()
+    editor.clearError()
+    renderLevels()
+    if(rows.length===1) addButton.focus()
+    else levelNames.children[index].querySelector('input').select()
+  }
+
+  addButton.onclick=()=>{
+    const last=rows.at(-1)
+    if(rows.length===1 && (!last.name.trim() || last.name===names[getSection()])) last.name='Iniciante'
+    let number=rows.length+1
+    let name=number===2?'Avançado':'Nível '+number
+    if(number===2 && last.name.trim().toLowerCase()==='avançado') name='Iniciante'
+    while(rows.some(row=>row.name.trim().toLowerCase()===name.toLowerCase())) name='Nível '+(++number)
+    rows.push({name,source:last.source})
+    refreshLevels(rows.length-1)
   }
 
   function chooseFormat(type){
@@ -142,7 +147,7 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     }
     $('#format-options').append(button)
   }
-  $('#edit-format').onclick=()=>{
+  function openFormat(editLevels){
     const editing=getSection()
     const {levels,format}=getPlan()
     $('#format-heading').innerHTML=icon(editing?'wod':'warmup')+names[editing]+' · Formato'
@@ -152,16 +157,17 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     $('#rounds').value=format.rounds || 2
     setChoice($('#metric'),format.metric || 'reps')
     $('#steps').value=(format.steps || [21,15,9]).map(formatNumber).join('-')
-    sources=levels.map((_,i)=>i)
+    rows=levels.map((name,source)=>({name,source}))
     offerGrouping(getPlan())
-    $('#level-config').open=!groupPanel.hidden
-    levelNames.replaceChildren()
-    levels.forEach(addLevel)
+    renderLevels()
     chooseFormat(format.type)
     editor.open()
-    $('#format-options [aria-pressed=true]').focus()
+    if(editLevels) levelNames.querySelector('input').select()
+    else $('#format-options [aria-pressed=true]').focus()
     hideFormatTip()
   }
+  $('#edit-format').onclick=()=>openFormat(false)
+  $('#volume').onclick=()=>openFormat(true)
 
   editor.onSubmit(fail=>{
     const type=editor.form.dataset.type
@@ -178,15 +184,16 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
       format.steps=readSteps($('#steps').value)
       if(!validFormat(format)) return fail($('#steps'),'Use dois ou mais valores positivos separados por hífen. Repetições devem ser inteiras.')
     }
-    const rows=Array.from(levelNames.children)
-    const levels=rows.map(row=>row.firstChild.value.trim())
-    const invalid=levels.findIndex((name,i)=>!name || levels.some((other,j)=>i!==j && name.toLowerCase()===other.toLowerCase()))
-    if(invalid!==-1){
-      $('#level-config').open=true
-      return fail(rows[invalid].firstChild,'Use um nome diferente para cada nível.')
-    }
     const plan=getPlan()
-    const mapping=rows.map(row=>sources[Number(row.dataset.source)])
+    const levels=rows.map(row=>row.name.trim())
+    if(levels.length===1){
+      // Abrir e concluir o formato de um treino antigo não deve apagar o nome salvo.
+      levels[0]=plan.levels.length===1 ? plan.levels[0] : ''
+    }else{
+      const invalid=levels.findIndex((name,i)=>!name || levels.some((other,j)=>i!==j && name.toLowerCase()===other.toLowerCase()))
+      if(invalid!==-1) return fail(levelNames.children[invalid].querySelector('input'),'Use um nome diferente para cada nível.')
+    }
+    const mapping=rows.map(row=>row.source)
     for(const station of Object.values(plan.stations)) Stations.remap(station,mapping)
     remapRemoved(mapping)
     plan.levels=levels

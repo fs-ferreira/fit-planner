@@ -42,7 +42,7 @@ function weightInputs(target,label,split,ladder=false){
       input.name=female?'femaleWeight':'weight'
       input.autocomplete='off'
       input.placeholder='—'
-      input.setAttribute('aria-label',description+' · '+label)
+      input.setAttribute('aria-label',label ? description+' · '+label : description)
       input.value=value===null?'':WorkoutFormats.formatNumber(value)
       pair.append(input)
     }
@@ -63,6 +63,12 @@ function plannerTargetMarkup(targets,lift,sets=1){
   const amounts=values.join(' <span class="divider">/</span> ')
   const grouped=sets>1 && values.length>1?'('+amounts+')':amounts
   return '<span class="goal-summary">'+setPrefix(sets)+grouped+suffix+'</span>'
+}
+
+function workoutHeadings(plan){
+  if(plan.levels.length>1) return plan.levels
+  const loaded=Plans.selectedIds(plan).some(id=>Stations.active(plan.stations[id]).some(Stations.hasLoad))
+  return loaded ? ['Meta','Peso'] : ['Meta']
 }
 
 // A posição de cada célula corresponde ao cabeçalho da seção, mesmo sem carga.

@@ -119,7 +119,7 @@
       aria-controls="workout-sequence" aria-label="Expandir sequência" title="Expandir sequência"></button>
     <section class="sheet" id="workout-sequence" aria-labelledby="workout-heading-list" tabindex="0">
       <div class="heading">
-        <h1 id="workout-heading-list">Exercícios<small id="single-level"></small></h1>
+        <h1 id="workout-heading-list">Exercícios</h1>
         <div class="label" id="format"></div>
       </div>
       <div id="interval"></div>
@@ -173,8 +173,12 @@
     <section class="sheet" id="sequence-panel">
       <div class="plan-title">
         <h2 id="sequence-heading">Sequência</h2>
+        <div class="sequence-tools" role="group" aria-label="Copiar e colar sequência">
+          <button id="copy-sequence" class="icon-button compact-action secondary" data-icon="duplicate" aria-label="Copiar sequência" title="Copiar sequência" disabled></button>
+          <button id="paste-sequence" class="icon-button compact-action secondary" data-icon="paste" aria-label="Colar sequência" title="Colar sequência" aria-haspopup="dialog" disabled></button>
+        </div>
         <button id="undo-transfer" class="text-action" data-icon="undo" hidden>Desfazer</button>
-        <small id="volume"></small>
+        <button id="volume" class="text-action" data-end-icon="pencil" aria-haspopup="dialog" hidden><span></span></button>
       </div>
       <div id="plan-interval" tabindex="-1" role="group" aria-label="Intervalo"></div>
       <ol id="sequence" aria-labelledby="sequence-heading"></ol>
@@ -183,6 +187,13 @@
   </div>
   <p class="icon-credit">Ícones Streamline · <a href="https://www.streamlinehq.com/discover/ultimate" target="_blank" rel="noopener noreferrer">Ultimate</a> e <a href="https://site.streamlinehq.com/set/guidance" target="_blank" rel="noopener noreferrer">Guidance</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
 </section>
+<dialog id="paste-dialog" class="editor" aria-labelledby="paste-heading" aria-describedby="paste-note">
+  <form>
+    <h2 id="paste-heading"></h2>
+    <p id="paste-note" class="note"></p>
+    <div id="paste-levels"></div>
+  </form>
+</dialog>
 <dialog id="repeat-dialog" class="editor popover" aria-labelledby="repeat-heading" closedby="any">
   <form novalidate>
     <h2 id="repeat-heading"></h2>
@@ -275,16 +286,18 @@
         </div>
       </div>
     </div>
-    <details id="level-config">
-      <summary data-end-icon="down">Níveis <span id="level-count" class="badge"></span></summary>
+    <div id="level-config">
+      <div class="level-tools">
+        <h3 id="levels-heading" hidden>Níveis <span id="level-count" class="badge"></span></h3>
+        <button type="button" id="add-level" data-icon="plus" class="text-action" aria-controls="level-names">Adicionar nível</button>
+      </div>
       <div id="group-levels" hidden>
         <p></p>
         <button type="button" id="group-male" class="secondary compact-action"></button>
         <button type="button" id="group-female" class="secondary compact-action">Manter metas femininas</button>
       </div>
-      <div id="level-names"></div>
-      <button type="button" id="add-level" data-icon="plus" class="text-action">Adicionar nível</button>
-    </details>
+      <div id="level-names" role="group" aria-labelledby="levels-heading" hidden></div>
+    </div>
   </form>
 </dialog>
 <dialog id="target-dialog" class="editor" aria-labelledby="target-heading">
@@ -384,6 +397,7 @@
 <script src="js/components/targets.js"></script>
 <script src="js/components/repeat-editor.js"></script>
 <script src="js/components/sequence.js"></script>
+<script src="js/components/sequence-clipboard.js"></script>
 <script src="js/components/catalog.js"></script>
 <script src="js/components/library.js"></script>
 <script src="js/planner.js"></script>

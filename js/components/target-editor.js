@@ -3,7 +3,7 @@
 function createTargetEditor({getPlan,getSection,onChange}){
   const { $,createEditor }=UI
   const {exercises,starts,catches}=CatalogData
-  const {units,names,sharedValue,conflictingUnits,validTarget}=Plans
+  const {units,names,sharedValue,conflictingUnits,validTarget,levelName}=Plans
   const {formatNumber,readDecimal}=WorkoutFormats
   const {setupChoice,setChoice}=Choice
   let station,family,inserting,position,choosing,lift
@@ -38,7 +38,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     const targets=Stations.active(station)
     for(const [i,pair] of [...weights.children].entries()){
       const inputs=pair.querySelectorAll('input')
-      const next=weightInputs(targets[i],getPlan().levels[i],enabled)
+      const next=weightInputs(targets[i],levelName(getPlan(),i),enabled)
       const value=inputs[preferFemale?1:0].value
       for(const input of next.querySelectorAll('input')) input.value=value
       pair.replaceWith(next)
@@ -56,6 +56,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     })
     if(!differs) return changeSplit(false)
     shared.hidden=false
+    shared.querySelector('p').textContent=station.levels.length===1?'Qual peso manter?':'Qual peso manter em cada nível?'
     $('#keep-both').focus()
   }
   $('#keep-male').onclick=()=>changeSplit(false)
@@ -70,7 +71,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     const targets=Stations.active(station)
     targets.forEach((target,i)=>{
       if(!lift || i===0) amounts.children[lift?0:i].value=formatNumber(target.amount)
-      weights.children[i].replaceWith(weightInputs(target,getPlan().levels[i],station.splitWeights))
+      weights.children[i].replaceWith(weightInputs(target,levelName(getPlan(),i),station.splitWeights))
     })
     setWeightEnabled(!weightUnit.disabled || targets.some(Stations.hasLoad))
   }
@@ -81,7 +82,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     const unit=targetUnit.value
     if(!unit || (!weightUnit.disabled && !weightUnit.value)){
       const missing=unit ? weightUnit : targetUnit
-      return fail(missing.nextElementSibling,'Escolha uma unidade comum para todos os níveis.')
+      return fail(missing.nextElementSibling,station.levels.length===1?'Escolha a unidade.':'Escolha uma unidade comum para todos os níveis.')
     }
     const values=[]
     for(const [i,pair] of [...weights.children].entries()){
@@ -94,7 +95,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
       const value=Stations.setWeights({amount},...parsed)
       if(!validTarget({...value,unit,weightUnit:weightUnit.value||'kg'})){
         const message=unit==='reps'?'Informe um número inteiro de repetições maior que zero.':'Informe uma meta maior que zero.'
-        return fail(input,(lift?'Meta comum':getPlan().levels[i])+' · '+message)
+        return fail(input,input.getAttribute('aria-label')+' · '+message)
       }
       values.push(value)
     }
@@ -194,8 +195,10 @@ function createTargetEditor({getPlan,getSection,onChange}){
     family=Families.byId.get(station.familyId)
     lift=Stations.isLift(station)
     station.varyByLevel=!lift && station.varyByLevel
-    $('#target-rows').classList.toggle('shared-lift',lift)
-    $('#lift-label').hidden=!lift
+    const sharedLift=lift && station.levels.length>1
+    $('#target-rows').classList.toggle('single-target',station.levels.length===1)
+    $('#target-rows').classList.toggle('shared-lift',sharedLift)
+    $('#lift-label').hidden=!sharedLift
     choosing=false
     const targets=Stations.active(station)
     targetForm.querySelector('[type=submit]').textContent=inserting?'Adicionar':'Concluir'
@@ -217,7 +220,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
       ? 'O treino anterior tinha movimentos ou metas diferentes. Confira a variação comum, a meta e as cargas antes de concluir.'
       : 'Escolha uma unidade comum e revise os valores anteriores.'
     review.textContent=message+' '+(station.liftReview??targets).map((t,i)=>
-      plan.levels[i]+' · '+(t.exerciseId?exercises[t.exerciseId].name+' · ':'')+
+      (targets.length>1?plan.levels[i]+' · ':'')+(t.exerciseId?exercises[t.exerciseId].name+' · ':'')+
       formatNumber(t.amount)+' '+t.unit+(Stations.hasLoad(t)?' / '+loadDescription(t):'')
     ).join('  |  ')
     for(const selector of ['#level-headings','#amount-fields','#weight-fields']) $(selector).replaceChildren()
@@ -226,16 +229,17 @@ function createTargetEditor({getPlan,getSection,onChange}){
     targets.forEach((target,i)=>{
       const title=document.createElement('span')
       title.style.setProperty('--level',i+1)
-      title.textContent=targets.length===1 && !lift?'Meta':plan.levels[i]
+      const name=levelName(plan,i)
+      title.textContent=name || 'Meta'
       $('#level-headings').append(title)
-      weights.append(weightInputs(target,plan.levels[i],station.splitWeights))
+      weights.append(weightInputs(target,name,station.splitWeights))
       if(!lift || i===0){
         const input=document.createElement('input')
         input.className='field numeric'
         input.name='amount'
         input.style.setProperty('--level',i+1)
         input.inputMode='decimal'
-        input.setAttribute('aria-label',lift?'Meta comum':'Meta · '+plan.levels[i])
+        input.setAttribute('aria-label',sharedLift?'Meta comum':name?'Meta · '+name:'Meta')
         input.value=formatNumber(target.amount)
         amounts.append(input)
       }

@@ -47,8 +47,7 @@
     animation: appear 140ms ease-out;
   }
 
-  #level-config summary svg { transition: transform 160ms var(--ease-out); }
-  #level-config[open] #level-names { animation: rise 160ms var(--ease-out); }
+  #level-names:not([hidden]) { animation: rise 160ms var(--ease-out); }
   .plan-columns .sheet { transition: border-color var(--speed),box-shadow var(--speed); }
   #sequence li:has(.transfer-item[aria-pressed=true]) { position: relative; z-index: 1; }
 

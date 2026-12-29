@@ -8,7 +8,7 @@ const WorkoutFormats = (() => {
     tabata:['Tabata','8 ciclos de 20 s de esforço e 10 s de descanso. A cada ciclo, avance um exercício, incluindo o intervalo. As cargas são mantidas.'],
     chipper:['Chipper','Complete todas as repetições de cada etapa antes de avançar. Percorra a lista uma vez.'],
     rft:['RFT','Rounds For Time. Complete as voltas definidas no menor tempo possível, dentro do limite.'],
-    ladder:['Ladder','Defina a sequência de valores, como 21-15-9. Cada volta substitui a meta de repetições ou o peso na unidade escolhida em todos os níveis. O intervalo mantém sua meta.'],
+    ladder:['Ladder','Defina a sequência de valores, como 21-15-9. Cada volta substitui a meta de repetições ou o peso na unidade escolhida. O intervalo mantém sua meta.'],
     death:['Death By…','Faça a sequência toda a cada minuto. Comece com 1 por exercício e aumente 1 a cada minuto, na unidade de cada meta. O intervalo fica fixo. Se não alcançar a meta, descanse até o fim.']
   }
 

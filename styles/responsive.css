@@ -333,7 +333,8 @@
   #display .sheet { padding-right: 12px; }
   #display .exercise { width: 30px; }
   #display h1 { font-size: 20px; }
-  #display .one-level :is(.heading,li,.exercise-info) { --goal-width: 55%; }
+  #display .one-level { --goal-width: 35%; }
+  #display .one-level:has(#level-column-1) { --goal-width: 55%; }
   #display .one-level .exercise { display: none; }
   #display .sheet:not(.one-level) :is(.heading,li,.exercise-info) {
     grid-template-columns: minmax(0,1fr);
@@ -347,6 +348,7 @@
   .editor .buttons button { padding-inline: 8px; }
   #format-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #level-headings { font-size: 12px; }
+  #level-names { grid-template-columns: minmax(0,1fr); }
   .weight { padding-inline: 5px; }
 
   #target-rows {
@@ -378,6 +380,8 @@
     grid-row: 4;
     grid-column: calc(var(--level) + 1);
   }
+
+  .single-target #level-headings span,.single-target #amount-fields input { grid-column: 1 / -1; }
 
   #target-rows hr {
     grid-row: 5;

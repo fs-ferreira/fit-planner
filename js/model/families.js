@@ -15,13 +15,16 @@ const Families = (() => {
   const byId=new Map(entries.map(entry=>[entry.id,entry]))
   const clean=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
     .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+  // Manter "sem" junto da palavra seguinte distingue "sem salto" de "salto sem equipamento".
+  const searchText=value=>clean(value).replace(/\bsem /g,'sem')
   const index=new Map(exerciseIds.map(id=>{
-    const {name,keywords,sports}=exercises[id]
-    const text=clean([name,keywords,byExercise.get(id).name,...sports].join(' '))
+    const {name,keywords,sports,groups,noEquipment}=exercises[id]
+    const aliases=noEquipment ? 'sem equipamentos calistenia peso corporal bodyweight' : ''
+    const text=searchText([name,keywords,byExercise.get(id).name,...sports,aliases,groups.includes('core')?'core':''].join(' '))
     return [id,text+' '+clean(name).replaceAll(' ','')]
   }))
   function search(query,sport,category){
-    const normalized=clean(query)
+    const normalized=searchText(query)
     const terms=normalized.split(' ')
     const results=[]
     for(const family of entries){

@@ -1,3 +1,15 @@
+#paste-levels {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
+  overflow-wrap: anywhere;
+}
+
+#paste-levels .choice {
+  white-space: normal;
+  text-align: left;
+}
+
 #repeat-dialog {
   width: min(380px,calc(100vw - 24px));
   padding: var(--space-4);
@@ -118,6 +130,7 @@
   color: var(--accent);
 }
 
+.single-target #level-headings span,.single-target #amount-fields input,
 .shared-lift #amount-fields input { grid-column: 2 / -1; }
 .shared-lift #level-headings span {
   grid-row: 4;
@@ -198,40 +211,25 @@
 }
 
 #level-config {
-  border-block: 1px solid var(--line);
+  border-top: 1px solid var(--line);
   margin-top: var(--space-5);
+  padding-top: var(--space-3);
 }
 
-#level-config summary {
+.level-tools,#levels-heading {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding-block: 14px;
-  list-style: none;
-  cursor: pointer;
-  font-weight: var(--semibold);
-}
-
-#level-config summary::-webkit-details-marker {
-  display: none;
-}
-
-#level-config summary svg {
-  margin-left: auto;
-  color: var(--gray);
-  width: 18px;
-}
-
-#level-config[open] summary svg {
-  transform: rotate(180deg);
-}
-
-#level-names {
-  display: grid;
   gap: var(--space-2);
 }
 
-#add-level { margin-block: var(--space-2); }
+.level-tools { justify-content: space-between; }
+#levels-heading { margin: 0; font-size: var(--body); }
+#level-names {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
 
 #group-levels {
   margin-bottom: var(--space-3);

@@ -23,6 +23,13 @@ function createPlanner({initial, session}) {
   }})
   createFormatEditor(context)
   const undo=$('#undo-transfer')
+  const clipboard=createSequenceClipboard({...context,onPaste(plan){
+    drafts[editing]=plan
+    removed[editing]=null
+    changedPlan('Sequência colada.')
+    $('#sequence').scrollTop=0
+    $('#paste-sequence').focus()
+  }})
   const renderSequence=createSequence({
     list:$('#sequence'), interval:$('#plan-interval'), onEdit:editTargets, onChange:changedPlan, onDuplicate:duplicate
   })
@@ -32,6 +39,7 @@ function createPlanner({initial, session}) {
     discardAffected:()=>session.affected({plans:baseline}),
     load(plans,section=editing){
       removed.fill(null)
+      clipboard.clear()
       baseline=plans
       drafts=copyPlans(plans)
       editing=section
@@ -44,6 +52,7 @@ function createPlanner({initial, session}) {
     },
     discard(){
       removed.fill(null)
+      clipboard.clear()
       drafts=copyPlans(baseline)
       changedPlan('Alterações descartadas.')
       $('#save-workout').focus()
@@ -97,6 +106,7 @@ function createPlanner({initial, session}) {
 
   function renderPlanner(message=''){
     transfers.clear()
+    clipboard.render()
     const last=removed[editing]
     undo.hidden=!last
     if(last) UI.setLabel(undo,'Restaurar '+Stations.heading(last.station).name)
@@ -104,7 +114,10 @@ function createPlanner({initial, session}) {
     const label=formats[plan.format.type][0]
     const summary=formatSummary(plan.format)
     markSelected(plannerTabs,(_,i)=>i===editing)
-    $('#volume').textContent=levelLabel(plan)
+    const levels=$('#volume')
+    levels.hidden=plan.levels.length===1
+    levels.querySelector('span').textContent=levelLabel(plan)
+    UI.setLabel(levels,levels.hidden?'Editar níveis':'Editar níveis · '+plan.levels.join(' / '))
     $('#edit-format').innerHTML=icon('edit')+label+'<small>'+summary+'</small>'+icon('pencil')
     $('#edit-format').setAttribute('aria-label','Editar formato de '+names[editing]+', '+label+' '+summary)
     catalog.render()

@@ -82,9 +82,23 @@ Em EMOM e Tabata, o exercício de intervalo ocupa uma etapa própria antes de ca
 
 Para ajustar minutos, segundos ou voltas, digite o valor ou use os botões **−** e **+**. As setas do teclado também funcionam quando o campo está em foco.
 
-Abra **Níveis** no mesmo diálogo para renomear, adicionar ou remover níveis da seção. Cada novo nível copia os valores do último para você ajustar. Mantenha ao menos um nível e use nomes distintos.
+### Treinar com ou sem níveis
+
+O Warmup começa com uma única meta por exercício. Nesse caso, o Planner dispensa o nome do nível e a execução mostra **Meta** e, quando houver carga, **Peso**. O mesmo vale para o WOD se você deixar apenas um nível. Nomes antigos de níveis únicos ficam ocultos.
+
+Para criar variações, abra o formato da seção e clique em **Adicionar nível**. O Planner sugere **Iniciante** e **Avançado**, os dois níveis iniciais do WOD. Cada novo nível copia os movimentos, as metas e as cargas do último. Depois, ajuste cada um de forma independente.
+
+Com dois ou mais níveis, clique nos nomes ou na contagem ao lado de **Sequência** para editá-los diretamente. Use nomes diferentes. Ao remover um nível com o **×**, você mantém os dados dos que ficaram. Se restar apenas um, os campos de nome desaparecem. Use **Concluir** para atualizar o rascunho ou **Cancelar** para manter a configuração anterior.
 
 Os nomes dos níveis são livres. Para treinos antigos com pares como **Masc Base** e **Fem Base**, o Planner oferece o agrupamento em **Níveis** quando todos os nomes formam pares. Se as metas diferirem, escolha quais manter para a seção. Os movimentos de cada par precisam coincidir antes de agrupar. Confira o rascunho antes de salvar. Cancelar mantém os níveis separados.
+
+## Copiar a sequência entre Warmup e WOD
+
+1. No Planner, use **Copiar sequência** ao lado do título **Sequência**.
+2. Abra a outra seção do Planner e use **Colar sequência**. Se já houver exercícios, confirme a substituição ou cancele para manter a montagem atual.
+3. Se a origem tiver vários níveis, escolha qual usar para cada nível do destino. Com um único nível de origem, todos os níveis recebem cópias independentes dos mesmos movimentos, metas e cargas.
+
+A cópia inclui a ordem, as séries, as estações repetidas, o intervalo e as unidades. O destino mantém o formato, o tempo e os nomes dos níveis. Alterar a origem depois de copiar não altera a cópia. Use **Salvar** para guardar o resultado em Meus treinos.
 
 ## Escolher o movimento
 
@@ -92,7 +106,7 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 
 - Nas famílias simples, comece com o mesmo movimento para todos. Se houver dois ou mais níveis, ative **Variar movimento por nível** para escolher uma opção por coluna. Ao desligar, escolha qual movimento compartilhar se as opções forem diferentes.
 - Cada nível lembra as metas e cargas que você usou em cada variação daquela estação. Por exemplo, configure 25 Double-Unders, troque para Single-Under e volte para Double-Under. A meta volta a 25.
-- No WOD e no Warmup com um único nível, **Meta** e **Peso** têm colunas fixas nas estações e no intervalo. A coluna de peso fica vazia nos exercícios sem carga.
+- Com um único nível, a coluna **Peso** só aparece quando alguma estação ou o intervalo tem carga. O botão **Cargas** continua disponível para ajustar os pesos durante a sessão. Sem carga, as metas ficam alinhadas em uma única coluna.
 - A estação que se repete antes de cada exercício aparece em destaque, com o ícone de repetição ao lado do nome. No Planner, a descrição da regra continua visível.
 - Com vários níveis, uma meta de mesmo valor e unidade em todos eles aparece uma só vez. Se o movimento ou a carga variar, a meta fica junto ao nome do exercício e as diferenças aparecem nas colunas dos níveis. Se apenas alguns níveis tiverem metas iguais, cada coluna mantém a sua.
 - Quando o movimento, a meta e a carga são comuns, um resumo entre dois traços horizontais vale para todos os níveis. Por exemplo, três níveis com 12 repetições e 10 kg mostram **12 rep. 10 kg** uma vez.
@@ -101,7 +115,7 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 | Família | Movimentos |
 | --- | --- |
 | Jump Rope | Single-Under, Double-Under |
-| Push-Up | Knee Push-Up, Push-Up |
+| Push-Up | Knee Push-Up, Push-Up, Pike Push-Up, Hand-Release Push-Up |
 | Pull-Up | Pull-Up, Chest-to-Bar Pull-Up |
 | Burpee | No-Jump Burpee, Burpee |
 | Muscle-Up | Bar Muscle-Up, Ring Muscle-Up |
@@ -110,13 +124,17 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 | Box Jump | Box Step-Up, Box Jump |
 | Deadlift | Deadlift, Dumbbell Deadlift |
 | Thruster | Thruster, Dumbbell Thruster |
-| Lunge | Reverse Lunge, Walking Lunge, Dumbbell Front-Rack Lunge |
-| Squat | Air Squat, Front Squat, Back Squat |
+| Lunge | Reverse Lunge, Walking Lunge, Jumping Lunge, Dumbbell Front-Rack Lunge |
+| Squat | Air Squat, Jumping Squat, Front Squat, Back Squat |
+| Plank Hold | Plank Hold, Side Plank |
+| Dynamic Plank | Plank Shoulder Tap, Plank Up-Down |
+| V-Up | V-Up, Tuck-Up |
+| Jumping Jack | Jumping Jack, Standing Jumping Jack |
 | Clean e Snatch | Cada família combina quatro saídas e três recepções com barra. |
 
 ### Clean e Snatch
 
-Cada estação de Clean ou Snatch com barra tem uma única variação e uma **Meta comum** para todos. Só os pesos variam por nível. Para usar outra variação no mesmo treino, adicione outra estação. Ao voltar a uma variação, você recupera a meta comum e as cargas individuais.
+Cada estação de Clean ou Snatch com barra tem uma única variação. Com vários níveis, a **Meta comum** vale para todos e só os pesos variam por nível. Para usar outra variação no mesmo treino, adicione outra estação. Ao voltar a uma variação, você recupera a meta e as cargas individuais.
 
 Se um treino antigo tiver variações ou quantidades diferentes na mesma estação, o Planner sugere o movimento e a meta do primeiro nível e mostra os valores anteriores para revisão antes de salvar ou iniciar o cronômetro. Uma carga de outro movimento fica na memória da variação original.
 
@@ -140,6 +158,7 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, um
 ## Montar a sequência
 
 - Escolha **Todos**, **CrossFit** ou **HYROX**. Combine a modalidade com uma categoria e uma busca por nome ou equipamento. Experimente `corrida`, `pular corda`, `barra`, `argolas` ou `kettlebell`.
+- Busque `sem equipamento`, `sem equipamentos`, `peso corporal` ou `calistenia` para encontrar os 32 movimentos que dispensam acessórios. A busca combina os termos de cada variação. Com **Core** ativo, `pranchas com toque no ombro` encontra Plank Shoulder Tap na família Dynamic Plank.
 - Use o **×** ou pressione **Esc** na busca para apagar o texto e manter os filtros. Clique novamente na categoria ativa para desmarcá-la e em **Todos** para ver as duas modalidades.
 - O número ao lado de cada item indica quantas vezes ele aparece na seção, incluindo o intervalo uma vez. Um clique no nome apenas seleciona ou desmarca a linha.
 - Arraste um exercício do catálogo até a **Sequência**. A linha colorida indica a posição de entrada. Solte no início, entre duas estações ou no fim. Para reordenar, arraste a estação dentro da sequência.
@@ -156,24 +175,26 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, um
 
 ## Catálogo e metas iniciais
 
-O Planner reúne 81 movimentos em 45 entradas, com 14 famílias e 31 exercícios individuais. O filtro **CrossFit** reúne 77 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
+O Planner reúne 101 movimentos em 57 entradas, com 18 famílias e 39 exercícios individuais. O filtro **CrossFit** reúne 97 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
 
 As metas são sugestões editáveis para Warmup e WOD. As cargas começam em branco. As referências do catálogo são a [prova HYROX](https://hyrox.com/the-fitness-race/), a [biblioteca de movimentos do CrossFit](https://www.crossfit.com/crossfit-movements) e treinos publicados, incluindo [bicicleta ergométrica](https://www.crossfit.com/240313), [SkiErg](https://www.crossfit.com/231117), [Reverse Lunge](https://www.crossfit.com/231229), [Bent-Over Row](https://games.crossfit.com/workouts/open/2026/2?division=12&scaled=2) e [variações de Burpee](https://www.crossfit.com/workout/2025).
+
+Os movimentos sem equipamento incluem opções dos [treinos de viagem do CrossFit](https://www.crossfit.com/essentials/travel-workouts-stay-fit-this-summer), do [plano de preparação para Murph](https://www.crossfit.com/murph-workout-training-plan), do [guia de ginástica](https://assets.crossfit.com/pdfs/seminars/SMERefs/Gymnastics/GymnasticsCourse_SeminarGuide.pdf#page=16) e dos treinos de [dezembro de 2025](https://www.crossfit.com/workout/2025/12) e [junho de 2026](https://www.crossfit.com/workout/2026/06). As pranchas estáticas começam em segundos e as dinâmicas em repetições. Cada família compartilha a unidade entre os níveis.
 
 | Exercício | Modalidade | Categorias | Warmup | WOD · Iniciante / Avançado |
 |---|---|---|---:|---:|
 | Stationary Bike | CrossFit | Lower Body, Cardio | 20 s | 4 / 7 cal |
 | Running | CrossFit / HYROX | Lower Body, Cardio | 100 m | 200 / 400 m |
 | Single-Under | CrossFit | Lower Body, Cardio | 15 rep. | 30 / 60 rep. |
-| SkiErg | CrossFit / HYROX | Upper Pull, Full Body, Cardio | 50 m | 150 / 250 m |
-| Sled Push | HYROX | Lower Body, Upper Push, Full Body | 5 m | 10 / 20 m |
-| Sled Pull | HYROX | Lower Body, Upper Pull, Full Body | 5 m | 10 / 20 m |
-| Burpee Broad Jump | HYROX | Lower Body, Upper Push, Full Body, Cardio | 2 m | 5 / 10 m |
-| Rowing | CrossFit / HYROX | Lower Body, Upper Pull, Full Body, Cardio | 50 m | 150 / 250 m |
+| SkiErg | CrossFit / HYROX | Upper Body, Full Body, Cardio | 50 m | 150 / 250 m |
+| Sled Push | HYROX | Lower Body, Upper Body, Full Body | 5 m | 10 / 20 m |
+| Sled Pull | HYROX | Lower Body, Upper Body, Full Body | 5 m | 10 / 20 m |
+| Burpee Broad Jump | HYROX | Lower Body, Upper Body, Full Body, Cardio | 2 m | 5 / 10 m |
+| Rowing | CrossFit / HYROX | Lower Body, Upper Body, Full Body, Cardio | 50 m | 150 / 250 m |
 | Farmer’s Carry | CrossFit / HYROX | Lower Body, Full Body | 10 m | 20 / 40 m |
 | Sandbag Lunge | HYROX | Lower Body, Full Body | 5 m | 10 / 20 m |
-| Wall Ball | CrossFit / HYROX | Lower Body, Upper Push, Full Body | 4 rep. | 8 / 12 rep. |
-| Air Bike | CrossFit | Lower Body, Upper Pull, Upper Push, Cardio | 15 s | 5 / 10 cal |
+| Wall Ball | CrossFit / HYROX | Lower Body, Upper Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Air Bike | CrossFit | Lower Body, Upper Body, Cardio | 15 s | 5 / 10 cal |
 | Shuttle Run | CrossFit | Lower Body, Cardio | 20 m | 60 / 100 m |
 | Double-Under | CrossFit | Lower Body, Cardio | 5 rep. | 10 / 20 rep. |
 | Reverse Lunge | CrossFit | Lower Body | 4 rep. | 8 / 12 rep. |
@@ -184,46 +205,70 @@ As metas são sugestões editáveis para Warmup e WOD. As cargas começam em bra
 | Box Step-Up | CrossFit | Lower Body | 4 rep. | 10 / 16 rep. |
 | Box Jump | CrossFit | Lower Body, Cardio | 3 rep. | 6 / 10 rep. |
 | Deadlift | CrossFit | Lower Body, Full Body | 4 rep. | 6 / 10 rep. |
-| Bent-Over Row | CrossFit | Upper Pull | 4 rep. | 8 / 12 rep. |
-| Pull-Up | CrossFit | Upper Pull | 2 rep. | 4 / 8 rep. |
-| Ring Row | CrossFit | Upper Pull | 4 rep. | 8 / 12 rep. |
-| Push-Up | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
-| Knee Push-Up | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
-| Bench Press | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
-| Strict Press | CrossFit | Upper Push | 4 rep. | 8 / 12 rep. |
-| Push Press | CrossFit | Lower Body, Upper Push, Full Body | 4 rep. | 8 / 12 rep. |
-| Parallel Bar Dip | CrossFit | Upper Push | 3 rep. | 6 / 10 rep. |
+| Bent-Over Row | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Pull-Up | CrossFit | Upper Body | 2 rep. | 4 / 8 rep. |
+| Ring Row | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Push-Up | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Knee Push-Up | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Bench Press | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Strict Press | CrossFit | Upper Body | 4 rep. | 8 / 12 rep. |
+| Push Press | CrossFit | Lower Body, Upper Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Parallel Bar Dip | CrossFit | Upper Body | 3 rep. | 6 / 10 rep. |
 | No-Jump Burpee | CrossFit | Full Body, Cardio | 2 rep. | 4 / 6 rep. |
-| Burpee | CrossFit | Lower Body, Upper Push, Full Body, Cardio | 2 rep. | 5 / 8 rep. |
-| Thruster | CrossFit | Lower Body, Upper Push, Full Body | 4 rep. | 6 / 10 rep. |
+| Burpee | CrossFit | Lower Body, Upper Body, Full Body, Cardio | 2 rep. | 5 / 8 rep. |
+| Thruster | CrossFit | Lower Body, Upper Body, Full Body | 4 rep. | 6 / 10 rep. |
 | Kettlebell Swing | CrossFit | Lower Body, Full Body | 5 rep. | 10 / 15 rep. |
-| Dumbbell Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
-| Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 5 rep. para todos |
+| Dumbbell Snatch | CrossFit | Lower Body, Upper Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Power Clean | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 5 rep. para todos |
 | Medicine Ball Slam | CrossFit | Full Body, Cardio | 4 rep. | 8 / 12 rep. |
-| Burpee Box Jump-Over | CrossFit | Lower Body, Upper Push, Full Body, Cardio | 2 rep. | 4 / 8 rep. |
-| Overhead Squat | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
+| Burpee Box Jump-Over | CrossFit | Lower Body, Upper Body, Full Body, Cardio | 2 rep. | 4 / 8 rep. |
+| Overhead Squat | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 6 / 10 rep. |
 | Pistol Squat | CrossFit | Lower Body | 2 rep. | 4 / 8 rep. |
 | Dumbbell Front-Rack Lunge | CrossFit | Lower Body, Full Body | 4 rep. | 8 / 12 rep. |
 | Dumbbell Deadlift | CrossFit | Lower Body, Full Body | 4 rep. | 8 / 12 rep. |
-| Sumo Deadlift High Pull | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 / 10 rep. |
-| Toes-to-Bar | CrossFit | Upper Pull, Full Body | 2 rep. | 5 / 10 rep. |
-| Chest-to-Bar Pull-Up | CrossFit | Upper Pull | 2 rep. | 4 / 8 rep. |
-| Rope Climb | CrossFit | Upper Pull, Full Body | 1 rep. | 1 / 2 rep. |
-| Bar Muscle-Up | CrossFit | Upper Pull, Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
-| Ring Muscle-Up | CrossFit | Upper Pull, Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
-| Knees-to-Elbows | CrossFit | Upper Pull, Full Body | 3 rep. | 6 / 10 rep. |
-| Handstand Push-Up | CrossFit | Upper Push, Full Body | 1 rep. | 3 / 6 rep. |
-| Wall Walk | CrossFit | Upper Push, Full Body | 1 rep. | 2 / 4 rep. |
-| Ring Dip | CrossFit | Upper Push | 2 rep. | 4 / 8 rep. |
-| Push Jerk | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 5 / 8 rep. |
-| Clean and Jerk | CrossFit | Lower Body, Upper Pull, Upper Push, Full Body | 2 rep. | 4 / 6 rep. |
-| Power Snatch | CrossFit | Lower Body, Upper Pull, Full Body | 2 rep. | 4 rep. para todos |
-| Hang Power Clean | CrossFit | Lower Body, Upper Pull, Full Body | 3 rep. | 6 rep. para todos |
-| Dumbbell Thruster | CrossFit | Lower Body, Upper Push, Full Body | 3 rep. | 6 / 10 rep. |
-| Medicine Ball Clean | CrossFit | Lower Body, Upper Pull, Full Body | 4 rep. | 8 / 12 rep. |
-| Handstand Walk | CrossFit | Upper Push, Full Body | 2 m | 5 / 10 m |
+| Sumo Deadlift High Pull | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 6 / 10 rep. |
+| Toes-to-Bar | CrossFit | Upper Body, Core, Full Body | 2 rep. | 5 / 10 rep. |
+| Chest-to-Bar Pull-Up | CrossFit | Upper Body | 2 rep. | 4 / 8 rep. |
+| Rope Climb | CrossFit | Upper Body, Full Body | 1 rep. | 1 / 2 rep. |
+| Bar Muscle-Up | CrossFit | Upper Body, Full Body | 1 rep. | 2 / 4 rep. |
+| Ring Muscle-Up | CrossFit | Upper Body, Full Body | 1 rep. | 2 / 4 rep. |
+| Knees-to-Elbows | CrossFit | Upper Body, Core, Full Body | 3 rep. | 6 / 10 rep. |
+| Handstand Push-Up | CrossFit | Upper Body, Full Body | 1 rep. | 3 / 6 rep. |
+| Wall Walk | CrossFit | Upper Body, Full Body | 1 rep. | 2 / 4 rep. |
+| Ring Dip | CrossFit | Upper Body | 2 rep. | 4 / 8 rep. |
+| Push Jerk | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 5 / 8 rep. |
+| Clean and Jerk | CrossFit | Lower Body, Upper Body, Full Body | 2 rep. | 4 / 6 rep. |
+| Power Snatch | CrossFit | Lower Body, Upper Body, Full Body | 2 rep. | 4 rep. para todos |
+| Hang Power Clean | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 6 rep. para todos |
+| Dumbbell Thruster | CrossFit | Lower Body, Upper Body, Full Body | 3 rep. | 6 / 10 rep. |
+| Medicine Ball Clean | CrossFit | Lower Body, Upper Body, Full Body | 4 rep. | 8 / 12 rep. |
+| Handstand Walk | CrossFit | Upper Body, Full Body | 2 m | 5 / 10 m |
+| Plank Hold | CrossFit | Core | 15 s | 20 / 40 s |
+| Side Plank | CrossFit | Core | 10 s | 15 / 30 s |
+| Plank Shoulder Tap | CrossFit | Upper Body, Core | 6 rep. | 12 / 20 rep. |
+| Plank Up-Down | CrossFit | Upper Body, Core | 4 rep. | 6 / 10 rep. |
+| Sit-Up | CrossFit | Core | 5 rep. | 10 / 15 rep. |
+| V-Up | CrossFit | Core | 3 rep. | 6 / 12 rep. |
+| Tuck-Up | CrossFit | Core | 4 rep. | 8 / 12 rep. |
+| Hollow Hold | CrossFit | Core | 10 s | 20 / 30 s |
+| Hollow Rock | CrossFit | Core | 5 rep. | 10 / 15 rep. |
+| Arch Hold | CrossFit | Core | 10 s | 20 / 30 s |
+| Dead Bug | CrossFit | Core | 6 rep. | 10 / 16 rep. |
+| Mountain Climber | CrossFit | Core, Cardio | 10 rep. | 20 / 30 rep. |
+| Jumping Squat | CrossFit | Lower Body, Cardio | 4 rep. | 8 / 12 rep. |
+| Jumping Lunge | CrossFit | Lower Body, Cardio | 4 rep. | 8 / 12 rep. |
+| Glute Bridge | CrossFit | Lower Body | 6 rep. | 12 / 20 rep. |
+| Broad Jump | CrossFit | Lower Body, Cardio | 3 rep. | 5 / 8 rep. |
+| Pike Push-Up | CrossFit | Upper Body | 2 rep. | 4 / 8 rep. |
+| Hand-Release Push-Up | CrossFit | Upper Body | 3 rep. | 6 / 10 rep. |
+| Jumping Jack | CrossFit | Lower Body, Cardio | 10 rep. | 20 / 30 rep. |
+| Standing Jumping Jack | CrossFit | Lower Body, Cardio | 8 rep. | 16 / 24 rep. |
 
 As outras 21 combinações de barra usam como sugestão as metas de Power Clean (3 no Warmup e 5 no WOD) ou Power Snatch (2 e 4). Hang Power Clean mantém 3 e 6. São valores iniciais editáveis do aplicativo.
+
+**Upper Body** reúne puxadas e empurradas. Air Bike, Bar Muscle-Up, Ring Muscle-Up e Clean and Jerk contam uma vez cada nessa categoria.
+
+**Core** inclui os movimentos em que sustentar ou movimentar o tronco é um dos objetivos principais. Toes-to-Bar e Knees-to-Elbows também pontuam em Core. A estabilização auxiliar no Air Squat não gera ponto nessa categoria.
 
 Cada segmento preenchido representa uma estação que trabalha aquela categoria. Quando os níveis têm distribuições diferentes, os valores e as barras aparecem por nível, na ordem indicada acima dos indicadores. Estações repetidas contam separadamente. Um exercício pode contribuir para várias categorias. O intervalo conta uma vez, independentemente da frequência. Os pesos e as metas não alteram a pontuação.
 

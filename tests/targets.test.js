@@ -5,11 +5,36 @@ const { join } = require('node:path')
 const vm = require('node:vm')
 
 const context=vm.createContext({icon:()=>'<svg></svg>',CatalogData:{}})
-for(const file of ['model/stations.js','model/formats.js','components/targets.js']){
+for(const file of ['model/stations.js','model/formats.js','model/plans.js','components/targets.js']){
   vm.runInContext(readFileSync(join(__dirname,'..','js',file),'utf8'),context,{filename:file})
 }
 const render=(targets,variants=null)=>context.workoutRow({name:'Exercício'},targets,variants)
 const goal=(amount,weight=null)=>({amount,weight,unit:'reps',weightUnit:'kg'})
+
+test('Peso depende das cargas ativas, incluindo o intervalo e a carga feminina',()=>{
+  const station=()=>({levels:[{exerciseId:'a',targets:{a:goal(8),b:goal(5,12)}}]})
+  const plan={levels:['Warmup'],order:['x'],interval:'y',stations:{x:station(),y:station()}}
+  const headings=()=>context.workoutHeadings(plan).join()
+  assert.equal(headings(),'Meta')
+  plan.stations.y.splitWeights=true
+  plan.stations.y.levels[0].targets.a.femaleWeight=3.5
+  assert.equal(headings(),'Meta,Peso')
+  plan.interval=null
+  assert.equal(headings(),'Meta')
+  plan.stations.x.levels[0].targets.a.weight=0
+  assert.equal(headings(),'Meta,Peso')
+  plan.levels=['Iniciante','Avançado']
+  assert.equal(headings(),'Iniciante,Avançado')
+})
+
+test('uma meta única oculta o nome antigo e usa apenas o cabeçalho de meta',()=>{
+  const plan={levels:['Nome antigo'],order:['a'],interval:null,
+    stations:{a:{levels:[{exerciseId:'a',targets:{a:goal(8)}}]}}}
+  assert.equal(context.workoutHeadings(plan).join(),'Meta')
+  const html=render([goal(8)])
+  assert.match(html,/aria-labelledby="level-column-0"/)
+  assert.doesNotMatch(html,/Todos os níveis|level-column-1/)
+})
 
 test('o intervalo tem um ícone junto ao nome e a regra só aparece na descrição acessível e na dica',()=>{
   const label='Antes de cada exercício'

@@ -15,8 +15,8 @@ const Plans = (() => {
   }
 
   function emptyPlans(){
-    return names.map((name,section)=>({
-      version:2,levels:section?['Iniciante','Avançado']:[name],format:defaultFormat(section),
+    return names.map((_,section)=>({
+      version:2,levels:section?['Iniciante','Avançado']:[''],format:defaultFormat(section),
       stations:{},order:[],interval:null
     }))
   }
@@ -24,8 +24,9 @@ const Plans = (() => {
   function normalizePlans(plans){
     return emptyPlans().map((plan,section)=>{
       const saved=Array.isArray(plans?.[section]?.order) ? plans[section] : {}
+      // Uma única coluna de metas não precisa de nome, inclusive no WOD.
       if(Array.isArray(saved.levels) && saved.levels.length &&
-        saved.levels.every(level=>typeof level==='string' && level.trim())) plan.levels=[...saved.levels]
+        saved.levels.every(level=>typeof level==='string' && (saved.levels.length===1 || level.trim()))) plan.levels=[...saved.levels]
       if(validFormat(saved.format)) plan.format=saved.format
       const {levels}=plan
       function accept(id){
@@ -61,9 +62,44 @@ const Plans = (() => {
     return structuredClone(plans)
   }
 
+  // A cópia fica independente das edições posteriores e não leva o formato.
+  function copySequence({levels,order,interval,returnIndex,stations}){
+    if(!order.length) return null
+    return structuredClone({levels,order,interval,returnIndex,stations})
+  }
+
+  function matchLevels(source,destination){
+    if(destination.levels.length===1) return [0]
+    return destination.levels.map((name,index)=>{
+      const match=source.levels.findIndex(level=>level.toLowerCase()===name.toLowerCase())
+      return match<0 ? Math.min(index,source.levels.length-1) : match
+    })
+  }
+
+  function pasteSequence(destination,source,mapping=matchLevels(source,destination)){
+    const stations={}
+    function add(id){
+      const station=structuredClone(source.stations[id])
+      station.id=crypto.randomUUID()
+      Stations.remap(station,mapping)
+      stations[station.id]=station
+      return station.id
+    }
+    const order=source.order.map(add)
+    const interval=source.interval===null ? null : add(source.interval)
+    const plan={...destination,stations,order,interval}
+    if(interval && source.returnIndex!==undefined) plan.returnIndex=source.returnIndex
+    else delete plan.returnIndex
+    return plan
+  }
+
   function levelLabel(plan){
     if(plan.levels.length>2) return plan.levels.length+' níveis'
     return plan.levels.length===2 ? plan.levels.join(' / ') : ''
+  }
+
+  function levelName(plan,index){
+    return plan.levels.length>1 ? plan.levels[index] : ''
   }
 
   // Sugestão para níveis que já eram pares. A conversão só acontece no editor.
@@ -243,6 +279,7 @@ const Plans = (() => {
   }
 
   return {names,units,selectedIds,setsFor,validTarget,emptyPlans,normalizePlans,copyPlans,samePlan,
-    sharedValue,conflictingUnits,levelLabel,genderPairs,validateDrafts,clearIntervalExercise,execution,loadLadder,withSessionLoads,
+    copySequence,matchLevels,pasteSequence,
+    sharedValue,conflictingUnits,levelLabel,levelName,genderPairs,validateDrafts,clearIntervalExercise,execution,loadLadder,withSessionLoads,
     setIntervalExercise,insert,duplicate,moveExercise,removeExercise,restore}
 })()
