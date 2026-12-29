@@ -33,7 +33,7 @@
   }
 
   /* Os diálogos continuam a usar o foco e o fechamento nativos. */
-  .editor[open],#guide[open] .guide-card {
+  .editor[open] {
     animation: rise 190ms var(--ease-out);
   }
 
@@ -42,12 +42,6 @@
     animation: appear 140ms ease-out;
   }
 
-  .guide-highlight {
-    transition: left 200ms var(--ease-out),top 200ms var(--ease-out),
-                width 200ms var(--ease-out),height 200ms var(--ease-out);
-  }
-
-  #guide-progress span { transition: background-color 180ms ease-out; }
   #level-config summary svg { transition: transform 160ms var(--ease-out); }
   #level-config[open] #level-names { animation: rise 160ms var(--ease-out); }
   .plan-columns .sheet { transition: border-color var(--speed),box-shadow var(--speed); }

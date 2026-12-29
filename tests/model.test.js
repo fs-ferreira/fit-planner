@@ -24,8 +24,7 @@ function setup(storage = new Map()) {
 test('um treino em branco começa independente e exige as duas sequências antes de salvar', () => {
   const storage = new Map()
   const {Plans, Stations, WorkoutLibrary} = setup(storage)
-  const active = Plans.loadPlans()
-  Plans.savePlans(active)
+  const active = Plans.normalizePlans()
   WorkoutLibrary.save('Anterior',active)
   const drafts = Plans.emptyPlans()
   for (const [i,plan] of drafts.entries()) {
@@ -42,15 +41,40 @@ test('um treino em branco começa independente e exige as duas sequências antes
   assert.ok(WorkoutLibrary.save('Novo',drafts).entry)
   assert.equal(WorkoutLibrary.list().length,2)
   assert.ok(Plans.samePlan(WorkoutLibrary.list()[1].plans,active))
-  assert.ok(Plans.samePlan(Plans.loadPlans(),active))
   assert.equal(Plans.emptyPlans()[0].order.length,0)
+})
+
+test('uma nova sessão começa em branco mesmo com um plano antigo e uma biblioteca salva', () => {
+  const storage = new Map()
+  const {Plans, WorkoutLibrary} = setup(storage)
+  const example = Plans.normalizePlans()
+  storage.set('hyrox-planner-v1', JSON.stringify(example))
+  WorkoutLibrary.save('Força',example)
+  const drafts = Plans.copyPlans(example)
+  Plans.duplicate(drafts[1],'row')
+  const reload = setup(storage)
+  assert.ok(reload.Plans.emptyPlans().every(plan => !plan.order.length && !plan.interval))
+  assert.ok(Plans.samePlan(reload.WorkoutLibrary.list()[0].plans,example))
+  assert.equal(storage.get('hyrox-planner-v1'),JSON.stringify(example))
+})
+
+test('um rascunho pode manter apenas o WOD pronto ou um intervalo sem estações', () => {
+  const {Plans, Stations} = setup()
+  const plans = Plans.emptyPlans()
+  const wod = plans[1]
+  Plans.insert(wod,Stations.create('bike',1,2))
+  assert.equal(plans[0].order.length,0)
+  assert.equal(Plans.validateDrafts([wod],1),null)
+  Plans.setIntervalExercise(wod,0)
+  assert.equal(wod.order.length,0)
+  assert.ok(wod.interval)
+  assert.match(Plans.validateDrafts([wod],1).message,/WOD/)
 })
 
 test('treinos com nome sobrevivem à recarga e são independentes das seções aplicadas', () => {
   const storage = new Map()
   const { Plans, WorkoutLibrary } = setup(storage)
-  const draft = Plans.loadPlans()
-  Plans.savePlans(draft)
+  const draft = Plans.normalizePlans()
   const first = WorkoutLibrary.save('  Força  A  ', draft).entry
   draft[0].stations.bike.levels[0].targets.bike.amount = 55
   draft[1].stations.row.levels[1].targets.row.weight = 12.5
@@ -58,7 +82,7 @@ test('treinos com nome sobrevivem à recarga e são independentes das seções a
   const second = WorkoutLibrary.save('Força B', draft).entry
   assert.notEqual(first.id, second.id)
   assert.equal(first.name, 'Força A')
-  assert.equal(Plans.loadPlans()[0].stations.bike.levels[0].targets.bike.amount, 20)
+  assert.equal(first.plans[0].stations.bike.levels[0].targets.bike.amount, 20)
   const [b, a] = setup(storage).WorkoutLibrary.list()
   assert.equal(b.plans[0].stations.bike.levels[0].targets.bike.amount, 55)
   assert.equal(b.plans[1].stations.row.levels[1].targets.row.weight, 12.5)
@@ -79,7 +103,6 @@ test('cargas da sessão isolam níveis, variações, estações repetidas, inter
   Stations.choose(rope,1,'doubleUnder',1)
   plan.stations.clean.levels[2].targets.clean.weight = 35
   const copy = Plans.duplicate(plan,'clean')
-  Plans.savePlans(drafts)
   WorkoutLibrary.save('Força', drafts)
   const before = Plans.copyPlans(drafts)
   const {plan: session} = Plans.withSessionLoads(plan, [
@@ -95,13 +118,12 @@ test('cargas da sessão isolam níveis, variações, estações repetidas, inter
   assert.ok(loads.every(target => target.weightUnit === 'lbs' && target.amount === loads[0].amount))
   assert.equal(Stations.active(session.stations[copy])[2].weight, 35)
   assert.ok(Plans.samePlan(before, drafts))
-  assert.ok(Plans.samePlan(before, setup(storage).Plans.loadPlans()))
   assert.ok(Plans.samePlan(before, setup(storage).WorkoutLibrary.list()[0].plans))
 })
 
 test('carga inválida no último nível mantém todos os pesos anteriores', () => {
   const { Plans } = setup()
-  const plan = Plans.loadPlans()[1]
+  const plan = Plans.normalizePlans()[1]
   const before = Plans.copyPlans(plan)
   for (const invalid of ['-1','2,3.4','peso','Infinity']) {
     const result = Plans.withSessionLoads(plan, [
@@ -117,7 +139,7 @@ test('carga inválida no último nível mantém todos os pesos anteriores', () =
 
 test('Ladder de peso ajusta a progressão da sessão e mantém o intervalo independente', () => {
   const { Plans, WorkoutFormats } = setup()
-  const plan = Plans.loadPlans()[0]
+  const plan = Plans.normalizePlans()[0]
   plan.format = {type:'ladder',duration:480,metric:'kg',steps:[10,20]}
   plan.stations.row.levels[0].targets.row.weight = 10
   const {plan: session} = Plans.withSessionLoads(plan, [
@@ -145,9 +167,8 @@ test('pesos por gênero são opcionais por estação e preservam a meta única, 
   Stations.choose(clean,1,'clean')
   assert.equal(Plans.validateDrafts(plans),null)
   assert.equal(Plans.genderPairs(plan),null)
-  Plans.savePlans(plans)
   WorkoutLibrary.save('Duplas',plans)
-  for(const copy of [Plans.loadPlans()[1],WorkoutLibrary.list()[0].plans[1]]){
+  for(const copy of [Plans.copyPlans(plans)[1],WorkoutLibrary.list()[0].plans[1]]){
     assert.equal(copy.levels.join('/'),'Base/Grupo A/Elite')
     assert.equal(copy.stations.row.splitWeights,false)
     for(const id of ['clean',duplicate]){
@@ -165,7 +186,7 @@ test('pesos por gênero são opcionais por estação e preservam a meta única, 
 
 test('a sessão aceita uma carga feminina isolada, inclusive na Ladder, e rejeita entradas inválidas',()=>{
   const {Plans,Stations,WorkoutFormats}=setup()
-  const plan=Plans.loadPlans()[0]
+  const plan=Plans.normalizePlans()[0]
   plan.stations.row.splitWeights=true
   const row={id:'row',values:[''],femaleValues:['12,5'],unit:'lbs'}
   const adjusted=Plans.withSessionLoads(plan,[row]).plan
@@ -199,7 +220,7 @@ test('agrupar pares antigos é explícito, respeita a origem das metas e preserv
 
 test('editar, renomear e excluir afetam somente a versão escolhida', () => {
   const { Plans, WorkoutLibrary } = setup()
-  const plans = Plans.loadPlans()
+  const plans = Plans.normalizePlans()
   const first = WorkoutLibrary.save('A', plans).entry
   const second = WorkoutLibrary.save('B', plans).entry
   assert.ok(WorkoutLibrary.save('   ', plans).error)
@@ -220,7 +241,7 @@ test('editar, renomear e excluir afetam somente a versão escolhida', () => {
 test('uma falha de gravação mantém a biblioteca anterior e o rascunho', () => {
   const storage = new Map()
   const { Plans, WorkoutLibrary } = setup(storage)
-  const draft = Plans.loadPlans()
+  const draft = Plans.normalizePlans()
   const first = WorkoutLibrary.save('A', draft).entry
   draft[0].order.reverse()
   storage.set = () => { throw Error('quota') }
@@ -231,7 +252,7 @@ test('uma falha de gravação mantém a biblioteca anterior e o rascunho', () =>
 
 test('cada exercício tem metas válidas nos dois planos iniciais', () => {
   const { Plans, CatalogData, Stations } = setup()
-  const plans = Plans.loadPlans()
+  const plans = Plans.normalizePlans()
   assert.equal(Plans.validateDrafts(plans), null)
   for (const [section,plan] of plans.entries()) {
     for (const id of CatalogData.exerciseIds) {
@@ -245,9 +266,9 @@ test('cada exercício tem metas válidas nos dois planos iniciais', () => {
 test('os planos antigos preservam estações válidas e pesos sem unidade', () => {
   const { Plans } = setup()
   const row = { amount: 8, unit: 'reps', weight: 4.5 }
-  Plans.savePlans([{ order: ['antigo', 'row'], targets: { row: [row] } },
-                   { order: ['antigo'], interval: 'run' }])
-  const [warmup, wod] = Plans.loadPlans()
+  const [warmup, wod] = Plans.normalizePlans([
+    {order:['antigo','row'], targets:{row:[row]}}, {order:['antigo'], interval:'run'}
+  ])
   assert.equal(warmup.order.join(), 'row')
   assert.equal(warmup.stations.row.weightUnit, 'kg')
   assert.equal(warmup.stations.row.levels[0].targets.row.weight, 4.5)
@@ -274,7 +295,7 @@ test('o catálogo reúne 14 famílias, incluindo 24 combinações de barra, e ma
 
 test('repetir e duplicar cria estações independentes e o intervalo conta uma vez por nível',()=>{
   const {Plans,Stations}=setup()
-  const plan=Plans.loadPlans()[1]
+  const plan=Plans.normalizePlans()[1]
   const station=Stations.create('burpee',1,2)
   station.varyByLevel=true
   Stations.choose(station,1,'fullBurpee',1)
@@ -291,7 +312,7 @@ test('repetir e duplicar cria estações independentes e o intervalo conta uma v
 
 test('a inserção respeita a posição escolhida e mantém o intervalo e as metas', () => {
   const { Plans, Stations } = setup()
-  const [plan] = Plans.loadPlans()
+  const [plan] = Plans.normalizePlans()
   const station=Stations.create('run',0,1,'run')
   station.levels[0].targets.run.weight=7.5
   assert.equal(Plans.insert(plan,station,2),true)
@@ -314,7 +335,7 @@ test('a inserção respeita a posição escolhida e mantém o intervalo e as met
 
 test('a posição de retorno do intervalo acompanha as inserções anteriores', () => {
   const { Plans, Stations } = setup()
-  const [plan] = Plans.loadPlans()
+  const [plan] = Plans.normalizePlans()
   Plans.clearIntervalExercise(plan)
   Plans.setIntervalExercise(plan,2)
   Plans.insert(plan,Stations.create('run',0,1,'run'),1)
@@ -324,7 +345,7 @@ test('a posição de retorno do intervalo acompanha as inserções anteriores', 
 
 test('devolver e recolocar um exercício mantém as metas e a ordem dos demais', () => {
   const { Plans } = setup()
-  const drafts = Plans.loadPlans()
+  const drafts = Plans.normalizePlans()
   const plan = drafts[1]
   plan.stations.row.levels[1].targets.row.weight = 12.5
   const removed=Plans.removeExercise(plan,'row')
@@ -344,9 +365,44 @@ test('devolver e recolocar um exercício mantém as metas e a ordem dos demais',
   assert.equal(Plans.validateDrafts(drafts).section, 1)
 })
 
+test('as séries usam etapas consecutivas com um único intervalo por bloco',()=>{
+  const {Plans,WorkoutFormats,WorkoutLibrary}=setup()
+  const plans=Plans.normalizePlans()
+  const plan=plans[1]
+  const previous=Plans.execution(plan)
+  plan.stations.row.sets=2
+  assert.ok(!Plans.samePlan(previous,Plans.execution(plan)))
+  assert.equal(WorkoutFormats.timeline(plan).join(),'bike,lunge,bike,row,row,bike,burpee,bike,press')
+  Plans.setIntervalExercise(plan,1)
+  assert.equal(Plans.setsFor(plan,'row'),1)
+  assert.equal(WorkoutFormats.timeline(plan).join(),'row,lunge,row,bike,row,burpee,row,press')
+  WorkoutLibrary.save('Séries',plans)
+  const restored=WorkoutLibrary.list()[0].plans[1]
+  Plans.clearIntervalExercise(restored)
+  assert.equal(Plans.setsFor(restored,'row'),2)
+  const copy=Plans.duplicate(restored,'row')
+  assert.equal(restored.stations[copy].sets,2)
+  restored.stations[copy].sets=3
+  assert.equal(WorkoutFormats.timeline(restored).join(),'lunge,bike,row,row,'+[copy,copy,copy,'burpee','press'].join())
+})
+
+test('planos antigos e contagens inválidas voltam a uma série sem perder metas',()=>{
+  const {Plans}=setup()
+  const plans=Plans.normalizePlans()
+  const station=plans[0].stations.row
+  station.levels[0].targets.row.amount=17
+  for(const value of [0,-1,2.5,1000,undefined]){
+    station.sets=value
+    assert.equal(Plans.validateDrafts(plans).section,0)
+    const saved=Plans.normalizePlans(plans)[0].stations.row
+    assert.equal(saved.sets,1)
+    assert.equal(saved.levels[0].targets.row.amount,17)
+  }
+})
+
 test('o intervalo conta uma vez na seleção e se repete na execução', () => {
   const { Plans, WorkoutFormats } = setup()
-  const [plan] = Plans.loadPlans()
+  const [plan] = Plans.normalizePlans()
   Plans.setIntervalExercise(plan, 0)
   assert.equal(plan.interval, 'lunge')
   assert.equal(Plans.selectedIds(plan).length, 5)
@@ -358,7 +414,7 @@ test('o intervalo conta uma vez na seleção e se repete na execução', () => {
 
 test('as alterações ficam no rascunho e unidades incompatíveis impedem a aplicação', () => {
   const { Plans } = setup()
-  const plans = Plans.loadPlans()
+  const plans = Plans.normalizePlans()
   const drafts = Plans.copyPlans(plans)
   drafts[1].stations.bike.review=[{unit:'m',weightUnit:'kg'},{unit:'cal',weightUnit:'kg'}]
   assert.equal(Plans.validateDrafts(drafts).conflict, 'bike')
@@ -368,7 +424,7 @@ test('as alterações ficam no rascunho e unidades incompatíveis impedem a apli
 
 test('Ladder e Death By preservam o intervalo e as metas salvas', () => {
   const { Plans, WorkoutFormats } = setup()
-  const [, plan] = Plans.loadPlans()
+  const [, plan] = Plans.normalizePlans()
   const targets = JSON.stringify(plan.stations)
   plan.format = { type: 'ladder', duration: 600, metric: 'reps', steps: [21, 15, 9] }
   assert.equal(WorkoutFormats.displayedTargets(plan, 'row', 0)[0].amount, '21–15–9')
@@ -411,7 +467,7 @@ test('a migração é estável e mantém as ocorrências antigas de cada famíli
 test('memória inativa persiste no plano e na biblioteca sem alterar a execução',()=>{
   const storage=new Map()
   const {Plans,Stations,WorkoutLibrary}=setup(storage)
-  const draft=Plans.loadPlans()
+  const draft=Plans.normalizePlans()
   const wod=draft[1]
   const station=Stations.create('rope',1,2)
   Plans.insert(wod,station)
@@ -426,10 +482,9 @@ test('memória inativa persiste no plano e na biblioteca sem alterar a execuçã
   const duplicate=Plans.duplicate(wod,station.id)
   const removed=Plans.removeExercise(wod,duplicate)
   assert.equal(removed.station.id,duplicate)
-  Plans.savePlans(draft)
   WorkoutLibrary.save('Corda',draft)
   const reload=setup(storage)
-  for(const plans of [reload.Plans.loadPlans(),reload.WorkoutLibrary.list()[0].plans]){
+  for(const plans of [Plans.copyPlans(draft),reload.WorkoutLibrary.list()[0].plans]){
     assert.ok(Plans.samePlan(plans,draft))
     const saved=plans[1].stations[station.id]
     assert.equal(plans[1].stations[duplicate],undefined)
@@ -442,7 +497,7 @@ test('memória inativa persiste no plano e na biblioteca sem alterar a execuçã
 
 test('duplicar, alterar níveis e restaurar não sobrescreve edições em outras estações',()=>{
   const {Plans,Stations}=setup()
-  const plan=Plans.loadPlans()[1]
+  const plan=Plans.normalizePlans()[1]
   const id=Plans.duplicate(plan,'lunge')
   const copy=plan.stations[id]
   Stations.remap(copy,[0,1,1])
@@ -464,7 +519,7 @@ test('duplicar, alterar níveis e restaurar não sobrescreve edições em outras
 
 test('as progressões usam apenas as metas ativas e distinguem um intervalo repetido',()=>{
   const {Plans,Stations,WorkoutFormats}=setup()
-  const plans=Plans.loadPlans()
+  const plans=Plans.normalizePlans()
   const plan=plans[1]
   const id=Plans.duplicate(plan,'row')
   Plans.setIntervalExercise(plan,plan.order.indexOf(id))
@@ -487,7 +542,7 @@ test('as progressões usam apenas as metas ativas e distinguem um intervalo repe
 
 test('uma variação inválida afeta apenas sua estação e preserva a outra seção',()=>{
   const {Plans,Stations}=setup()
-  const drafts=Plans.loadPlans()
+  const drafts=Plans.normalizePlans()
   const [warm,wod]=drafts
   warm.stations.lunge.levels[0].exerciseId='retirado'
   wod.stations.row.levels[0].targets.row.amount=-1

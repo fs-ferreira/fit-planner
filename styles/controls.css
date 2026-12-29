@@ -28,7 +28,7 @@ button:where(:enabled:active) { background-color: var(--tint-hover); }
 
 :where(button,summary,a,input[type=color]):focus-visible {
   outline: var(--ring);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 a:focus-visible { outline-offset: 1px; }
@@ -51,11 +51,6 @@ button:disabled,input:disabled {
 
 .primary:enabled:active {
   background: color-mix(in srgb,var(--fill) 78%,var(--on-fill));
-}
-
-.primary:focus-visible {
-  outline-color: var(--on-fill);
-  outline-offset: -4px;
 }
 
 .primary.danger:enabled:hover { background: color-mix(in srgb,var(--danger) 85%,black); }
@@ -230,11 +225,10 @@ button:disabled,input:disabled {
 input:focus { caret-color: var(--accent); }
 input::placeholder { color: var(--gray); opacity: .8; }
 
-/* O anel ocupa a borda e o primeiro pixel interno, sem alterar as dimensões. */
 .field:focus-within,.field[aria-expanded=true] {
   outline: none;
   border-color: var(--focus);
-  box-shadow: inset 0 0 0 1px var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
 }
 
 .field:is([aria-invalid=true],:has([aria-invalid=true])) {
@@ -326,7 +320,7 @@ input::placeholder { color: var(--gray); opacity: .8; }
 @media (forced-colors: active) {
   .field:focus-within,.field[aria-expanded=true],.primary:focus-visible {
     outline: 2px solid Highlight;
-    outline-offset: -2px;
+    outline-offset: 2px;
   }
   button[aria-pressed=true],.toggle[aria-checked=true] span { border-color: Highlight; }
 }

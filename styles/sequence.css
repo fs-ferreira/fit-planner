@@ -11,7 +11,7 @@
   align-items: center;
 }
 
-.interval:focus-visible { outline: var(--ring); outline-offset: -2px; }
+.interval:focus-visible { outline: var(--ring); outline-offset: 2px; }
 
 .interval-title {
   gap: 7px;
@@ -125,7 +125,7 @@ li {
   font-size: max(12px,.72em);
 }
 
-.goal-summary b:last-of-type:not(:first-child) { color: var(--accent); }
+.goal-summary b:last-of-type:not(:first-of-type) { color: var(--accent); }
 
 .target-editor>svg {
   color: var(--accent);
@@ -142,10 +142,6 @@ li {
 #sequence li {
   height: clamp(64px,10vh,86px);
   min-height: 0;
-}
-
-#sequence,#plan-interval {
-  container-type: inline-size;
 }
 
 #sequence-panel .transfer-item .name {
@@ -174,15 +170,9 @@ li {
 }
 
 .station-actions .set-interval { color: var(--accent); }
-
-@container (max-width: 425px) {
-  #sequence-panel .target-editor {
-    padding-inline: 5px;
-    gap: 4px;
-    font-size: 14px;
-  }
-  #sequence-panel .transfer-item { gap: 4px; }
-  #sequence-panel .exercise { display: none; }
-  #sequence-panel .grip { width: 24px; }
-  #sequence-panel .station-actions { gap: 0; }
+.station-actions .set-interval:is(.multiple,[aria-expanded=true]) {
+  background: var(--tint);
+  border-color: var(--accent-border);
 }
+.set-count { color: var(--accent); font-weight: var(--bold); }
+#sequence:has(.set-count) .target-editor { width: min(54%,calc(5em + var(--levels) * 3em)); }

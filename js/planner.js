@@ -1,50 +1,59 @@
 'use strict'
 
-function createPlanner({initialPlans, session}) {
+function createPlanner({initial, session}) {
   const { $, markSelected } = UI
   const { formats, formatSummary } = WorkoutFormats
   const { names, levelLabel, validateDrafts, copyPlans, samePlan } = Plans
   const plannerTabs=[...document.querySelectorAll('.switch button')]
-  let baseline=initialPlans
-  let drafts=copyPlans(baseline)
+  let baseline=initial
+  let drafts=copyPlans(initial)
   let editing=0
   const getPlan=()=>drafts[editing]
   const removed=[null,null]
   function remapRemoved(sources){
     if(removed[editing]) Stations.remap(removed[editing].station,sources)
   }
-  const context={getPlan, getSection:()=>editing, onChange:renderPlanner, onAdd:add, remapRemoved}
+  const context={getPlan, getSection:()=>editing, onChange:changedPlan, onAdd:add, remapRemoved}
   const transfers=createTransfers({...context,onRemove:removeExercise})
   const catalog=createCatalog({...context,onCatalogChange:transfers.refresh})
   const editTargets=createTargetEditor({...context,onChange(id,added){
-    renderPlanner()
+    changedPlan()
     if(added) transfers.focusStation(id)
     else $('#planner [data-target="'+id+'"]').focus()
   }})
   createFormatEditor(context)
   const undo=$('#undo-transfer')
   const renderSequence=createSequence({
-    list:$('#sequence'), interval:$('#plan-interval'), onEdit:editTargets, onChange:renderPlanner, onDuplicate:duplicate
+    list:$('#sequence'), interval:$('#plan-interval'), onEdit:editTargets, onChange:changedPlan, onDuplicate:duplicate
   })
-  createLibrary({
+  const library=createLibrary({
     getDrafts:()=>drafts, hasChanges, validate, session,
+    onSelection:changedPlan,
+    discardAffected:()=>session.affected({plans:baseline}),
     load(plans,section=editing){
       removed.fill(null)
       baseline=plans
       drafts=copyPlans(plans)
-      openPlanner(section)
+      editing=section
+      catalog.resetFilters()
+      changedPlan(plans[section].order.length?'Treino aberto.':'Novo treino',true)
     },
     saved(){
       baseline=copyPlans(drafts)
-      renderPlanner('Treino salvo.')
+      changedPlan('Treino salvo.')
     },
     discard(){
       removed.fill(null)
       drafts=copyPlans(baseline)
-      renderPlanner('Alterações descartadas.')
+      changedPlan('Alterações descartadas.')
       $('#save-workout').focus()
     }
   })
+
+  function changedPlan(message='',fresh=false){
+    session.sync(drafts,library.selected?.name,fresh)
+    renderPlanner(message)
+  }
 
   function hasChanges(){
     return !samePlan(drafts,baseline)
@@ -56,14 +65,14 @@ function createPlanner({initialPlans, session}) {
     if(Families.byId.get(station.familyId).variants.length>1){
       editTargets(null,station,index)
     }else if(Plans.insert(plan,station,index)){
-      renderPlanner()
+      changedPlan()
       transfers.focusStation(station.id)
     }
   }
 
   function duplicate(id){
     const key=Plans.duplicate(getPlan(),id)
-    renderPlanner()
+    changedPlan()
     transfers.focusStation(key)
   }
 
@@ -71,7 +80,7 @@ function createPlanner({initialPlans, session}) {
     const last=removed[editing]
     if(!last || !Plans.restore(getPlan(),last)) return
     removed[editing]=null
-    renderPlanner()
+    changedPlan()
     $('#planner [data-target="'+last.station.id+'"]').focus()
   }
 
@@ -79,7 +88,7 @@ function createPlanner({initialPlans, session}) {
     const plan=getPlan()
     removed[editing]=Plans.removeExercise(plan,id)
     const index=removed[editing].index
-    renderPlanner()
+    changedPlan()
     const rows=$('#sequence').children
     const neighbor=rows[Math.max(0,index)] || $('#sequence').lastElementChild
     const focus=neighbor?.querySelector('.transfer-item') || undo
@@ -128,5 +137,5 @@ function createPlanner({initialPlans, session}) {
   function leave(){
     transfers.clear()
   }
-  return {open:openPlanner,leave}
+  return {open:openPlanner,leave,chooseWorkout:library.chooseWorkout}
 }

@@ -1,205 +1,430 @@
 'use strict'
 
-function initGuide({prepare,previewTimer}){
-  const { $ }=UI
+function initGuide({prepare}){
+  const {$}=UI
   const dialog=$('#guide')
+  const stage=$('#guide-stage')
   const card=$('.guide-card')
-  const highlight=$('.guide-highlight')
+  const highlight=$('#guide-highlight')
+  const cursor=$('#guide-cursor')
   const help=$('#help')
   const back=$('#guide-prev')
   const next=$('#guide-next')
-  const skip=$('#guide-skip')
   const progress=$('#guide-progress')
-
-  function visibleRow(list,selector){
-    const bounds=list.getBoundingClientRect()
-    return [...list.querySelectorAll(selector)].find(row=>{
-      const rect=row.getBoundingClientRect()
-      return rect.top>=bounds.top-1 && rect.bottom<=bounds.bottom+1
-    })
+  // As alturas mínimas mantêm origem e destino do arraste no documento.
+  // A largura vem da tela real para que a demonstração use o mesmo perfil.
+  const profiles={
+    phone:{planner:1200,workout:460,side:(step,w,h)=>w>h?'right':'bottom'},
+    tablet:{planner:920,workout:700,side:()=>'bottom'},
+    desktop:{planner:740,workout:550,side:step=>step.side},
+    tv:{planner:1400,workout:1000,side:step=>step.side}
   }
-
-  function visibleStation(){
-    return visibleRow($('#sequence'),'li') || $('#plan-interval:not([hidden])') || $('.plan-hint')
-  }
-
   const steps=[
     {
-      target:()=>$('header nav'),
-      title:'Conheça o Fit Planner',
-      text:'Monte seu treino no Planner. Depois, abra Warmup para o aquecimento ou WOD para o treino principal.'
+      title:'Comece pelo Warmup',
+      text:'Arraste um exercício do catálogo para a sequência.',
+      side:'corner', result:'#sequence li',
+      actions:[{drag:'bike'}]
     },
     {
-      target:()=>innerHeight<350 ? $('#edit-format') : [$('.switch'),$('#edit-format')],
-      title:'Configure cada seção',
-      text:'Escolha Warmup ou WOD. No botão com o relógio, defina o formato, a duração e os níveis dessa seção.'
+      title:'Configure o WOD',
+      text:'Escolha o formato e a duração do treino.',
+      side:'right', result:'#edit-format',
+      actions:['.switch button:last-child','#edit-format','#format-options [value="time"]',
+        {type:'#duration-min',value:'12'},'#format-dialog .primary']
     },
     {
-      target:()=>[innerHeight<520 ? $('#catalog-tools') : $('#stats'),$('#filter-row')],
-      title:'Encontre exercícios',
-      text:'Veja o esforço por categoria e combine categoria e modalidade com a busca por família, movimento ou equipamento.'
+      title:'Encontre o exercício',
+      text:'Busque pelo nome do exercício ou do equipamento.',
+      side:'corner', result:'#sequence li',
+      actions:[{type:'#exercise-search',value:'remada'},{drag:'row'}]
     },
     {
-      target:()=>visibleRow($('#catalog'),'.catalog-item') || visibleStation(),
-      title:'Monte a sequência',
-      text:'Arraste até a posição desejada ou selecione e use a seta central. Escolha a variação da família ao adicionar. Você pode repetir qualquer exercício.'
+      title:'Ajuste metas e cargas',
+      side:'left', result:'#sequence li',
+      text:'Use o lápis para definir a meta e o peso de cada nível.',
+      actions:['#sequence .target-editor',{type:'#amount-fields input:first-child',value:'6'},
+        {type:'#amount-fields input:last-child',value:'10'},'#weight-switch',
+        {type:'#weight-fields > :first-child input',value:'10'},
+        {type:'#weight-fields > :last-child input',value:'20'},'#target-dialog .primary']
     },
     {
-      target:()=>$('.transfer-tools'),
-      title:'Use as setas',
-      text:'Clique no exercício para selecioná-lo. Use as setas entre as listas para enviar, devolver ou mudar a posição na sequência.'
+      title:'Configure as séries',
+      text:'Escolha o número de séries seguidas ou intercale o exercício com os demais.',
+      side:'left', result:'#sequence li',
+      actions:['#sequence .set-interval',{type:'#set-count',value:'2'},'#repeat-dialog .primary']
     },
     {
-      target:visibleStation,
-      title:'Ajuste metas e intervalos',
-      text:'Use o lápis para variar movimentos e metas por nível. Duplique para criar uma cópia independente ou use o botão de repetição para definir o intervalo.'
+      title:'Adapte o movimento',
+      text:'Use a seta para adicionar o exercício e escolha uma variação para cada nível.',
+      side:'right', result:'#sequence li:last-child',
+      actions:['#clear-search','#catalog [data-exercise="rope"]','#send-exercise','#vary-movement',
+        '#movement-1','#movement-1-options [data-value="doubleUnder"]','#target-dialog .primary']
     },
     {
-      target:()=>$('.plan-actions'),
-      title:'Salve ou use na sessão',
-      text:'Salvar guarda o treino em Meus treinos. Lá, escolha Editar para mudar o plano ou Usar na sessão para abrir o Warmup sem perder o rascunho.'
+      title:'Salve o treino',
+      text:'Dê um nome ao treino para encontrá-lo em Meus treinos.',
+      side:'corner', result:'#open-library',
+      actions:['#save-workout',{type:'#workout-name',value:'Treino A'},'#workout-dialog .primary']
     },
     {
-      timer:true,
-      target:()=>innerWidth>=900 && innerHeight>=520 ? $('.clock') : $('.clock .buttons'),
-      title:'Controle o tempo',
-      text:'Iniciar dá 10 segundos de preparação. A seta na borda da sequência amplia a lista. Cargas pausa o relógio para ajustar os pesos só nesta sessão.'
-    },
-    {
-      timer:true,
-      target:()=>$('.tools'),
-      title:'Tudo pronto para treinar',
-      text:'Ajuste o som, escolha o tema ou use a tela cheia. Para rever este guia, clique no botão de ajuda com o ponto de interrogação.'
+      title:'Inicie o treino',
+      side:'bottom', result:'#display',
+      text:'Acompanhe o tempo e a sequência de exercícios.',
+      actions:['#wod-tab',1000,'#play',1800,'#expand-sequence',8300]
     }
   ]
 
-  let index=0
-  let restore
-  let origin
-  let trigger
+  // Copie somente o HTML inicial. A página de demonstração usa os componentes
+  // reais, sem carregar o aplicativo, o armazenamento ou o guia recursivamente.
+  const page=document.documentElement.cloneNode(true)
+  page.querySelectorAll('#home,#guide,#empty-session,script[src="js/model/library.js"],script[src="js/model/guide.js"],script[src="js/components/guide.js"],script[src="js/components/toolbar.js"]').forEach(node=>node.remove())
+  page.querySelector('script[src="js/app.js"]').setAttribute('src','js/components/demo.js')
+  const source='<!doctype html>'+page.outerHTML
   let firstVisit=GuidePreference.shouldOpen()
-  let frame
+  let trigger,frame,pending,index,animation
+  let focus,area,view,viewport
+  let control=next
+  let dragging=false
+  let point={x:0,y:0}
   for(const step of steps) progress.append(document.createElement('span'))
 
-  function bounds(){
-    const rects=[steps[index].target()].flat().map(node=>node.getBoundingClientRect())
-    return {
-      left:Math.min(...rects.map(r=>r.left))-6,
-      top:Math.min(...rects.map(r=>r.top))-6,
-      right:Math.max(...rects.map(r=>r.right))+6,
-      bottom:Math.max(...rects.map(r=>r.bottom))+6
+  // O cartão fica no mesmo lugar até a troca de passo. Reserve espaço
+  // para ele ao enquadrar o controle, inclusive em orientação horizontal.
+  function layout(){
+    const width=stage.clientWidth,height=stage.clientHeight
+    const profile=profiles[UI.displayProfile()]
+    const side=profile.side(steps[index],width,height)
+    card.dataset.side=side
+    const bounds=card.getBoundingClientRect()
+    const left=side==='left'?bounds.right+22:14
+    const right=side==='right'?bounds.left-22:width-14
+    const bottom=side==='bottom'?bounds.top-22:height-14
+    viewport={width,height,left,right,bottom,side,bounds,profile}
+  }
+
+  function focusRect(){
+    const doc=frame.contentDocument
+    const ghost=doc.querySelector('.drag-preview')
+    if(ghost){
+      const rect=ghost.getBoundingClientRect()
+      const marker=doc.querySelector('.drop-marker:not([hidden])')
+      const drop=marker?.getBoundingClientRect()
+      const left=Math.min(drop?.left??point.x-14,rect.left)
+      const right=Math.max(drop?.right??point.x+14,rect.right)
+      return {left,top:rect.top-5,width:right-left,height:rect.height+52}
+    }
+    const panel=doc.querySelector('dialog[open]')
+    const target=panel || focus?.closest('#sequence li,.catalog-item,.field-group') || focus
+    if(!target?.isConnected || !target.getClientRects().length) return
+    const rect=target.getBoundingClientRect()
+    return {left:rect.left,top:rect.top,width:rect.width,height:rect.height}
+  }
+
+  function ease(previous,target,t){
+    if(!previous || !UI.motion.matches) return target
+    for(const key of Object.keys(target)){
+      const distance=target[key]-previous[key]
+      if(Math.abs(distance)>.0001) target[key]=previous[key]+distance*t
+    }
+    return target
+  }
+
+  function paint(delta){
+    // Durante o treino, mantenha o relógio e a sequência inteiros acima
+    // do cartão, sem escurecer a tela nem acompanhar os dígitos.
+    const overview=frame.contentDocument.querySelector('#display:not([hidden])')
+    const rect=overview
+      ? {left:0,top:0,width:frame.offsetWidth,height:frame.offsetHeight}
+      : focusRect()
+    if(!rect) return
+    const {width,height,left,right,side,bounds}=viewport
+    const pad=6
+    const available=right-left
+    const bottom=side==='corner' && rect.left+rect.width>bounds.left-20
+      ?bounds.top-22:viewport.bottom
+    const scale=Math.max(.15,Math.min(1,Math.max(.82,width/frame.offsetWidth),
+      (available-pad*2)/rect.width,(bottom-24)/rect.height))
+    function align(size,total,start,end,pos,length){
+      const offset=(size-total*scale)/2
+      const center=(start+end)/2-(pos+length/2)*scale
+      const preferred=total*scale>size+1 ? Math.min(0,Math.max(size-total*scale,center)) : offset
+      return Math.max(start+pad-pos*scale,Math.min(preferred,end-pad-(pos+length)*scale))
+    }
+    const x=overview?(left+right-rect.width*scale)/2:align(width,frame.offsetWidth,left,right,rect.left,rect.width)
+    const y=overview?(12+bottom-rect.height*scale)/2:align(height,frame.offsetHeight,12,bottom,rect.top,rect.height)
+    const speed=1-Math.exp(-delta/72)
+    view=ease(view,{x,y,scale},speed)
+    frame.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.scale+')'
+    const px=view.x+point.x*view.scale,py=view.y+point.y*view.scale
+    cursor.style.transform='translate('+px+'px,'+py+'px)'
+    if(overview){
+      highlight.hidden=true
+      return
+    }
+    const target={left:view.x+rect.left*view.scale-pad,top:view.y+rect.top*view.scale-pad,
+      width:rect.width*view.scale+2*pad,height:rect.height*view.scale+2*pad}
+    area=ease(area,target,dragging?Math.min(1,speed*2.5):speed)
+    for(const key of Object.keys(area)) highlight.style[key]=area[key]+'px'
+    highlight.hidden=false
+  }
+
+  function actionTarget(action){
+    const selector=typeof action==='string'?action:action.type || '#catalog [data-exercise="'+action.drag+'"]'
+    const node=frame.contentDocument.querySelector(selector)
+    if(!node) throw new Error('Controle ausente no guia: '+selector)
+    return node
+  }
+
+  function write(node,value){
+    node.value=value
+    node.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}))
+  }
+
+  function pointer(target,type){
+    target.dispatchEvent(new frame.contentWindow.PointerEvent(type,{
+      pointerId:1,pointerType:'mouse',isPrimary:true,bubbles:true,
+      clientX:point.x,clientY:point.y,buttons:type==='pointerup'?0:1
+    }))
+  }
+
+  // Reproduza as etapas anteriores sem esperas ao navegar pelo guia.
+  function replay(action){
+    if(typeof action==='number') return
+    const node=actionTarget(action)
+    if(action.drag){
+      node.click()
+      actionTarget('#send-exercise').click()
+    }else if(action.type) write(node,action.value)
+    else node.click()
+  }
+
+  function moveTo(node,dragging=false){
+    const from=point
+    const rect=node.getBoundingClientRect()
+    const x=rect.left+Math.min(rect.width*.55,180)
+    const y=rect.top+rect.height*.55
+    return fraction=>{
+      const t=UI.motion.matches?fraction*fraction*(3-2*fraction):1
+      point={x:from.x+(x-from.x)*t,y:from.y+(y-from.y)*t-(dragging?35*Math.sin(Math.PI*t):0)}
+      if(dragging) pointer(frame.contentWindow,'pointermove')
     }
   }
 
-  // O cartão fica ao lado do controle quando falta espaço acima ou abaixo.
-  function position(){
-    if(!dialog.open) return
-    const w=dialog.clientWidth
-    const h=dialog.clientHeight
-    const margin=12
-    const gap=18
-    const width=card.offsetWidth
-    card.style.maxHeight=''
-    const height=card.offsetHeight
-    let area=bounds()
-    const fitsSide=Math.max(area.left,w-area.right)>=width+gap+margin
-    const fitsVertical=Math.max(area.top,h-area.bottom)>=height+gap+margin
-    if(area.top<0 || area.bottom>h || (!fitsSide && !fitsVertical)){
-      const spare=h-(area.bottom-area.top)-(fitsSide ? 0 : height+gap)
-      const top=Math.max(margin,spare/2)
-      window.scrollBy({top:area.top-top,behavior:'instant'})
-      area=bounds()
+  // Cada trecho tem uma duração, uma ação inicial e, opcionalmente, uma
+  // animação por quadro. Há apenas um relógio para cancelar ao navegar.
+  function timeline(actions){
+    const parts=[]
+    const add=(duration,start)=>parts.push({duration,start})
+    add(700)
+    for(const action of actions){
+      if(typeof action==='number'){
+        add(action)
+        continue
+      }
+      let node
+      add(640,()=>{
+        node=actionTarget(action)
+        focus=node
+        return moveTo(action.drag?node.querySelector('.grip'):node)
+      })
+      add(220,()=>{
+        cursor.classList.add('pressed')
+        if(action.drag) pointer(node,'pointerdown')
+      })
+      if(action.drag){
+        add(1450,()=>{
+          dragging=true
+          return moveTo(actionTarget('.plan-hint'),true)
+        })
+        add(600)
+      }
+      add(230,()=>{
+        cursor.classList.remove('pressed')
+        if(action.drag){
+          dragging=false
+          pointer(frame.contentWindow,'pointerup')
+        }
+        else if(action.type) node.select()
+        else node.click()
+        if(action==='#wod-tab'){
+          // Reserve o espaço da sequência completa antes de enquadrá-la.
+          frame.height=Math.max(frame.offsetHeight,frame.contentDocument.documentElement.scrollHeight)
+        }
+        if(action==='#expand-sequence') cursor.hidden=true
+        if(!node.getClientRects().length) focus=frame.contentDocument.querySelector(steps[index].result)
+      })
+      if(action.type){
+        add(140*action.value.length,()=>t=>{
+          const value=action.value.slice(0,Math.ceil(t*action.value.length))
+          if(node.value!==value) write(node,value)
+        })
+      }
+      add(action.type?460:400)
     }
-    const left=Math.max(3,area.left)
-    const right=Math.min(w-3,area.right)
-    const top=Math.max(3,area.top)
-    const bottom=Math.min(h-3,area.bottom)
-    Object.assign(highlight.style,{
-      left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'
-    })
-    const centerX=(left+right)/2
-    const centerY=(top+bottom)/2
-    const clamp=(value,min,max)=>Math.max(min,Math.min(value,max))
-    const side=fitsSide && Math.max(top,h-bottom)<height+gap+margin
-    let x,y,arrow,offset
-    if(side){
-      const after=w-right>=width+gap+margin
-      x=after ? right+gap : left-width-gap
-      y=clamp(centerY-height/2,margin,h-height-margin)
-      arrow=after?'left':'right'
-      offset=clamp(centerY-y,24,height-24)
-    }else{
-      const below=h-bottom>=height+gap+margin || h-bottom>=top
-      const space=(below?h-bottom:top)-gap-margin
-      card.style.maxHeight=Math.max(144,space)+'px'
-      x=clamp(centerX-width/2,margin,w-width-margin)
-      y=clamp(below?bottom+gap:top-gap-card.offsetHeight,margin,h-card.offsetHeight-margin)
-      arrow=below?'top':'bottom'
-      offset=clamp(centerX-x,24,width-24)
-    }
-    card.dataset.arrow=arrow
-    card.style.setProperty('--pointer',offset+'px')
-    card.style.left=x+'px'
-    card.style.top=y+'px'
+    add(1950)
+    return parts
   }
 
-  function updatePosition(){
-    cancelAnimationFrame(frame)
-    frame=requestAnimationFrame(position)
+  function play(){
+    const parts=timeline(steps[index].actions)
+    let previous,elapsed=0,update
+    function tick(now){
+      const delta=Math.min(80,now-(previous??now))
+      previous=now
+      elapsed+=delta
+      const part=parts[0]
+      const time=Math.min(part.duration,elapsed)
+      update?.(time/part.duration)
+      paint(delta)
+      if(time===part.duration){
+        parts.shift()
+        if(!parts.length){
+          seek(index)
+          return
+        }
+        elapsed=0
+        update=parts[0].start?.()
+      }
+      animation=requestAnimationFrame(tick)
+    }
+    animation=requestAnimationFrame(tick)
   }
 
-  function show(i){
-    const wasTimer=dialog.open && steps[index].timer
+  function caption(i){
+    cancelAnimationFrame(animation)
     index=i
-    const step=steps[index]
-    const last=index===steps.length-1
-    if(Boolean(step.timer)!==Boolean(wasTimer)) previewTimer(Boolean(step.timer))
+    const step=steps[i]
     $('#guide-title').textContent=step.title
     $('#guide-description').textContent=step.text
-    $('.guide-copy').scrollTop=0
-    $('#guide-count').textContent=(index+1)+' de '+steps.length
-    Array.from(progress.children).forEach((part,n)=>part.classList.toggle('filled',n<=index))
-    back.hidden=index===0
-    next.innerHTML='<span>'+(last?'Concluir':'Próximo')+'</span>'+icon(last?'check':'arrowRight')
-    if(!dialog.open) dialog.showModal()
-    position()
-    if(back.hidden || document.activeElement!==back) next.focus({preventScroll:true})
+    $('#guide-count').textContent=(i+1)+' de '+steps.length
+    Array.from(progress.children).forEach((part,n)=>{
+      part.classList.toggle('done',n<i)
+      part.classList.toggle('current',n===i)
+    })
+    back.disabled=i===0
+    const last=i===steps.length-1
+    next.innerHTML=(last?'Concluir':'Avançar')+icon(last?'check':'arrowRight')
+    if(control.disabled){
+      control=next
+      next.focus({preventScroll:true})
+    }
+    card.scrollTop=0
+    layout()
+    if(UI.motion.matches) card.animate([{opacity:.6},{opacity:1}],{duration:180})
+  }
+
+  // Prepare a próxima reprodução fora de vista, para não piscar entre
+  // repetições nem roubar o foco de quem está lendo o cartão.
+  function seek(i){
+    cancelAnimationFrame(animation)
+    if(i!==index) caption(i)
+    removeFrame(pending)
+    const incoming=document.createElement('iframe')
+    pending=incoming
+    incoming.tabIndex=-1
+    incoming.title='Demonstração do Fit Planner'
+    const {width,height,profile,left,right,bottom}=viewport
+    incoming.width=profile===profiles.phone?Math.max(320,Math.min(width,right-left+28)):width
+    incoming.height=i===steps.length-1
+      ?Math.max(profile.workout,bottom-24)
+      :Math.max(profile.planner,height)
+    incoming.style.visibility='hidden'
+    incoming.onload=()=>{
+      if(pending!==incoming || !dialog.open) return
+      pending=null
+      removeFrame(frame)
+      frame=incoming
+      frame.onload=null
+      const win=frame.contentWindow
+      const root=win.document.documentElement
+      root.className=document.documentElement.className
+      root.classList.add('demo-page')
+      root.style.cssText=document.documentElement.style.cssText
+      // Um diálogo nativo pode capturar o foco mesmo dentro de um iframe
+      // inerte. Devolva-o à navegação antes de aceitar outra tecla.
+      win.document.addEventListener('focusin',()=>queueMicrotask(()=>{
+        if(frame && document.activeElement===frame) control.focus({preventScroll:true})
+      }))
+      win.addEventListener('keydown',event=>{
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        navigate(event)
+      },true)
+      win.startDemo()
+      for(const step of steps.slice(0,i)) step.actions.forEach(replay)
+      win.scrollTo(0,0)
+      dragging=false
+      cursor.classList.remove('pressed')
+      focus=actionTarget(steps[i].actions[0])
+      const start=focus.getBoundingClientRect()
+      point={x:Math.min(start.left+Math.min(start.width*.55,180)+45,frame.offsetWidth-40),y:start.bottom+38}
+      view=null
+      paint(16)
+      frame.style.visibility='visible'
+      cursor.hidden=false
+      play()
+    }
+    incoming.srcdoc=source
+    stage.prepend(incoming)
+  }
+
+  function removeFrame(node){
+    if(!node) return
+    node.onload=null
+    node.remove()
+  }
+
+  function resize(){
+    layout()
+    seek(index)
   }
 
   function open(source=help){
     if(dialog.open) return
     firstVisit=false
     trigger=source
-    origin={left:scrollX,top:scrollY,behavior:'instant'}
-    restore=prepare()
-    show(0)
-    window.addEventListener('resize',updatePosition)
-    window.addEventListener('scroll',updatePosition)
+    control=next
+    index=undefined
+    area=null
+    cursor.hidden=highlight.hidden=true
+    prepare()
+    dialog.showModal()
+    window.addEventListener('resize',resize)
+    seek(0)
   }
 
   function finish(){
     if(!dialog.open) return
-    window.removeEventListener('resize',updatePosition)
-    window.removeEventListener('scroll',updatePosition)
-    cancelAnimationFrame(frame)
+    cancelAnimationFrame(animation)
+    window.removeEventListener('resize',resize)
+    removeFrame(pending)
+    removeFrame(frame)
+    pending=frame=focus=null
     GuidePreference.markSeen()
-    restore()
     dialog.close()
     trigger.focus({preventScroll:true})
-    window.scrollTo(origin)
   }
 
   help.onclick=()=>open()
-  skip.onclick=finish
-  back.onclick=()=>show(index-1)
-  next.onclick=()=>index===steps.length-1 ? finish() : show(index+1)
+  $('#guide-skip').onclick=finish
+  back.onclick=()=>{ if(index>0) seek(index-1) }
+  next.onclick=()=>index===steps.length-1 ? finish() : seek(index+1)
   dialog.oncancel=event=>{
     event.preventDefault()
     finish()
   }
-  dialog.onkeydown=event=>{
-    if(event.key==='ArrowLeft' && index>0) show(index-1)
-    if(event.key==='ArrowRight' && index<steps.length-1) show(index+1)
+  dialog.addEventListener('focusin',event=>{
+    if(event.target.matches('button')) control=event.target
+  })
+  function navigate(event){
+    if(event.key==='Escape'){
+      event.preventDefault()
+      finish()
+    }
+    if(event.key==='ArrowLeft' && index>0) seek(index-1)
+    if(event.key==='ArrowRight' && index<steps.length-1) seek(index+1)
   }
+  dialog.onkeydown=navigate
   return {open,firstVisit(){ if(firstVisit) open() }}
 }

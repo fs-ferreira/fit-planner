@@ -222,7 +222,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     ).join('  |  ')
     for(const selector of ['#level-headings','#amount-fields','#weight-fields']) $(selector).replaceChildren()
     $('#target-rows').style.setProperty('--levels',targets.length)
-    targetDialog.style.width=Math.max(520,350+targets.length*155)+'px'
+    targetDialog.style.width=Math.max(520,350+targets.length*155)/16+'rem'
     targets.forEach((target,i)=>{
       const title=document.createElement('span')
       title.style.setProperty('--level',i+1)

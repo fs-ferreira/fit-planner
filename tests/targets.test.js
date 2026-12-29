@@ -11,14 +11,62 @@ for(const file of ['model/stations.js','model/formats.js','components/targets.js
 const render=(targets,variants=null)=>context.workoutRow({name:'Exercício'},targets,variants)
 const goal=(amount,weight=null)=>({amount,weight,unit:'reps',weightUnit:'kg'})
 
+test('o intervalo tem um ícone junto ao nome e a regra só aparece na descrição acessível e na dica',()=>{
+  const label='Antes de cada exercício'
+  const html=context.workoutRow({name:'Stationary Bike'},[goal(4),goal(7)],null,false,1,label)
+  assert.match(html,/Stationary Bike<\/span><span class="repeat-indicator" role="img" aria-label="Antes de cada exercício"/)
+  assert.doesNotMatch(html.replace(/<[^>]+>/g,''),/Antes de cada exercício/)
+  assert.doesNotMatch(render([goal(8)]),/repeat-indicator/)
+})
+
 test('percentual de carga acompanha o número sem espaço e preserva a meta',()=>{
   assert.match(render([{...goal(8,72.5),weightUnit:'%'}]),/8 <small>rep\.<\/small>.*72,5%/)
 })
 
-test('variações com metas iguais permanecem nas colunas de cada nível',()=>{
+test('séries multiplicam a meta uma vez e mantêm o peso na coluna própria',()=>{
+  const html=context.workoutRow({name:'Deadlift'},[{...goal(3,80),weightUnit:'%'}],null,false,2)
+  assert.match(html,/2 × <\/span>3 <small>rep\.<\/small>.*class="weight">80%/)
+  assert.equal(html.match(/Deadlift/g).length,1)
+  assert.doesNotMatch(render([goal(3)]),/×/)
+})
+
+test('a meta comum aparece uma vez e cada variação permanece na coluna do nível',()=>{
   const html=render([goal(15),goal(15)],['Single-Under','Double-Under'])
-  assert.match(html,/level-column-0.*Single-Under.*15.*level-column-1.*Double-Under.*15/)
+  assert.match(html,/15 <small>rep.*level-column-0.*Single-Under.*level-column-1.*Double-Under/)
+  assert.equal(html.match(/class="goal-value"/g).length,1)
   assert.doesNotMatch(html,/Iniciante|Avançado|class="weight"/)
+})
+
+test('três níveis e cargas iguais para ambos os gêneros formam um único resumo',()=>{
+  const html=context.workoutRow({name:'Bent-Over Row'},[goal(12,10),goal(12,10),goal(12,10)],null,true)
+  assert.equal(html.match(/12 <small>/g).length,1)
+  assert.equal(html.match(/10 kg/g).length,1)
+  assert.match(html,/Todos os níveis/)
+  assert.doesNotMatch(html,/♂|♀/)
+})
+
+test('séries e meta comuns aparecem uma vez com cargas de gênero diferentes por nível',()=>{
+  const targets=[goal(6),{...goal(6,20),femaleWeight:15},{...goal(6,20),femaleWeight:10}]
+  const html=context.workoutRow({name:'Row'},targets,null,true,2)
+  assert.equal(html.match(/2 ×/g).length,1)
+  assert.equal(html.match(/class="goal-value"/g).length,1)
+  assert.match(html,/level-column-0.*Sem carga.*level-column-1.*15 kg.*level-column-2.*10 kg/)
+})
+
+test('um par de cargas comum mantém os dois gêneros e a unidade mesmo sem carga masculina',()=>{
+  const target={...goal(12),femaleWeight:75,weightUnit:'%'}
+  const html=context.workoutRow({name:'Row'},[target,target,target],null,true)
+  assert.equal(html.match(/class="goal-cell"/g).length,1)
+  assert.match(html,/♂.*♀.*Masculino · Sem carga.*Feminino · 75%/)
+  const different=context.workoutRow({name:'Row'},[target,{...target,weightUnit:'kg'}],null,true)
+  assert.match(different,/level-column-0.*75%.*level-column-1.*75 kg/)
+})
+
+test('apenas dois níveis iguais mantêm as três metas e os pesos sem duplicar o gênero',()=>{
+  const html=context.workoutRow({name:'Thruster'},[goal(4,10),goal(6,15),goal(6,20)],null,true)
+  assert.equal(html.match(/class="goal-value"/g).length,3)
+  assert.match(html,/level-column-0.*10 kg.*level-column-1.*15 kg.*level-column-2.*20 kg/)
+  assert.doesNotMatch(html,/♂|♀/)
 })
 
 test('meta comum aparece uma vez e as cargas mantêm as colunas mesmo com um nível vazio',()=>{

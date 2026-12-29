@@ -4,74 +4,9 @@
   text-align: right;
 }
 
-/* A faixa usa o mesmo relógio da tela dividida. Só a lista tem rolagem. */
-body:has(> #display.expanded:not([hidden])) {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
-body:has(> #display.expanded:not([hidden])) > header { flex: none; }
-
-@media(min-width:741px) {
-  #display.compact:not(.expanded) {
-    grid-template-columns: 40% minmax(0,1fr);
-    gap: 3vw;
-    padding-block: 1.5vh;
-  }
-
-  #display:not(.expanded) .clock {
-    position: sticky;
-    top: 12vh;
-  }
-
-  #display.compact:not(.expanded):has(#stations > li:nth-child(8)) .clock {
-    align-self: start;
-    top: max(8vh,calc(50vh - 190px));
-  }
-
-  #display.compact:not(.expanded) #time {
-    font-size: 13vw;
-  }
-
-  #display.compact .heading {
-    min-height: max(7vh,42px);
-  }
-
-  #display.compact .interval {
-    padding: 6px 10px;
-    margin-bottom: 6px;
-  }
-
-  #display.compact .interval-title {
-    margin-bottom: 3px;
-  }
-
-  #display.compact .exercise {
-    width: clamp(28px,4.7vh,48px);
-    padding: var(--space-1);
-  }
-
-  #display.compact li,#display.compact .exercise-info {
-    font-size: clamp(17px,1.59vw,34px);
-  }
-
-  #display.compact li {
-    min-height: 7.5vh;
-    padding-block: 5px;
-  }
-
-  #display.compact .sheet:has(#stations > li:nth-child(8)) :is(li,.exercise-info) {
-    font-size: clamp(16px,1.4vw,30px);
-    min-height: 5.8vh;
-    padding-block: 3px;
-  }
-}
-
+/* A faixa usa o mesmo relógio da tela dividida. */
 #display.expanded {
   display: grid;
-  flex: 1;
-  min-height: 320px;
   grid-template-columns: minmax(0,1fr);
   grid-template-rows: auto minmax(0,1fr);
   align-items: stretch;
@@ -92,7 +27,7 @@ body:has(> #display.expanded:not([hidden])) > header { flex: none; }
 .expanded #time {
   grid-area: time;
   font-size: clamp(52px,min(6.4vw,10vh),108px);
-  line-height: 1;
+  line-height: 1.14;
   letter-spacing: -.045em;
   padding: 0;
 }
@@ -128,20 +63,22 @@ body:has(> #display.expanded:not([hidden])) > header { flex: none; }
   padding: 8px 16px;
 }
 
-.expanded #workout-sequence {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
+#workout-sequence {
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
 
-.expanded #workout-sequence:focus-visible {
+#workout-sequence:focus-visible {
   outline: var(--ring);
-  outline-offset: -2px;
+  outline-offset: 2px;
+}
+
+.expanded #workout-sequence {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .expanded #workout-sequence > * { flex-shrink: 0; }
@@ -153,29 +90,3 @@ body:has(> #display.expanded:not([hidden])) > header { flex: none; }
 }
 
 .expanded #stations li { flex: 1 0 auto; }
-
-@media (min-width: 741px) {
-  #display.expanded .heading { min-height: max(7vh,46px); }
-  #display.expanded #format { font-size: clamp(17px,1.55vw,32px); }
-  #display.expanded #interval { padding-block: 6px; margin-bottom: 6px; }
-  .expanded .interval-title { margin-bottom: 4px; }
-  #display.expanded #stations li,#display.expanded #interval .exercise-info {
-    font-size: clamp(19px,min(2.05vw,3.55vh),42px);
-    min-height: 0;
-    padding-block: 5px;
-  }
-  #display.expanded #stations:has(li:nth-child(8)) li {
-    font-size: clamp(17px,min(1.75vw,2.9vh),34px);
-    padding-block: 3px;
-  }
-  #display.expanded .exercise { width: clamp(32px,5.4vh,64px); }
-  .expanded .station-heading .goal-value { display: inline; margin-left: .5em; }
-  .expanded #stations .goal-cell:has(.movement):not(:has(.weight)) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 3px .55em;
-  }
-  .expanded .movement { padding-bottom: 0; }
-}

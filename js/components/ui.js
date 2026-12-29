@@ -146,5 +146,9 @@ const UI = (() => {
     return {dialog,form,open,onSubmit,clearError,fail}
   }
 
-  return { $, motion, animate, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, createEditor, createStepper }
+  function displayProfile(){
+    return getComputedStyle(document.documentElement).getPropertyValue('--display-profile').trim()
+  }
+
+  return { $, motion, animate, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, createEditor, createStepper, displayProfile }
 })()

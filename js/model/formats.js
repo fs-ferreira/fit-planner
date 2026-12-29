@@ -74,7 +74,12 @@ const WorkoutFormats = (() => {
   }
 
   function timeline(plan){
-    return plan.interval ? plan.order.flatMap(id=>[plan.interval,id]) : plan.order
+    const order=[]
+    for(const id of plan.order){
+      if(plan.interval) order.push(plan.interval)
+      for(let i=0;i<plan.stations[id].sets;i++) order.push(id)
+    }
+    return order
   }
 
   function stageInfo(current){

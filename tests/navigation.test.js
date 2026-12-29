@@ -11,6 +11,11 @@ function startNavigation(home = false) {
     'header nav': { hidden: true },
     '#planner': { hidden: true },
     '#display': { hidden: true },
+    '#empty-session': { hidden: true },
+    '#empty-warmup': {},
+    '#empty-wod': {},
+    '#choose-workout': {},
+    '#create-workout': {},
     '#planner-tab': { setAttribute() {}, focus() {} },
     '#warmup-tab': { focus() {} },
     '#wod-tab': { focus() {} }
@@ -28,7 +33,7 @@ function startNavigation(home = false) {
   const source = readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8')
   vm.runInNewContext(source, {
     UI: { $: selector => elements[selector], initIcons() {}, markSelected() {} },
-    Plans: { loadPlans: () => [] },
+    Plans: { emptyPlans: () => [{order:[]},{order:[]}], copyPlans: structuredClone },
     createToolbar: () => ({}),
     window: { scrollTo() {} },
     initHome(callbacks) { entry = callbacks; return () => {} },
@@ -40,6 +45,7 @@ function startNavigation(home = false) {
     createPlanner(options) {
       session = options.session
       return {
+        chooseWorkout: () => events.push('escolher treino'),
         open: i => events.push('editar ' + i),
         leave: () => events.push('sair do Planner')
       }
@@ -51,10 +57,18 @@ function startNavigation(home = false) {
   return { elements, events, guide, entry, session }
 }
 
-test('usar um treino abre o Warmup e voltar à sessão retoma a última seção sem aplicar de novo', () => {
+test('abrir um treino salvo ou alterar o rascunho atualiza a sessão sem sair do Planner', () => {
   const { elements, events, session } = startNavigation()
-  session.use({name:'Força', plans:[], fresh:true})
-  assert.deepEqual(events, ['usar Força','sair do Planner','abrir 0'])
+  session.sync([], 'Força', true)
+  session.sync([], 'Força', false)
+  assert.deepEqual(events, ['usar Força','usar Força'])
+  assert.equal(elements['#planner'].hidden, false)
+  assert.equal(elements['#display'].hidden, true)
+})
+
+test('voltar à sessão retoma a última seção sem aplicar de novo', () => {
+  const { elements, events, session } = startNavigation()
+  session.sync([{order:[]},{order:['row']}], 'Força', true)
   elements['#wod-tab'].onclick()
   elements['#planner-tab'].onclick()
   events.length = 0
@@ -63,15 +77,21 @@ test('usar um treino abre o Warmup e voltar à sessão retoma a última seção 
   assert.equal(elements['#display'].hidden, false)
 })
 
-test('o início vem antes do guia e permite abrir o Warmup diretamente', () => {
+test('abrir uma seção vazia oferece a biblioteca e o Planner sem mostrar o relógio', () => {
   const { elements, events, entry } = startNavigation(true)
   assert.equal(elements['#home'].hidden, false)
   assert.equal(elements['#planner'].hidden, true)
   assert.equal(elements['#display'].hidden, true)
   entry.openTimer(0)
   assert.equal(elements['#home'].hidden, true)
-  assert.equal(elements['#display'].hidden, false)
+  assert.equal(elements['#display'].hidden, true)
+  assert.equal(elements['#empty-session'].hidden, false)
+  assert.equal(elements['#empty-warmup'].hidden, false)
+  assert.equal(elements['#empty-wod'].hidden, true)
+  elements['#choose-workout'].onclick()
+  assert.equal(events.pop(), 'escolher treino')
   elements['#home-tab'].onclick()
+  assert.equal(elements['#empty-session'].hidden, true)
   assert.equal(elements['#display'].hidden, true)
   assert.deepEqual(events, ['sair do Planner', 'abrir 0', 'pausar 0'])
   entry.openPlanner()
@@ -79,16 +99,28 @@ test('o início vem antes do guia e permite abrir o Warmup diretamente', () => {
   assert.equal(events.at(-1), 'verificar guia')
 })
 
+test('escolher um treino pelo WOD abre o próprio WOD e criar preserva a seção', () => {
+  const {elements, entry, session, events} = startNavigation(true)
+  entry.openTimer(1)
+  assert.equal(elements['#empty-wod'].hidden,false)
+  elements['#create-workout'].onclick()
+  assert.ok(events.includes('editar 1'))
+  elements['#wod-tab'].onclick()
+  session.sync([{order:['bike']},{order:['row']}], 'Força', true)
+  session.resume()
+  assert.equal(elements['#empty-session'].hidden,true)
+  assert.equal(elements['#display'].hidden,false)
+  assert.equal(events.at(-1),'abrir 1')
+})
+
 test('voltar ao início e rever o guia preserva a edição do Planner', () => {
   const { elements, events, guide, entry } = startNavigation()
   elements['#home-tab'].onclick()
-  const restore = guide.prepare()
-  guide.previewTimer(true)
-  restore()
+  guide.prepare()
   assert.equal(elements['#home'].hidden, false)
   assert.equal(elements['#display'].hidden, true)
   entry.openPlanner()
-  assert.deepEqual(events, ['abrir 0', 'verificar guia'])
+  assert.deepEqual(events, ['pausar 0', 'verificar guia'])
 })
 
 test('trocar diretamente entre os cronômetros só encerra a edição ao sair do Planner', () => {
@@ -105,30 +137,24 @@ test('trocar diretamente entre os cronômetros só encerra a edição ao sair do
   ])
 })
 
-test('a prévia do cronômetro mantém a edição aberta no Planner', () => {
+test('a demonstração não abre o cronômetro real nem fecha a edição do Planner', () => {
   const { elements, events, guide } = startNavigation()
-  const restore = guide.prepare()
-  guide.previewTimer(true)
-  assert.equal(elements['#display'].hidden, false)
-  guide.previewTimer(false)
+  guide.prepare()
+  assert.equal(elements['#display'].hidden, true)
   assert.equal(elements['#planner'].hidden, false)
-  guide.previewTimer(true)
-  restore()
-  assert.equal(elements['#planner'].hidden, false)
-  assert.deepEqual(events, ['abrir 0', 'abrir 0'])
+  assert.deepEqual(events, ['pausar 0'])
 })
 
-test('abrir a ajuda pausa o cronômetro e sair do guia volta à seção de origem', () => {
+test('abrir a ajuda pausa o cronômetro sem mudar a seção de origem', () => {
   for (const [i, tab] of ['warmup', 'wod'].entries()) {
-    const { elements, events, guide } = startNavigation()
+    const { elements, events, guide, session } = startNavigation()
+    session.sync([{order:['bike']},{order:['row']}], 'Força', true)
     elements['#' + tab + '-tab'].onclick()
     events.length = 0
-    const restore = guide.prepare()
-    assert.equal(elements['#planner'].hidden, false)
-    assert.equal(events[0], 'pausar ' + i)
-    restore()
+    guide.prepare()
+    assert.equal(elements['#planner'].hidden, true)
     assert.equal(elements['#display'].hidden, false)
-    assert.equal(events.at(-1), 'abrir ' + i)
+    assert.deepEqual(events, ['pausar ' + i])
   }
 })
 

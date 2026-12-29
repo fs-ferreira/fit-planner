@@ -3,6 +3,10 @@
 const Stations = (() => {
   const {exercises,categories}=CatalogData
   const weightUnits=['kg','lbs','%']
+  const maxSets=999
+  function validSets(value){
+    return Number.isInteger(value) && value>=1 && value<=maxSets
+  }
   const units={s:'Tempo (s)',m:'Distância (m)',cal:'Calorias (cal)',reps:'Repetições'}
 
   // O peso único dos planos antigos vale para ambos. null explícito significa sem carga.
@@ -36,7 +40,7 @@ const Stations = (() => {
   function create(id,section,count,key=crypto.randomUUID()){
     const exercise=exercises[id]
     return {
-      id:key,familyId:Families.byExercise.get(id).id,varyByLevel:false,splitWeights:false,
+      id:key,familyId:Families.byExercise.get(id).id,varyByLevel:false,splitWeights:false,sets:1,
       unit:section ? exercise.unit : exercise.warmUnit??exercise.unit,weightUnit:'kg',
       levels:Array.from({length:count},(_,i)=>({exerciseId:id,targets:{[id]:initial(id,section,i)}}))
     }
@@ -100,6 +104,7 @@ const Stations = (() => {
     const first=record.levels[0]?.exerciseId
     if(!family.variants.includes(first)) return null
     const station=create(first,section,count,key)
+    if(validSets(record.sets)) station.sets=record.sets
     if(typeof record.unit==='string' && Object.hasOwn(units,record.unit)) station.unit=record.unit
     if(weightUnits.includes(record.weightUnit)) station.weightUnit=record.weightUnit
     station.varyByLevel=count>1 && family.variants.length>1 && record.varyByLevel===true
@@ -186,5 +191,5 @@ const Stations = (() => {
     }
     return result
   }
-  return {units,weightUnits,validTarget,validWeight,hasLoad,femaleWeight,setWeights,initial,create,active,shared,conflicting,legacy,read,choose,remap,varied,heading,counts,isLift}
+  return {units,weightUnits,maxSets,validSets,validTarget,validWeight,hasLoad,femaleWeight,setWeights,initial,create,active,shared,conflicting,legacy,read,choose,remap,varied,heading,counts,isLift}
 })()

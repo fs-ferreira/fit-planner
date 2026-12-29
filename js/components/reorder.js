@@ -33,7 +33,8 @@ function enableReorder(columns,onDrop){
 
     function start(){
       dragging=true
-      columns.setPointerCapture(pointerId)
+      // O cursor virtual do guia não tem um ponteiro físico para capturar.
+      if(event.isTrusted) columns.setPointerCapture(pointerId)
       columns.classList.add('is-dragging')
       item.classList.add('drag-source')
       ghost.className='drag-preview'

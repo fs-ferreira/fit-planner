@@ -66,7 +66,6 @@
 }
 
 .plan-columns {
-  --panel-height: clamp(490px,70vh,900px);
   display: grid;
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   gap: clamp(10px,1.2vw,20px);
@@ -263,7 +262,6 @@
 #sequence-panel {
   display: flex;
   flex-direction: column;
-  height: var(--panel-height);
 }
 
 #sequence,#catalog {
@@ -290,36 +288,6 @@
   color: var(--gray);
   line-height: 1.4;
   text-align: center;
-}
-
-@media(min-width:901px) {
-  #catalog-panel {
-    display: flex;
-    flex-direction: column;
-    height: var(--panel-height);
-  }
-
-  #catalog {
-    flex: 1;
-    max-height: none;
-  }
-}
-
-@media(max-width:560px) {
-  #filter-row,#catalog-tools {
-    gap: 6px;
-  }
-
-  #sports button {
-    font-size: var(--caption);
-    padding-inline: var(--space-1);
-  }
-
-  #filter-label {
-    font-size: 12px;
-  }
-
-  #exercise-search { font-size: var(--small); }
 }
 
 #feedback {

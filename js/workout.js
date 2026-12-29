@@ -15,41 +15,41 @@ function createWorkout(plans, {enableAudio, beep}) {
   }
   const sections=plans.map(plan=>({base:plan,plan,...timerState(plan.format.duration)}))
   let index=0
+  let name
   let current=sections[index]
   let lastSecond
 
   function revealStep(){
     const row=sheet.querySelector('.current-step')
-    if(!row || display.hidden) return
+    if(!row || display.hidden || sheet.scrollHeight<=sheet.clientHeight) return
     const bounds=row.getBoundingClientRect()
-    const heading=sheet.querySelector('.heading')
-    if(display.classList.contains('expanded')){
-      const top=heading.getBoundingClientRect().bottom
-      const bottom=sheet.getBoundingClientRect().bottom-2
-      if(bounds.top<top) sheet.scrollTop+=bounds.top-top
-      else if(bounds.bottom>bottom) sheet.scrollTop+=bounds.bottom-bottom
-    }else if(innerWidth>740){
-      const top=heading.offsetHeight+8
-      if(bounds.top<top || bounds.bottom>innerHeight){
-        row.style.setProperty('--heading-offset',top+'px')
-        row.scrollIntoView({block:'nearest'})
-      }
-    }
+    const top=sheet.querySelector('.heading').getBoundingClientRect().bottom
+    const bottom=sheet.getBoundingClientRect().bottom-2
+    if(bounds.top<top || bounds.height>bottom-top) sheet.scrollTop+=bounds.top-top
+    else if(bounds.bottom>bottom) sheet.scrollTop+=bounds.bottom-bottom
   }
+
+  // A área disponível também muda ao girar a tela ou alterar a faixa do relógio.
+  new ResizeObserver(()=>{
+    if(current.phase==='work') revealStep()
+  }).observe(sheet)
 
   function toggleLayout(){
     const expanded=display.classList.toggle('expanded')
     expand.setAttribute('aria-expanded',expanded)
     UI.setLabel(expand,expanded?'Restaurar tela dividida':'Expandir sequência')
-    if(expanded) sheet.tabIndex=0
-    else sheet.removeAttribute('tabindex')
     revealStep()
   }
 
   expand.onclick=()=>{
     if(!UI.motion.matches) return toggleLayout()
     if(document.startViewTransition){
-      document.startViewTransition(toggleLayout)
+      // Girar a tela pode cancelar a animação entre as duas capturas.
+      // O navegador ainda aplica o novo layout uma única vez.
+      const transition=document.startViewTransition(toggleLayout)
+      transition.ready.catch(error=>{
+        if(error.name!=='InvalidStateError' && error.name!=='AbortError') throw error
+      })
       return
     }
     toggleLayout()
@@ -73,21 +73,34 @@ function createWorkout(plans, {enableAudio, beep}) {
 
   function applyPlans(next){
     sections.forEach((section,i)=>{
-      if(!replaces(next,i)) return
       const plan=next.plans[i]
-      Object.assign(section,{base:plan,plan},timerState(plan.format.duration))
+      if(replaces(next,i)){
+        Object.assign(section,{base:plan,plan},timerState(plan.format.duration))
+      }else{
+        if(section.plan===section.base) section.plan=plan
+        section.base=plan
+      }
     })
-    $('#session-name').textContent=next.name || ''
-    $('#session-name').title=next.name || ''
+    name=next.name
   }
 
   function open(i){
     const switched=index!==i
     index=i
     current=sections[i]
+    $('#session-name').textContent=name || ''
+    $('#session-name').title=name || ''
+    const issue=Plans.validateDrafts([current.plan],i)
+    const warning=$('#sequence-warning')
+    warning.hidden=!issue
+    warning.textContent=!issue?'':!current.plan.order.length
+      ?'Adicione um exercício à sequência de '+names[i]+' no Planner.'
+      :issue.message || 'Revise as metas e unidades desta seção no Planner.'
+    for(const button of [$('#play'),$('#reset'),$('#adjust-loads')]) button.disabled=Boolean(issue)
     $('#session-mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
     const levels=current.plan.levels
     const single=levels.length===1
+    $('#format').hidden=!Plans.selectedIds(current.plan).length
     sheet.scrollTop=0
     sheet.style.setProperty('--levels',levels.length)
     sheet.classList.toggle('one-level',single)
@@ -114,7 +127,7 @@ function createWorkout(plans, {enableAudio, beep}) {
     const varied=Plans.selectedIds(plan).filter(id=>Stations.varied(plan.stations[id])).length
     display.classList.toggle('compact',plan.order.length+varied>5 || plan.levels.length>=3)
     renderSequence(plan,current.step)
-    if(rotatesStations(plan.format.type)){
+    if(plan.order.length && rotatesStations(plan.format.type)){
       const order=timeline(plan)
       const inRest=stageInfo(current).rest && current.step<7
       const next=order[(current.step+(inRest?1:0))%order.length]
@@ -202,6 +215,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   }
 
   function toggle(){
+    if($('#play').disabled) return
     if(current.running){
       tick()
       current.running=false

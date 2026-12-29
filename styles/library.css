@@ -42,9 +42,10 @@
 }
 
 .workout-row {
+  position: relative;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: var(--space-4) 10px var(--space-4) 18px;
+  padding-right: 10px;
   gap: var(--space-1);
 }
 
@@ -53,20 +54,26 @@
   background: var(--tint);
 }
 
-.workout-row > div {
+.workout-row .open-workout {
   flex: 1;
+  display: block;
+  text-align: left;
+  padding: var(--space-4);
+  background: transparent;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--number);
 }
 
-.workout-row .compact-action {
-  padding-inline: 14px;
+.open-workout::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
 }
 
-.workout-row .use-workout {
-  margin-inline: 4px 6px;
-}
+.workout-row .icon-button { position: relative; }
+.workout-row:has(.open-workout:hover) { background: var(--tint-hover); }
 
 .workout-summary {
   flex-wrap: wrap;
@@ -100,30 +107,3 @@
 }
 
 #save-copy { margin-top: var(--space-2); }
-
-@media (max-width: 740px) {
-  .workout-row {
-    flex-wrap: wrap;
-    padding: var(--space-3);
-  }
-
-  .workout-row > div {
-    flex-basis: 100%;
-    margin-bottom: var(--space-2);
-  }
-
-  .workout-row .use-workout {
-    margin-right: auto;
-  }
-}
-
-@media (max-width: 540px) {
-  .library-heading { flex-wrap: wrap; }
-  #new-workout { order: 1; width: 100%; }
-}
-
-@media (max-width: 430px) {
-  .workout-row .compact-action { padding-inline: 7px; }
-  .workout-row .icon-button { --button-size: var(--size-sm); }
-  .workout-row .use-workout { margin-left: 0; }
-}

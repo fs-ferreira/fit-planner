@@ -3,24 +3,17 @@
 const Plans = (() => {
   const { defaultFormat, validFormat, ladderApplies } = WorkoutFormats
   const { units,validTarget,shared:sharedValue,conflicting:conflictingUnits,active }=Stations
-  const planKey='hyrox-planner-v1'
   const names=['Warmup','WOD']
 
   function selectedIds(plan){
     return plan.interval===null ? plan.order : [plan.interval,...plan.order]
   }
 
-  function loadPlans(){
-    let plans
-    try{
-      plans=JSON.parse(localStorage.getItem(planKey))
-    }catch{
-      // O navegador pode bloquear o armazenamento em arquivos locais.
-    }
-    return normalizePlans(plans)
+  // O intervalo ocorre uma vez antes de cada bloco e lembra as séries ao voltar à sequência.
+  function setsFor(plan,id){
+    return id===plan.interval?1:plan.stations[id].sets
   }
 
-  // Um rascunho novo começa vazio. Só a leitura de dados salvos recupera a sequência inicial.
   function emptyPlans(){
     return names.map((name,section)=>({
       version:2,levels:section?['Iniciante','Avançado']:[name],format:defaultFormat(section),
@@ -102,10 +95,6 @@ const Plans = (() => {
     return {pairs,different}
   }
 
-  function savePlans(plans){
-    localStorage.setItem(planKey,JSON.stringify(plans))
-  }
-
   // A ordem das chaves de um objeto não altera o conteúdo do treino.
   function samePlan(a,b){
     if(a===b) return true
@@ -118,7 +107,7 @@ const Plans = (() => {
     return {format:plan.format,levels:plan.levels,interval:plan.interval,order:plan.order,
       stations:selectedIds(plan).map(id=>{
         const station=plan.stations[id]
-        return {movements:station.levels.map(l=>l.exerciseId),splitWeights:station.splitWeights,targets:active(station)}
+        return {sets:setsFor(plan,id),movements:station.levels.map(l=>l.exerciseId),splitWeights:station.splitWeights,targets:active(station)}
       })}
   }
 
@@ -153,8 +142,9 @@ const Plans = (() => {
     return {plan:next}
   }
 
-  function validateDrafts(drafts){
-    for(const [section,plan] of drafts.entries()){
+  function validateDrafts(drafts,offset=0){
+    for(const [index,plan] of drafts.entries()){
+      const section=index+offset
       const ids=selectedIds(plan)
       if(!plan.order.length || new Set(ids).size!==ids.length || !ids.every(id=>plan.stations[id]?.id===id)){
         return {section,message:'Inclua pelo menos um exercício na sequência de '+names[section]+'.'}
@@ -162,6 +152,9 @@ const Plans = (() => {
       for(const id of ids){
         const station=plan.stations[id]
         const family=Families.byId.get(station.familyId)
+        if(!Stations.validSets(station.sets)){
+          return {section,message:'Revise a quantidade de séries de '+names[section]+'.'}
+        }
         if(!family || station.levels.length!==plan.levels.length ||
           station.levels.some(l=>!family.variants.includes(l.exerciseId)) ||
           (!station.varyByLevel && Stations.varied(station))){
@@ -249,7 +242,7 @@ const Plans = (() => {
     return true
   }
 
-  return {names,units,selectedIds,validTarget,emptyPlans,loadPlans,normalizePlans,savePlans,copyPlans,samePlan,
+  return {names,units,selectedIds,setsFor,validTarget,emptyPlans,normalizePlans,copyPlans,samePlan,
     sharedValue,conflictingUnits,levelLabel,genderPairs,validateDrafts,clearIntervalExercise,execution,loadLadder,withSessionLoads,
     setIntervalExercise,insert,duplicate,moveExercise,removeExercise,restore}
 })()

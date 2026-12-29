@@ -4,15 +4,17 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
   const { iconButton } = UI
   const { exercises } = CatalogData
   const { displayedTargets, rotatesStations } = WorkoutFormats
-  const { setIntervalExercise, clearIntervalExercise } = Plans
+  const { clearIntervalExercise } = Plans
   const planning=Boolean(onEdit)
+  const editRepeat=planning && createRepeatEditor(onChange,list,interval)
   let plan
   let step
   let positions
   let lastInterval
 
-  function renderExercise(container,id){
+  function renderExercise(container,id,repeatLabel=''){
     const station=plan.stations[id]
+    const sets=Plans.setsFor(plan,id)
     const exercise=Stations.heading(station)
     const targets=planning ? Stations.active(station) : displayedTargets(plan,id,step)
     const variants=Stations.varied(station)?station.levels.map(l=>exercises[l.exerciseId].name):null
@@ -23,11 +25,11 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
         const load=Stations.hasLoad(target)?' · '+loadDescription(target):''
         return plan.levels[i]+' · '+movement+WorkoutFormats.formatNumber(target.amount)+' '+target.unit+load
       })
-      UI.setLabel(editor,editor.title+'. '+description.join('. '))
+      UI.setLabel(editor,editor.title+'. '+(sets>1?sets+' séries. ':'')+description.join('. '))
       editor.setAttribute('aria-haspopup','dialog')
       editor.dataset.target=id
       editor.style.setProperty('--levels',targets.length)
-      editor.insertAdjacentHTML('afterbegin',plannerTargetMarkup(targets,Stations.isLift(station)))
+      editor.insertAdjacentHTML('afterbegin',plannerTargetMarkup(targets,Stations.isLift(station),sets))
       const item=transferItem(id,exercise.name,'',exercise.symbol)
       item.setAttribute('aria-keyshortcuts',plan.interval===id?'Alt+ArrowLeft':'Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown')
       const actions=document.createElement('div')
@@ -35,7 +37,7 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       actions.append(iconButton('duplicate','Duplicar '+exercise.name,()=>onDuplicate(id),'icon-button compact-action duplicate-station'))
       container.append(item,editor,actions)
     }else{
-      container.innerHTML=workoutRow(exercise,targets,variants,station.splitWeights)
+      container.innerHTML=workoutRow(exercise,targets,variants,station.splitWeights,sets,repeatLabel)
     }
   }
 
@@ -45,11 +47,15 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
     if(!plan.interval) return
     target.className='interval'
     const rotating=rotatesStations(plan.format.type)
-    const stage=rotating?'<b>Etapa própria</b>':''
-    target.innerHTML='<div class="interval-title">'+icon('repeat')+'Antes de cada exercício'+stage+'</div>'+
-      '<div class="exercise-info"></div>'
-    renderExercise(target.querySelector('.exercise-info'),plan.interval)
+    const label='Antes de cada exercício'
+    const info=document.createElement('div')
+    info.className='exercise-info'
+    target.append(info)
+    renderExercise(info,plan.interval,rotating?label+' · Etapa própria':label)
     if(planning){
+      const title=document.createElement('div')
+      title.className='interval-title'
+      title.innerHTML=icon('repeat')+label+(rotating?'<b>Etapa própria</b>':'')
       const clear=iconButton('repeatOff','Desativar intervalo e manter '+Stations.heading(plan.stations[plan.interval]).name+' na sequência',()=>{
         const position=clearIntervalExercise(plan)
         onChange()
@@ -57,7 +63,8 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       })
       clear.classList.add('secondary','compact-action')
       clear.id='clear-interval'
-      target.querySelector('.interval-title').append(clear)
+      title.append(clear)
+      target.prepend(title)
     }
   }
 
@@ -69,11 +76,11 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       const row=document.createElement('li')
       renderExercise(row,id)
       if(planning){
-        const repeat=iconButton('repeat','Usar '+name+' como intervalo',()=>{
-          setIntervalExercise(plan,i)
-          onChange()
-          interval.focus()
-        })
+        const repeat=iconButton('repeat','Configurar séries de '+name,()=>editRepeat(plan,i,repeat))
+        repeat.setAttribute('aria-controls','repeat-dialog')
+        repeat.setAttribute('aria-haspopup','dialog')
+        repeat.setAttribute('aria-expanded','false')
+        repeat.classList.toggle('multiple',plan.stations[id].sets>1)
         repeat.classList.add('secondary','set-interval')
         repeat.classList.add('compact-action')
         row.querySelector('.station-actions').prepend(repeat)

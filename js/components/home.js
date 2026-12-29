@@ -12,6 +12,12 @@ function initHome({openPlanner,openTimer,openGuide}){
     let seconds=0
     sessions.forEach((button,i)=>{
       const plan=plans[i]
+      if(!plan.order.length){
+        button.querySelector('.session-summary').textContent='Sem treino ativo'
+        button.querySelector('.session-time').textContent=''
+        button.title='Abrir '+Plans.names[i]
+        return
+      }
       const count=Plans.selectedIds(plan).length
       const format=formats[plan.format.type][0]
       seconds+=plan.format.duration
@@ -21,6 +27,7 @@ function initHome({openPlanner,openTimer,openGuide}){
     })
     const minutes=Math.floor(seconds/60)
     const duration=[minutes && minutes+' min',seconds%60 && seconds%60+' s'].filter(Boolean)
-    $('#home-duration').textContent=duration.join(' ')+' no total'
+    $('#home-duration').parentElement.hidden=!seconds
+    $('#home-duration').textContent=seconds?duration.join(' ')+' no total':''
   }
 }

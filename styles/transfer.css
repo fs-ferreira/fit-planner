@@ -51,8 +51,52 @@
 
 .transfer-item[aria-pressed=true] {
   color: var(--accent);
+}
+
+.catalog-item[aria-pressed=true] {
   background: var(--tint);
   border-color: var(--accent-border);
+}
+
+#sequence li,#plan-interval .exercise-info {
+  position: relative;
+  isolation: isolate;
+  padding-right: var(--space-1);
+}
+
+#sequence-panel :is(li,.exercise-info)::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background-color var(--speed), border-color var(--speed);
+}
+
+#sequence-panel :is(li,.exercise-info):hover::before {
+  background: var(--hover);
+}
+
+#sequence-panel :is(li,.exercise-info):has(.transfer-item[aria-pressed=true])::before {
+  border-color: var(--accent-border);
+  background: var(--tint);
+}
+
+#plan-interval .exercise-info::before {
+  inset-block: 0;
+}
+
+#sequence-panel .transfer-item {
+  background: transparent;
+  outline: none;
+}
+
+#sequence-panel :is(li,.exercise-info):has(.transfer-item:focus-visible)::before,
+.catalog-item:focus-visible {
+  border-color: var(--focus);
+  outline: none;
 }
 
 .catalog-item[aria-pressed=true] .exercise {
@@ -121,38 +165,3 @@
 }
 
 .drop-marker::after { right: 0; }
-
-@media(max-width:900px) {
-  .transfer-tools {
-    position: static;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .transfer-tools > span {
-    width: 1px;
-    height: var(--size-sm);
-    margin-inline: 0;
-  }
-
-  #send-exercise svg,#return-exercise svg { transform: rotate(90deg); }
-
-  .transfer-tools button {
-    --button-size: var(--size-md);
-    font-size: var(--small);
-    gap: var(--space-1);
-  }
-
-  .transfer-tools button:has(span) {
-    width: auto;
-    padding-inline: var(--space-2);
-  }
-
-  .transfer-tools button span { display: inline; }
-}
-
-@media(max-width:360px) {
-  .transfer-tools { gap: var(--space-1); }
-  .transfer-tools button:has(span) { padding-inline: var(--space-1); }
-}

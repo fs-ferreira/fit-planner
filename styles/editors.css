@@ -1,3 +1,33 @@
+#repeat-dialog {
+  width: min(380px,calc(100vw - 24px));
+  padding: var(--space-4);
+}
+#repeat-dialog::backdrop { background: rgb(0 0 0 / 18%); }
+#repeat-heading { font-size: 19px; margin-bottom: 10px; }
+#repeat-dialog .buttons { margin-top: var(--space-4); gap: 8px; }
+#repeat-dialog .buttons button { padding-inline: 12px; }
+#repeat-note { margin: 0; }
+.repeat-option,.repeat-option label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.repeat-option { padding-block: 6px; border-top: 1px solid var(--line); }
+.repeat-option label {
+  flex: 1 0 auto;
+  font-size: var(--small);
+  font-weight: var(--semibold);
+  min-height: 42px;
+  cursor: pointer;
+}
+.repeat-option label[hidden] { display: none; }
+.repeat-option input[type=radio] { width: 17px; height: 17px; accent-color: var(--primary); }
+.repeat-option label:has(:checked) { color: var(--accent); }
+#set-stepper { width: 138px; margin-left: auto; }
+#set-stepper[inert] { opacity: .45; }
+#set-stepper .field { height: 42px; }
+
 #target-heading .exercise { width: var(--size); }
 
 #movement-options {
@@ -212,25 +242,6 @@
 #group-levels p { margin: 0; font-size: var(--small); line-height: 1.45; }
 #group-levels button { margin: 8px 4px 0 0; }
 
-@media (max-width: 520px) {
-  #format-form[data-type="rft"] #format-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #rounds-field {
-    grid-column: 1 / -1;
-  }
-
-  .stepper .icon-button.compact-action {
-    --button-size: 32px;
-  }
-}
-
-@media (max-width: 390px) {
-  #ladder-fields .form-field {
-    grid-column: 1 / -1;
-  }
-}
 #loads-dialog { width: 700px; }
 #loads-heading { margin-bottom: var(--space-2); }
 #loads-note { margin-top: 0; }
@@ -279,16 +290,4 @@
   font-size: var(--small);
   font-weight: var(--semibold);
   z-index: 1;
-}
-
-@media(max-width: 570px) {
-  #loads-list {
-    grid-template-columns: 18px repeat(var(--levels),minmax(52px,1fr)) 64px;
-    column-gap: 6px;
-  }
-  .load-row strong,.load-row:not(:has(.gender-key)) strong { grid-column: 1/-1; }
-  .load-row:not(:has(.gender-key)) > div:first-of-type { grid-column: 2; }
-  .load-head > :first-child { display: none; }
-  .load-head > :nth-child(2) { grid-column: 2; }
-  .load-row .numeric { padding-inline: 0; }
 }

@@ -50,24 +50,32 @@ function weightInputs(target,label,split,ladder=false){
   return pair
 }
 
-function plannerTargetMarkup(targets,lift){
+function setPrefix(sets){
+  return sets>1?'<span class="set-count">'+sets+' × </span>':''
+}
+
+function plannerTargetMarkup(targets,lift,sets=1){
   const unit=Plans.sharedValue(targets,'unit')
   const visible=lift && unit ? targets.slice(0,1) : targets
   const values=visible.map(t=>'<b>'+WorkoutFormats.formatNumber(t.amount)+'</b>'+
     (unit?'':' <small>'+unitLabel(t.unit)+'</small>'))
   const suffix=unit?' <small>'+unitLabel(unit)+'</small>':''
-  return '<span class="goal-summary">'+values.join(' <span class="divider">/</span> ')+suffix+'</span>'
+  const amounts=values.join(' <span class="divider">/</span> ')
+  const grouped=sets>1 && values.length>1?'('+amounts+')':amounts
+  return '<span class="goal-summary">'+setPrefix(sets)+grouped+suffix+'</span>'
 }
 
 // A posição de cada célula corresponde ao cabeçalho da seção, mesmo sem carga.
 function workoutGoals(targets,variants,paired){
   const first=targets[0]
-  if(paired) return {shared:false,amountByName:false,cells:targets,split:targets.some(Stations.hasLoad)}
-  const common=targets.length>1 && !variants && targets.every(t=>t.amount===first.amount && t.unit===first.unit)
-  const sameLoad=targets.every(t=>t.weight===first.weight && (t.weight===null || t.weightUnit===first.weightUnit))
-  const shared=common && sameLoad
-  const amountByName=common && !sameLoad
-  return {shared,amountByName,cells:shared ? [first] : targets,split:false}
+  // A meta independe do movimento e da carga. Compare os valores exibidos
+  // na sessão, inclusive progressões e pesos ajustados temporariamente.
+  const common=targets.length>1 && targets.every(t=>t.amount===first.amount && t.unit===first.unit)
+  const split=paired && targets.some(t=>Stations.femaleWeight(t)!==t.weight)
+  const shared=common && !variants && targets.every(t=>
+    t.weight===first.weight && (!split || Stations.femaleWeight(t)===Stations.femaleWeight(first)) &&
+    (!Stations.hasLoad(t) || t.weightUnit===first.weightUnit))
+  return {shared,amountByName:common && !shared,cells:shared ? [first] : targets,split}
 }
 
 function workoutLoad(t,split,single){
@@ -82,22 +90,26 @@ function workoutLoad(t,split,single){
     show(t.weight,'Masculino · ')+show(Stations.femaleWeight(t),'Feminino · ')+'</span>'
 }
 
-function workoutRow(exercise,targets,variants,paired=false){
+function workoutRow(exercise,targets,variants,paired=false,sets=1,repeatLabel=''){
   const {formatNumber}=WorkoutFormats
   const {shared,amountByName,cells,split}=workoutGoals(targets,variants,paired)
   const loaded=targets.some(Stations.hasLoad)
   const single=targets.length===1
-  const amount=t=>'<strong class="goal-value">'+formatNumber(t.amount)+' <small>'+unitLabel(t.unit)+'</small></strong>'
+  const amount=t=>'<strong class="goal-value">'+setPrefix(sets)+formatNumber(t.amount)+' <small>'+unitLabel(t.unit)+'</small></strong>'
+  const name=repeatLabel
+    ? '<span class="repeat-name"><span>'+exercise.name+'</span><span class="repeat-indicator" role="img" aria-label="'+
+      repeatLabel+'" title="'+repeatLabel+'">'+icon('repeat')+'</span></span>'
+    : exercise.name
   const title='<span class="station-heading">'+icon(exercise.symbol,'exercise')+
-    '<span class="name">'+exercise.name+(amountByName?amount(targets[0]):'')+'</span></span>'
+    '<span class="name">'+name+(amountByName?amount(targets[0]):'')+'</span></span>'
   const columns=cells.map((t,i)=>{
     const movement=variants?'<b class="movement">'+variants[i]+'</b>':''
-    const load=loaded?workoutLoad(t,split,single):''
+    const load=loaded?workoutLoad(t,split,single || shared):''
     const headers=targets.length===1 && load?'level-column-0 level-column-1':'level-column-'+i
     const label=shared?'aria-label="Todos os níveis"':'aria-labelledby="'+headers+'"'
     return '<span class="goal-cell" role="group" '+label+'>'+movement+(amountByName?'':amount(t))+load+'</span>'
   })
   const style=shared?' shared':targets.length===1?' single':''
-  const key=split && !single?genderKey():''
+  const key=split && !single && !shared?genderKey():''
   return title+'<span class="workout-goals'+style+(split?' split-loads':'')+'">'+key+columns.join('')+'</span>'
 }

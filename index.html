@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="styles/layout.css">
 <link rel="stylesheet" href="styles/library.css">
 <link rel="stylesheet" href="styles/transfer.css">
-<link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/guide.css">
 <link rel="stylesheet" href="styles/home.css">
+<link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/motion.css">
 </head>
 <body>
@@ -37,7 +37,7 @@
     <button id="wod-tab" data-icon="wod">WOD</button>
   </nav>
   <div class="tools">
-    <button id="help" data-icon="help" class="icon-button secondary" aria-label="Ajuda · Abrir guia rápido" title="Ajuda · Guia rápido" aria-haspopup="dialog" aria-controls="guide"></button>
+    <button id="help" data-icon="help" class="icon-button secondary" aria-label="Ajuda · Ver demonstração" title="Ajuda · Ver demonstração" aria-haspopup="dialog" aria-controls="guide"></button>
     <button id="sound" class="icon-button secondary"></button>
     <button id="theme-toggle" data-icon="palette" class="icon-button secondary" popovertarget="themes" aria-label="Temas" title="Temas"></button>
     <button id="full" class="secondary"></button>
@@ -57,7 +57,7 @@
       <p>Monte sessões de <span lang="en">Hybrid Training</span> com exercícios de força e resistência. Defina a sequência e as metas.</p>
       <div class="buttons">
         <button id="home-planner" class="primary" data-end-icon="arrowRight">Abrir Planner</button>
-        <button id="home-guide" class="secondary" data-icon="book" aria-haspopup="dialog" aria-controls="guide">Guia rápido</button>
+        <button id="home-guide" class="secondary" data-icon="play" aria-haspopup="dialog" aria-controls="guide">Demonstração</button>
       </div>
     </div>
   </div>
@@ -78,6 +78,20 @@
     </button>
   </div>
 </section>
+<section id="empty-session" role="main" aria-labelledby="empty-title" hidden>
+  <div>
+    <div class="empty-section">
+      <span id="empty-warmup" data-icon="warmup">Warmup</span>
+      <span id="empty-wod" data-icon="wod">WOD</span>
+    </div>
+    <h1 id="empty-title">Sem treino ativo</h1>
+    <p>Escolha um treino salvo ou monte uma sequência no Planner.</p>
+    <div class="buttons">
+      <button id="choose-workout" class="primary" data-icon="folder" aria-haspopup="dialog">Escolher treino salvo</button>
+      <button id="create-workout" class="secondary" data-icon="plus">Criar no Planner</button>
+    </div>
+  </div>
+</section>
 <main id="display" hidden>
   <section class="clock">
     <div id="mode"><span id="session-mode"></span><span id="session-name"></span></div>
@@ -93,13 +107,14 @@
   <div class="workout-frame">
     <button id="expand-sequence" data-icon="chevronLeft" aria-expanded="false"
       aria-controls="workout-sequence" aria-label="Expandir sequência" title="Expandir sequência"></button>
-    <section class="sheet" id="workout-sequence" aria-labelledby="workout-heading-list">
+    <section class="sheet" id="workout-sequence" aria-labelledby="workout-heading-list" tabindex="0">
       <div class="heading">
         <h1 id="workout-heading-list">Exercícios<small id="single-level"></small></h1>
         <div class="label" id="format"></div>
       </div>
       <div id="interval"></div>
       <ol id="stations"></ol>
+      <p id="sequence-warning" class="note" hidden></p>
     </section>
   </div>
 </main>
@@ -113,9 +128,8 @@
     <button id="edit-format" class="secondary" aria-haspopup="dialog"></button>
     <div id="feedback" role="status"></div>
     <div class="plan-actions buttons">
-      <button id="save-workout" data-icon="save" class="secondary" aria-haspopup="dialog" title="Salvar em Meus treinos">Salvar</button>
       <button id="discard" data-icon="reset" class="secondary" hidden>Descartar</button>
-      <button id="apply" data-icon="play" class="primary" title="Usar Warmup e WOD sem alterar Meus treinos">Usar na sessão</button>
+      <button id="save-workout" data-icon="save" class="primary" aria-haspopup="dialog" title="Salvar em Meus treinos">Salvar</button>
     </div>
   </div>
   <div class="plan-columns">
@@ -159,6 +173,22 @@
   </div>
   <p class="icon-credit">Ícones Streamline · <a href="https://www.streamlinehq.com/discover/ultimate" target="_blank" rel="noopener noreferrer">Ultimate</a> e <a href="https://site.streamlinehq.com/set/guidance" target="_blank" rel="noopener noreferrer">Guidance</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
 </section>
+<dialog id="repeat-dialog" class="editor popover" aria-labelledby="repeat-heading" closedby="any">
+  <form novalidate>
+    <h2 id="repeat-heading"></h2>
+    <div class="repeat-option">
+      <label><input type="radio" name="mode" value="sets" id="repeat-sets">Séries seguidas</label>
+      <div id="set-stepper">
+        <label for="set-count" hidden>Quantidade de séries</label>
+        <input id="set-count" type="number" min="1" required>
+      </div>
+    </div>
+    <div class="repeat-option">
+      <label><input type="radio" name="mode" value="interval" id="repeat-interval">Entre exercícios</label>
+    </div>
+    <p id="repeat-note" class="note" aria-live="polite"></p>
+  </form>
+</dialog>
 <dialog id="library-dialog" class="editor" aria-labelledby="library-heading">
   <div class="library-heading">
     <h2 id="library-heading">Meus treinos</h2>
@@ -170,12 +200,13 @@
   <div class="library-actions">
     <button id="return-session" data-icon="play" class="secondary">Voltar à sessão</button>
     <button id="save-new" data-icon="save" class="secondary">Salvar como novo</button>
+    <button id="picker-planner" data-icon="plus" class="secondary" hidden>Criar no Planner</button>
   </div>
 </dialog>
 <dialog id="loads-dialog" class="editor" aria-labelledby="loads-heading" aria-describedby="loads-note">
   <form novalidate>
     <h2 id="loads-heading"></h2>
-    <p class="note" id="loads-warning" hidden>Revise as metas e unidades desta seção no Planner e escolha Usar na sessão antes de ajustar as cargas.</p>
+    <p class="note" id="loads-warning" hidden>Revise as metas e unidades desta seção no Planner antes de ajustar as cargas.</p>
     <p class="note" id="loads-note">Só nesta sessão. Os pesos do Planner e de Meus treinos serão mantidos. Deixe o campo vazio para retirar a carga.</p>
     <label id="loads-ladder" class="form-field field-label" hidden>
       <span></span>
@@ -293,21 +324,25 @@
 </dialog>
 
 <dialog id="guide" aria-labelledby="guide-title" aria-describedby="guide-description">
-  <div class="guide-highlight" aria-hidden="true"></div>
+  <div id="guide-stage" inert aria-hidden="true">
+    <div id="guide-highlight"></div>
+    <div id="guide-cursor" hidden>
+      <svg viewBox="0 0 34 40"><path d="M3 2 30 21 18 23 12 35Z"/></svg>
+    </div>
+  </div>
   <div class="guide-card">
     <div class="guide-top">
-      <span class="guide-label" data-icon="planner">Guia rápido</span>
-      <button id="guide-skip" class="compact-action" data-end-icon="remove">Pular guia</button>
+      <div id="guide-progress" aria-hidden="true"></div>
+      <span id="guide-count"></span>
     </div>
-    <div id="guide-progress" aria-hidden="true"></div>
     <div class="guide-copy" aria-live="polite" aria-atomic="true">
       <h2 id="guide-title"></h2>
       <p id="guide-description"></p>
     </div>
     <div class="guide-actions">
-      <span id="guide-count"></span>
+      <button id="guide-skip">Pular</button>
       <button id="guide-prev" class="secondary" aria-label="Voltar ao passo anterior" title="Voltar" data-icon="arrowLeft"><span>Voltar</span></button>
-      <button id="guide-next" class="primary" autofocus><span>Próximo</span></button>
+      <button id="guide-next" class="primary" autofocus>Avançar</button>
     </div>
   </div>
 </dialog>
@@ -337,6 +372,7 @@
 <script src="js/components/reorder.js"></script>
 <script src="js/components/transfer.js"></script>
 <script src="js/components/targets.js"></script>
+<script src="js/components/repeat-editor.js"></script>
 <script src="js/components/sequence.js"></script>
 <script src="js/components/catalog.js"></script>
 <script src="js/components/library.js"></script>
