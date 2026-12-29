@@ -217,7 +217,7 @@ function initGuide({prepare}){
     const parts=[]
     const add=(duration,start)=>parts.push({duration,start})
     add(700)
-    for(const action of actions){
+    for(const [position,action] of actions.entries()){
       if(typeof action==='number'){
         add(action)
         continue
@@ -252,7 +252,10 @@ function initGuide({prepare}){
           frame.height=Math.max(frame.offsetHeight,frame.contentDocument.documentElement.scrollHeight)
         }
         if(action==='#expand-sequence') cursor.hidden=true
-        if(!node.getClientRects().length) focus=frame.contentDocument.querySelector(steps[index].result)
+        // Ao limpar a busca, o botão some, mas o destaque deve continuar no campo.
+        if(position===actions.length-1 && !node.getClientRects().length){
+          focus=frame.contentDocument.querySelector(steps[index].result)
+        }
       })
       if(action.type){
         add(140*action.value.length,()=>t=>{
