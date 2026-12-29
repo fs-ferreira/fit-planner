@@ -15,12 +15,18 @@ function createTargetEditor({getPlan,getSection,onChange}){
   const fields=$('#movement-fields')
   const amounts=$('#amount-fields')
   const weights=$('#weight-fields')
+  const split=$('#vary-weight')
+  const shared=$('#shared-weight')
+  $('#weight-label').insertAdjacentHTML('beforeend',genderKey())
   for(const [value,label] of Object.entries(units)) targetUnit.add(new Option(label,value))
   setupChoice(targetUnit,'shared')
   setupChoice(weightUnit,'shared')
 
   function setWeightEnabled(enabled){
     $('#weight-switch').setAttribute('aria-checked',enabled)
+    $('#weight-label .gender-key').hidden=!station.splitWeights
+    split.setAttribute('aria-checked',station.splitWeights)
+    shared.hidden=true
     for(const input of $('#load-fields').querySelectorAll('input,select,button')) input.disabled=!enabled
   }
   $('#weight-switch').onclick=()=>{
@@ -28,35 +34,69 @@ function createTargetEditor({getPlan,getSection,onChange}){
     editor.clearError()
   }
 
+  function changeSplit(enabled,preferFemale=false){
+    const targets=Stations.active(station)
+    for(const [i,pair] of [...weights.children].entries()){
+      const inputs=pair.querySelectorAll('input')
+      const next=weightInputs(targets[i],getPlan().levels[i],enabled)
+      const value=inputs[preferFemale?1:0].value
+      for(const input of next.querySelectorAll('input')) input.value=value
+      pair.replaceWith(next)
+    }
+    station.splitWeights=enabled
+    setWeightEnabled(true)
+    editor.clearError()
+    split.focus()
+  }
+  split.onclick=()=>{
+    if(!station.splitWeights) return changeSplit(true)
+    const differs=[...weights.children].some(pair=>{
+      const [m,f]=pair.querySelectorAll('input')
+      return m.value.trim()!==f.value.trim()
+    })
+    if(!differs) return changeSplit(false)
+    shared.hidden=false
+    $('#keep-both').focus()
+  }
+  $('#keep-male').onclick=()=>changeSplit(false)
+  $('#keep-female').onclick=()=>changeSplit(false,true)
+  $('#keep-both').onclick=()=>{
+    shared.hidden=true
+    split.focus()
+    editor.clearError()
+  }
+
   function fillValues(){
     const targets=Stations.active(station)
     targets.forEach((target,i)=>{
       if(!lift || i===0) amounts.children[lift?0:i].value=formatNumber(target.amount)
-      weights.children[i].value=target.weight===null?'':formatNumber(target.weight)
+      weights.children[i].replaceWith(weightInputs(target,getPlan().levels[i],station.splitWeights))
     })
-    setWeightEnabled(!weightUnit.disabled || targets.some(t=>t.weight!==null))
+    setWeightEnabled(!weightUnit.disabled || targets.some(Stations.hasLoad))
   }
 
   // Só a cópia do diálogo recebe as trocas até a confirmação.
   function capture(fail){
+    if(!shared.hidden) return fail($('#keep-both'),'Escolha quais cargas manter.')
     const unit=targetUnit.value
     if(!unit || (!weightUnit.disabled && !weightUnit.value)){
       const missing=unit ? weightUnit : targetUnit
       return fail(missing.nextElementSibling,'Escolha uma unidade comum para todos os níveis.')
     }
     const values=[]
-    for(const [i,load] of [...weights.children].entries()){
+    for(const [i,pair] of [...weights.children].entries()){
       const input=amounts.children[lift?0:i]
-      const weight=weightUnit.disabled || !load.value.trim() ? null : readDecimal(load.value)
+      const loads=[...pair.querySelectorAll('input')]
+      const parsed=loads.map(load=>weightUnit.disabled || !load.value.trim() ? null : readDecimal(load.value))
+      const bad=parsed.findIndex(value=>!Stations.validWeight(value))
+      if(bad!==-1) return fail(loads[bad],loads[bad].getAttribute('aria-label')+' · Informe um peso positivo, zero ou deixe em branco.')
       const amount=readDecimal(input.value)
-      if(!validTarget({amount,unit,weight,weightUnit:weightUnit.value||'kg'})){
-        const badWeight=weight!==null && (!Number.isFinite(weight) || weight<0)
-        const message=badWeight ? 'Informe um peso positivo, zero ou deixe em branco.'
-          : unit==='reps'?'Informe um número inteiro de repetições maior que zero.':'Informe uma meta maior que zero.'
-        const label=lift && !badWeight?'Meta comum':getPlan().levels[i]
-        return fail(badWeight?load:input,label+' · '+message)
+      const value=Stations.setWeights({amount},...parsed)
+      if(!validTarget({...value,unit,weightUnit:weightUnit.value||'kg'})){
+        const message=unit==='reps'?'Informe um número inteiro de repetições maior que zero.':'Informe uma meta maior que zero.'
+        return fail(input,(lift?'Meta comum':getPlan().levels[i])+' · '+message)
       }
-      values.push({amount,weight})
+      values.push(value)
     }
     station.levels.forEach((level,i)=>{level.targets[level.exerciseId]=values[i]})
     station.unit=unit
@@ -160,7 +200,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     const targets=Stations.active(station)
     targetForm.querySelector('[type=submit]').textContent=inserting?'Adicionar':'Concluir'
     $('#target-heading').innerHTML=icon(exercises[family.variants[0]].symbol,'exercise')+names[getSection()]+' · '+family.name
-    const loaded=targets.filter(t=>t.weight!==null)
+    const loaded=targets.filter(Stations.hasLoad)
     setChoice(targetUnit,sharedValue(targets,'unit'))
     setChoice(weightUnit,loaded.length ? sharedValue(loaded,'weightUnit') : targets[0].weightUnit)
     const note=$('#target-note')
@@ -178,7 +218,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
       : 'Escolha uma unidade comum e revise os valores anteriores.'
     review.textContent=message+' '+(station.liftReview??targets).map((t,i)=>
       plan.levels[i]+' · '+(t.exerciseId?exercises[t.exerciseId].name+' · ':'')+
-      formatNumber(t.amount)+' '+t.unit+(t.weight===null?'':' / '+formatNumber(t.weight)+' '+t.weightUnit)
+      formatNumber(t.amount)+' '+t.unit+(Stations.hasLoad(t)?' / '+loadDescription(t):'')
     ).join('  |  ')
     for(const selector of ['#level-headings','#amount-fields','#weight-fields']) $(selector).replaceChildren()
     $('#target-rows').style.setProperty('--levels',targets.length)
@@ -188,19 +228,19 @@ function createTargetEditor({getPlan,getSection,onChange}){
       title.style.setProperty('--level',i+1)
       title.textContent=targets.length===1 && !lift?'Meta':plan.levels[i]
       $('#level-headings').append(title)
-      for(const [key,label] of [['amount','Meta'],['weight','Peso']]){
-        if(lift && key==='amount' && i>0) continue
+      weights.append(weightInputs(target,plan.levels[i],station.splitWeights))
+      if(!lift || i===0){
         const input=document.createElement('input')
         input.className='field numeric'
-        input.name=key
+        input.name='amount'
+        input.style.setProperty('--level',i+1)
         input.inputMode='decimal'
-        input.setAttribute('aria-label',lift && key==='amount'?'Meta comum':label+' · '+plan.levels[i])
-        input.value=target[key]===null?'':formatNumber(target[key])
-        if(key==='weight') input.placeholder='—'
-        $('#'+key+'-fields').append(input)
+        input.setAttribute('aria-label',lift?'Meta comum':'Meta · '+plan.levels[i])
+        input.value=formatNumber(target.amount)
+        amounts.append(input)
       }
     })
-    setWeightEnabled(loaded.length>0)
+    setWeightEnabled(loaded.length>0 || station.splitWeights)
     renderMovements()
     editor.open()
     if(inserting && family.variants.length>1) fields.querySelector('.choice').focus()
@@ -210,6 +250,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
   editor.onSubmit(fail=>{
     if(choosing) return fail(fields.querySelector('.choice'),'Escolha o movimento para todos os níveis.')
     if(!capture(fail)) return
+    if(weightUnit.disabled) station.splitWeights=false
     delete station.liftReview
     if(inserting) return Plans.insert(getPlan(),station,position)
     getPlan().stations[station.id]=station

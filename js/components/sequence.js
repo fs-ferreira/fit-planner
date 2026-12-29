@@ -20,7 +20,7 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       const editor=iconButton('pencil','Editar metas de '+exercise.name,()=>onEdit(id),'secondary target-editor')
       const description=targets.map((target,i)=>{
         const movement=variants ? variants[i]+' · ' : ''
-        const load=target.weight===null?'':' · '+WorkoutFormats.formatNumber(target.weight)+' '+target.weightUnit
+        const load=Stations.hasLoad(target)?' · '+loadDescription(target):''
         return plan.levels[i]+' · '+movement+WorkoutFormats.formatNumber(target.amount)+' '+target.unit+load
       })
       UI.setLabel(editor,editor.title+'. '+description.join('. '))
@@ -35,7 +35,7 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       actions.append(iconButton('duplicate','Duplicar '+exercise.name,()=>onDuplicate(id),'icon-button compact-action duplicate-station'))
       container.append(item,editor,actions)
     }else{
-      container.innerHTML=workoutRow(exercise,targets,variants)
+      container.innerHTML=workoutRow(exercise,targets,variants,station.splitWeights)
     }
   }
 

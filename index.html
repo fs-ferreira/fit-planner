@@ -80,11 +80,15 @@
 </section>
 <main id="display" hidden>
   <section class="clock">
-    <div id="mode"></div>
+    <div id="mode"><span id="session-mode"></span><span id="session-name"></span></div>
     <div id="status" role="status"></div>
     <div id="time" role="timer"></div>
     <div class="track"><div id="bar"></div></div>
-    <div class="buttons"><button class="primary" id="play"></button><button class="secondary" id="reset" data-icon="reset">Reiniciar</button></div>
+    <div class="buttons">
+      <button class="primary" id="play"></button>
+      <button class="secondary" id="reset" data-icon="reset">Reiniciar</button>
+      <button class="secondary" id="adjust-loads" data-icon="dumbbell" aria-haspopup="dialog" aria-label="Ajustar cargas da sessão" title="Ajustar cargas da sessão"><span>Cargas</span></button>
+    </div>
   </section>
   <div class="workout-frame">
     <button id="expand-sequence" data-icon="chevronLeft" aria-expanded="false"
@@ -110,8 +114,8 @@
     <div id="feedback" role="status"></div>
     <div class="plan-actions buttons">
       <button id="save-workout" data-icon="save" class="secondary" aria-haspopup="dialog" title="Salvar em Meus treinos">Salvar</button>
-      <button id="discard" data-icon="reset" class="secondary">Descartar</button>
-      <button id="apply" data-icon="check" class="primary" title="Aplicar Warmup e WOD aos cronômetros">Aplicar</button>
+      <button id="discard" data-icon="reset" class="secondary" hidden>Descartar</button>
+      <button id="apply" data-icon="play" class="primary" title="Usar Warmup e WOD sem alterar Meus treinos">Usar na sessão</button>
     </div>
   </div>
   <div class="plan-columns">
@@ -158,11 +162,28 @@
 <dialog id="library-dialog" class="editor" aria-labelledby="library-heading">
   <div class="library-heading">
     <h2 id="library-heading">Meus treinos</h2>
+    <button id="new-workout" data-icon="plus" class="secondary" title="Abrir o Planner com Warmup e WOD vazios">Novo treino em branco</button>
     <button id="close-library" data-icon="remove" class="icon-button" aria-label="Fechar" title="Fechar"></button>
   </div>
   <div id="library-list"></div>
   <p id="library-status" class="note" role="status"></p>
-  <button id="save-new" data-icon="plus" class="secondary">Salvar como novo</button>
+  <div class="library-actions">
+    <button id="return-session" data-icon="play" class="secondary">Voltar à sessão</button>
+    <button id="save-new" data-icon="save" class="secondary">Salvar como novo</button>
+  </div>
+</dialog>
+<dialog id="loads-dialog" class="editor" aria-labelledby="loads-heading" aria-describedby="loads-note">
+  <form novalidate>
+    <h2 id="loads-heading"></h2>
+    <p class="note" id="loads-warning" hidden>Revise as metas e unidades desta seção no Planner e escolha Usar na sessão antes de ajustar as cargas.</p>
+    <p class="note" id="loads-note">Só nesta sessão. Os pesos do Planner e de Meus treinos serão mantidos. Deixe o campo vazio para retirar a carga.</p>
+    <label id="loads-ladder" class="form-field field-label" hidden>
+      <span></span>
+      <input class="field" autocomplete="off" placeholder="10-15-20">
+    </label>
+    <div id="loads-list"></div>
+    <button id="restore-loads" type="button" class="text-action" data-icon="reset">Restaurar cargas originais</button>
+  </form>
 </dialog>
 <dialog id="workout-dialog" class="editor" aria-labelledby="workout-heading" aria-describedby="workout-note">
   <form novalidate>
@@ -204,6 +225,7 @@
             <option value="reps">Repetições</option>
             <option value="kg">Peso (kg)</option>
             <option value="lbs">Peso (lbs)</option>
+            <option value="%">Peso (%)</option>
           </select>
         </div>
         <div class="form-field">
@@ -214,6 +236,11 @@
     </div>
     <details id="level-config">
       <summary data-end-icon="down">Níveis <span id="level-count" class="badge"></span></summary>
+      <div id="group-levels" hidden>
+        <p></p>
+        <button type="button" id="group-male" class="secondary compact-action"></button>
+        <button type="button" id="group-female" class="secondary compact-action">Manter metas femininas</button>
+      </div>
       <div id="level-names"></div>
       <button type="button" id="add-level" data-icon="plus" class="text-action">Adicionar nível</button>
     </details>
@@ -237,16 +264,28 @@
       </div>
       <div id="amount-fields"></div>
       <hr>
-      <button type="button" id="weight-switch" class="toggle" role="switch" aria-checked="false" aria-controls="load-fields">
-        <span aria-hidden="true"></span>Peso
-      </button>
+      <div id="weight-label">
+        <button type="button" id="weight-switch" class="toggle" role="switch" aria-checked="false" aria-controls="load-fields">
+          <span aria-hidden="true"></span>Peso
+        </button>
+      </div>
       <div id="load-fields">
         <div id="weight-fields"></div>
         <select name="weightUnit" aria-label="Unidade de peso">
           <option value="kg">kg</option>
           <option value="lbs">lbs</option>
+          <option value="%">%</option>
         </select>
       </div>
+    </div>
+    <button type="button" id="vary-weight" class="toggle" role="switch" aria-checked="false" aria-controls="weight-fields">
+      <span aria-hidden="true"></span>Variar peso por gênero
+    </button>
+    <div id="shared-weight" hidden>
+      <p class="note">Qual peso manter em cada nível?</p>
+      <button type="button" class="secondary compact-action" id="keep-male">Masculino</button>
+      <button type="button" class="secondary compact-action" id="keep-female">Feminino</button>
+      <button type="button" class="text-action" id="keep-both">Manter os dois</button>
     </div>
     <p id="target-note" class="note" hidden></p>
     <p id="unit-review" hidden></p>
@@ -303,6 +342,7 @@
 <script src="js/components/library.js"></script>
 <script src="js/planner.js"></script>
 <script src="js/components/toolbar.js"></script>
+<script src="js/components/session-loads.js"></script>
 <script src="js/workout.js"></script>
 <script src="js/components/guide.js"></script>
 <script src="js/components/home.js"></script>

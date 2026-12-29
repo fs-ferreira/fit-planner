@@ -13,7 +13,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   function timerState(duration){
     return {duration,phase:'ready',running:false,remaining:duration*1000,step:0,rest:false}
   }
-  const sections=plans.map(plan=>({plan,...timerState(plan.format.duration)}))
+  const sections=plans.map(plan=>({base:plan,plan,...timerState(plan.format.duration)}))
   let index=0
   let current=sections[index]
   let lastSecond
@@ -58,21 +58,34 @@ function createWorkout(plans, {enableAudio, beep}) {
     UI.animate(sheet,{opacity:.6,transform:'translateX('+(direction*16)+'px)'},260)
   }
 
+  function pending(section){
+    return ['prep','work'].includes(section.phase) || section.plan!==section.base
+  }
+
+  function replaces({plans,fresh},i){
+    // A biblioteca inicia uma sessão nova. O Planner mantém as seções sem mudança na execução.
+    return fresh || !samePlan(Plans.execution(sections[i].base),Plans.execution(plans[i]))
+  }
+
+  function affected(next){
+    return names.filter((_,i)=>pending(sections[i]) && replaces(next,i))
+  }
+
   function applyPlans(next){
     sections.forEach((section,i)=>{
-      if(!samePlan(Plans.execution(section.plan),Plans.execution(next[i]))){
-        Object.assign(section,timerState(next[i].format.duration))
-      }
-      section.plan=next[i]
+      if(!replaces(next,i)) return
+      const plan=next.plans[i]
+      Object.assign(section,{base:plan,plan},timerState(plan.format.duration))
     })
-    renderList()
+    $('#session-name').textContent=next.name || ''
+    $('#session-name').title=next.name || ''
   }
 
   function open(i){
     const switched=index!==i
     index=i
     current=sections[i]
-    $('#mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
+    $('#session-mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
     const levels=current.plan.levels
     const single=levels.length===1
     sheet.scrollTop=0
@@ -95,6 +108,9 @@ function createWorkout(plans, {enableAudio, beep}) {
 
   function renderList(){
     const plan=current.plan
+    const adjusted=current.base!==plan
+    $('#adjust-loads').classList.toggle('adjusted',adjusted)
+    UI.setLabel($('#adjust-loads'),adjusted?'Cargas ajustadas nesta sessão · Editar':'Ajustar cargas da sessão')
     const varied=Plans.selectedIds(plan).filter(id=>Stations.varied(plan.stations[id])).length
     display.classList.toggle('compact',plan.order.length+varied>5 || plan.levels.length>=3)
     renderSequence(plan,current.step)
@@ -213,6 +229,14 @@ function createWorkout(plans, {enableAudio, beep}) {
   }
   $('#play').onclick=toggle
   $('#reset').onclick=reset
+  const editLoads=createSessionLoads(plan=>{
+    current.plan=samePlan(current.base,plan)?current.base:plan
+    renderList()
+  })
+  $('#adjust-loads').onclick=()=>{
+    if(current.running) toggle()
+    editLoads(current.plan,current.base,names[index])
+  }
   document.addEventListener('keydown',event=>{
     if(event.code==='Space' && !$('#display').hidden && !$('dialog[open]') && (event.target===document.body || event.target===$('#play'))){
       event.preventDefault()
@@ -221,7 +245,8 @@ function createWorkout(plans, {enableAudio, beep}) {
   })
   setInterval(tick,40)
   return {
-    open, applyPlans,
+    open, applyPlans, affected,
+    hasProgress:()=>sections.some(pending),
     pause(){ if(current.running) toggle() },
     get index(){ return index }
   }

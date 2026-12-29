@@ -1,11 +1,12 @@
 'use strict'
 
-function createPlanner({getPlans, onApply}) {
+function createPlanner({initialPlans, session}) {
   const { $, markSelected } = UI
   const { formats, formatSummary } = WorkoutFormats
-  const { names, levelLabel, validateDrafts, copyPlans, samePlan, savePlans } = Plans
+  const { names, levelLabel, validateDrafts, copyPlans, samePlan } = Plans
   const plannerTabs=[...document.querySelectorAll('.switch button')]
-  let drafts=null
+  let baseline=initialPlans
+  let drafts=copyPlans(baseline)
   let editing=0
   const getPlan=()=>drafts[editing]
   const removed=[null,null]
@@ -25,18 +26,28 @@ function createPlanner({getPlans, onApply}) {
   const renderSequence=createSequence({
     list:$('#sequence'), interval:$('#plan-interval'), onEdit:editTargets, onChange:renderPlanner, onDuplicate:duplicate
   })
-  const library=createLibrary({
-    getDrafts:()=>drafts, hasChanges, validate,
-    load(plans){
+  createLibrary({
+    getDrafts:()=>drafts, hasChanges, validate, session,
+    load(plans,section=editing){
       removed.fill(null)
+      baseline=plans
       drafts=copyPlans(plans)
-      openPlanner(editing)
+      openPlanner(section)
+    },
+    saved(){
+      baseline=copyPlans(drafts)
+      renderPlanner('Treino salvo.')
+    },
+    discard(){
+      removed.fill(null)
+      drafts=copyPlans(baseline)
+      renderPlanner('Alterações descartadas.')
+      $('#save-workout').focus()
     }
   })
 
   function hasChanges(){
-    const plans=getPlans()
-    return drafts.some((draft,i)=>!samePlan(draft,plans[i]))
+    return !samePlan(drafts,baseline)
   }
 
   function add(exerciseId,index){
@@ -94,25 +105,16 @@ function createPlanner({getPlans, onApply}) {
     hint.textContent=plan.interval?'Arraste um exercício para cá ou desative o intervalo.':'Arraste um exercício para cá ou selecione e use a seta central.'
     const changed=hasChanges()
     $('#planner-tab').classList.toggle('dirty',changed)
-    $('#feedback').textContent=message || (changed?'Pendente de aplicar':'')
+    $('#discard').hidden=!changed
+    $('#feedback').textContent=message || (changed?'Não salvo':'')
   }
 
   function openPlanner(i){
-    if(!drafts){
-      drafts=copyPlans(getPlans())
-      library.identify(drafts)
-    }
     editing=i
     catalog.resetFilters()
     renderPlanner()
   }
   plannerTabs.forEach((button,i)=>button.onclick=()=>openPlanner(i))
-  $('#discard').onclick=()=>{
-    removed.fill(null)
-    drafts=null
-    openPlanner(editing)
-    $('#feedback').textContent='Alterações descartadas.'
-  }
   function validate(){
     const issue=validateDrafts(drafts)
     if(issue){
@@ -123,23 +125,8 @@ function createPlanner({getPlans, onApply}) {
     }
     return true
   }
-  $('#apply').onclick=()=>{
-    if(!validate()) return
-    const next=copyPlans(drafts)
-    try{
-      savePlans(next)
-    }catch{
-      $('#feedback').textContent='Não foi possível salvar neste navegador. Rascunhos mantidos.'
-      return
-    }
-    removed.fill(null)
-    onApply(next)
-    renderPlanner('Warmup e WOD aplicados.')
-  }
   function leave(){
     transfers.clear()
-    // Ao voltar do cronômetro, preserve o vínculo com o treino em edição.
-    if(!hasChanges() && !library.hasSelection() && !removed.some(Boolean)) drafts=null
   }
   return {open:openPlanner,leave}
 }

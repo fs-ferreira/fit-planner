@@ -10,12 +10,24 @@ function startApp() {
   // A página inicial preserva a seção aberta e o estado do Planner.
   let section=null
   const planner=createPlanner({
-    getPlans:()=>plans,
-    onApply(next){
-      plans=next
-      workout.applyPlans(next)
+    initialPlans:plans,
+    session:{
+      affected:workout.affected,
+      hasProgress:workout.hasProgress,
+      resume:()=>openSession(workout.index),
+      use(next){
+        plans=next.plans
+        workout.applyPlans(next)
+        openSession(0)
+      }
     }
   })
+
+  function openSession(i){
+    enter(i)
+    window.scrollTo(0,0)
+    timerTabs[i].focus({preventScroll:true})
+  }
 
   function showSection(i){
     const home=i==='home'

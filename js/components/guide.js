@@ -56,14 +56,14 @@ function initGuide({prepare,previewTimer}){
     },
     {
       target:()=>$('.plan-actions'),
-      title:'Salve e aplique',
-      text:'Salvar guarda uma cópia em Meus treinos. Aplicar envia Warmup e WOD aos cronômetros. Descartar recupera o último plano aplicado.'
+      title:'Salve ou use na sessão',
+      text:'Salvar guarda o treino em Meus treinos. Lá, escolha Editar para mudar o plano ou Usar na sessão para abrir o Warmup sem perder o rascunho.'
     },
     {
       timer:true,
       target:()=>innerWidth>=900 && innerHeight>=520 ? $('.clock') : $('.clock .buttons'),
       title:'Controle o tempo',
-      text:'Iniciar dá 10 segundos de preparação. Use a seta na borda esquerda da sequência para ampliá-la sem pausar. Trocar de aba ou abrir a ajuda pausa o treino.'
+      text:'Iniciar dá 10 segundos de preparação. A seta na borda da sequência amplia a lista. Cargas pausa o relógio para ajustar os pesos só nesta sessão.'
     },
     {
       timer:true,

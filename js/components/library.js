@@ -1,6 +1,6 @@
 'use strict'
 
-function createLibrary({getDrafts, hasChanges, validate, load}) {
+function createLibrary({getDrafts, hasChanges, validate, load, saved: onSaved, discard, session}) {
   const { $, iconButton, createEditor } = UI
   const { formats, clockText } = WorkoutFormats
   const library = $('#library-dialog')
@@ -19,16 +19,6 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
     selected = entry
     opener.querySelector('span').textContent = entry?.name ?? 'Meus treinos'
     UI.setLabel(opener, entry ? 'Meus treinos · ' + entry.name : 'Meus treinos')
-  }
-
-  function identify(drafts) {
-    // Um mesmo conteúdo pode ter sido salvo sob mais de um nome.
-    try {
-      const matches = WorkoutLibrary.list().filter(item => Plans.samePlan(item.plans, drafts))
-      select(matches.length === 1 ? matches[0] : null)
-    } catch {
-      select(null)
-    }
   }
 
   function summary(plans) {
@@ -53,7 +43,7 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
       return
     }
     status.textContent = message || (items.length
-      ? 'Carregue um treino para editar no Planner. Use Aplicar para enviá-lo aos cronômetros.'
+      ? 'Editar abre uma cópia no Planner. Usar na sessão abre o Warmup e mantém seu rascunho.'
       : 'Nenhum treino salvo. Guarde o Warmup e o WOD atuais com um nome.')
     for (const entry of items) {
       const row = document.createElement('div')
@@ -63,17 +53,19 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
       const name = document.createElement('strong')
       name.textContent = entry.name
       info.append(name, summary(entry.plans))
-      const open = UI.createButton('secondary compact-action load-workout', 'Carregar')
-      open.setAttribute('aria-label', 'Carregar ' + entry.name)
+      const open = UI.createButton('secondary compact-action edit-workout', 'Editar')
+      open.setAttribute('aria-label', 'Editar ' + entry.name)
       open.onclick = () => {
-        const unsaved = hasChanges() && !Plans.samePlan(getDrafts(), selected?.plans)
-        if (unsaved && !Plans.samePlan(getDrafts(), entry.plans)) promptAction('load', entry)
+        if (hasChanges() && !Plans.samePlan(getDrafts(), entry.plans)) promptAction('load', entry)
         else loadEntry(entry)
       }
+      const use = UI.createButton('primary compact-action use-workout', 'Usar na sessão')
+      use.setAttribute('aria-label', 'Usar na sessão · ' + entry.name)
+      use.onclick = () => requestSession(entry)
       const rename = iconButton('pencil', 'Renomear ' + entry.name, () => promptAction('rename', entry))
       const remove = iconButton('trash', 'Excluir ' + entry.name, () => promptAction('remove', entry))
       remove.classList.add('danger')
-      row.append(info, open, rename, remove)
+      row.append(info, open, use, rename, remove)
       list.append(row)
     }
   }
@@ -82,11 +74,47 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
     library.close()
     select(entry)
     load(entry.plans)
-    $('#feedback').textContent = hasChanges() ? 'Carregado · Aplicar para usar' : 'Treino carregado.'
+    $('#feedback').textContent = 'Em edição'
     opener.focus()
   }
 
-  function promptAction(mode, entry = null) {
+  function openBlank() {
+    library.close()
+    select(null)
+    load(Plans.emptyPlans(), 0)
+    $('#feedback').textContent = 'Novo treino'
+    $('#exercise-search').focus()
+  }
+
+  function requestSession(entry) {
+    const plans = entry ? entry.plans : getDrafts()
+    if (entry && Plans.validateDrafts(plans)) {
+      status.textContent = 'Use Editar para revisar as metas e o formato antes de usar este treino.'
+      return
+    }
+    const next = {plans: Plans.copyPlans(plans), name: entry?.name ?? selected?.name, fresh: Boolean(entry)}
+    const affected = session.affected(next)
+    if (affected.length) return promptAction('replace', next, affected.join(' e '))
+    const feedback = entry ? status : $('#feedback')
+    if (storeSession(next, message => feedback.textContent = message)) startSession(next)
+  }
+
+  function storeSession(next, fail) {
+    try {
+      Plans.savePlans(next.plans)
+      return true
+    } catch {
+      fail('Falha ao gravar neste navegador. A sessão e o rascunho foram mantidos.')
+      return false
+    }
+  }
+
+  function startSession(next) {
+    library.close()
+    session.use(next)
+  }
+
+  function promptAction(mode, entry = null, sections = '') {
     action = mode
     target = entry
     const name = '“' + entry?.name + '”'
@@ -95,17 +123,20 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
       update: ['Atualizar treino', 'Substituir as duas seções de ' + name + ' pelas do Planner.', 'Atualizar'],
       rename: ['Renomear treino', 'O conteúdo do treino será mantido.', 'Renomear'],
       remove: ['Excluir treino?', 'Excluir ' + name + ' de Meus treinos? O Planner e os cronômetros serão mantidos.', 'Excluir'],
-      load: ['Substituir alterações?', 'Carregar ' + name + ' vai substituir as alterações pendentes nas duas seções.', 'Carregar']
+      load: ['Substituir alterações?', 'Editar ' + name + ' vai substituir as alterações pendentes nas duas seções.', 'Editar'],
+      blank: ['Abrir treino em branco?', 'As alterações não salvas do Warmup e do WOD serão perdidas. Os treinos salvos e a sessão atual serão mantidos.', 'Abrir em branco'],
+      discard: ['Descartar alterações?', 'As alterações não salvas do Warmup e do WOD serão perdidas. A sessão atual será mantida.', 'Descartar'],
+      replace: ['Substituir sessão?', 'Você perderá o progresso e os ajustes de carga de ' + sections + '. Os treinos salvos serão mantidos.', 'Usar na sessão']
     }
     const [title, note, button] = options[mode]
-    const confirm = mode === 'remove' || mode === 'load'
+    const confirm = ['remove','load','blank','discard','replace'].includes(mode)
     $('#workout-heading').textContent = title
     $('#workout-note').textContent = note
     $('#workout-label').hidden = confirm
     $('#save-copy').hidden = mode !== 'update'
     input.value = entry?.name ?? ''
     submit.textContent = button
-    submit.classList.toggle('danger', mode === 'remove')
+    submit.classList.toggle('danger', mode === 'remove' || mode === 'discard')
     if (!editor.dialog.open) editor.open()
     editor.clearError()
     if (confirm) $('#cancel-workout').focus()
@@ -116,7 +147,8 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
   }
 
   editor.onSubmit(fail => {
-    if (action === 'load') return true
+    if (action === 'load' || action === 'blank' || action === 'discard') return true
+    if (action === 'replace') return storeSession(target, message => fail(submit, message, false))
     const focus = action === 'remove' ? submit : input
     try {
       const result = action === 'remove' ? WorkoutLibrary.remove(target)
@@ -131,7 +163,10 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
   })
 
   function afterSubmit() {
+    if (action === 'blank') return openBlank()
     if (action === 'load') return loadEntry(target)
+    if (action === 'discard') return discard()
+    if (action === 'replace') return startSession(target)
     if (action === 'remove' || action === 'rename') {
       if (selected?.id === target.id) select(saved)
       renderList(action === 'remove' ? 'Treino excluído.' : 'Treino renomeado.')
@@ -139,12 +174,25 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
       return
     }
     select(saved)
-    $('#feedback').textContent = hasChanges() ? 'Salvo · Aplicar para usar' : 'Treino salvo.'
+    onSaved()
   }
 
   opener.onclick = () => {
     renderList()
+    $('#return-session').hidden = !session.hasProgress()
     library.showModal()
+  }
+  $('#new-workout').onclick = () => {
+    if (hasChanges()) promptAction('blank')
+    else openBlank()
+  }
+  $('#return-session').onclick = () => {
+    library.close()
+    session.resume()
+  }
+  $('#discard').onclick = () => promptAction('discard')
+  $('#apply').onclick = () => {
+    if (validate()) requestSession()
   }
   $('#close-library').onclick = () => library.close()
   $('#save-workout').onclick = () => {
@@ -159,5 +207,4 @@ function createLibrary({getDrafts, hasChanges, validate, load}) {
     promptAction('create')
     input.value = name
   }
-  return {identify, hasSelection: () => Boolean(selected)}
 }

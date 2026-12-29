@@ -21,6 +21,31 @@ function setup(storage = new Map()) {
   return vm.runInContext('({ Plans, WorkoutFormats, CatalogData, WorkoutLibrary, Families, Stations })', context)
 }
 
+test('um treino em branco começa independente e exige as duas sequências antes de salvar', () => {
+  const storage = new Map()
+  const {Plans, Stations, WorkoutLibrary} = setup(storage)
+  const active = Plans.loadPlans()
+  Plans.savePlans(active)
+  WorkoutLibrary.save('Anterior',active)
+  const drafts = Plans.emptyPlans()
+  for (const [i,plan] of drafts.entries()) {
+    assert.equal(plan.interval,null)
+    assert.equal(plan.order.length,0)
+    assert.equal(Object.keys(plan.stations).length,0)
+    assert.ok(Plans.samePlan(plan.levels,active[i].levels))
+    assert.ok(Plans.samePlan(plan.format,active[i].format))
+    assert.equal(Plans.validateDrafts(drafts).section,i)
+    assert.ok(WorkoutLibrary.save('Novo',drafts).error)
+    Plans.insert(plan,Stations.create('bike',i,plan.levels.length))
+  }
+  assert.equal(Plans.validateDrafts(drafts),null)
+  assert.ok(WorkoutLibrary.save('Novo',drafts).entry)
+  assert.equal(WorkoutLibrary.list().length,2)
+  assert.ok(Plans.samePlan(WorkoutLibrary.list()[1].plans,active))
+  assert.ok(Plans.samePlan(Plans.loadPlans(),active))
+  assert.equal(Plans.emptyPlans()[0].order.length,0)
+})
+
 test('treinos com nome sobrevivem à recarga e são independentes das seções aplicadas', () => {
   const storage = new Map()
   const { Plans, WorkoutLibrary } = setup(storage)
@@ -39,6 +64,137 @@ test('treinos com nome sobrevivem à recarga e são independentes das seções a
   assert.equal(b.plans[1].stations.row.levels[1].targets.row.weight, 12.5)
   assert.equal(b.plans[1].format.type, 'tabata')
   assert.equal(a.plans[1].format.type, 'amrap')
+})
+
+test('cargas da sessão isolam níveis, variações, estações repetidas, intervalo e biblioteca', () => {
+  const storage = new Map()
+  const { Plans, Stations, WorkoutLibrary } = setup(storage)
+  const drafts = Plans.normalizePlans([null, {
+    levels: ['A','B','C'], order: ['rope','clean'], interval: 'row'
+  }])
+  const plan = drafts[1]
+  const rope = plan.stations.rope
+  rope.varyByLevel = true
+  rope.levels[1].targets.rope.weight = 3
+  Stations.choose(rope,1,'doubleUnder',1)
+  plan.stations.clean.levels[2].targets.clean.weight = 35
+  const copy = Plans.duplicate(plan,'clean')
+  Plans.savePlans(drafts)
+  WorkoutLibrary.save('Força', drafts)
+  const before = Plans.copyPlans(drafts)
+  const {plan: session} = Plans.withSessionLoads(plan, [
+    {id: 'row', values: ['8','10','12'], unit: 'kg'},
+    {id: 'rope', values: ['','2,5',''], unit: 'kg'},
+    {id: 'clean', values: ['10.5','20','  '], unit: 'lbs'}
+  ])
+  assert.equal(Stations.active(session.stations.row)[2].weight, 12)
+  assert.equal(session.stations.rope.levels[1].targets.doubleUnder.weight, 2.5)
+  assert.equal(session.stations.rope.levels[1].targets.rope.weight, 3)
+  const loads = Stations.active(session.stations.clean)
+  assert.deepEqual(Array.from(loads, target => target.weight), [10.5,20,null])
+  assert.ok(loads.every(target => target.weightUnit === 'lbs' && target.amount === loads[0].amount))
+  assert.equal(Stations.active(session.stations[copy])[2].weight, 35)
+  assert.ok(Plans.samePlan(before, drafts))
+  assert.ok(Plans.samePlan(before, setup(storage).Plans.loadPlans()))
+  assert.ok(Plans.samePlan(before, setup(storage).WorkoutLibrary.list()[0].plans))
+})
+
+test('carga inválida no último nível mantém todos os pesos anteriores', () => {
+  const { Plans } = setup()
+  const plan = Plans.loadPlans()[1]
+  const before = Plans.copyPlans(plan)
+  for (const invalid of ['-1','2,3.4','peso','Infinity']) {
+    const result = Plans.withSessionLoads(plan, [
+      {id: 'row', values: ['2','3'], unit: 'lbs'},
+      {id: 'press', values: ['5',invalid], unit: 'kg'}
+    ])
+    assert.equal(result.id,'press')
+    assert.equal(result.index,1)
+    assert.ok(result.error)
+    assert.ok(Plans.samePlan(before,plan))
+  }
+})
+
+test('Ladder de peso ajusta a progressão da sessão e mantém o intervalo independente', () => {
+  const { Plans, WorkoutFormats } = setup()
+  const plan = Plans.loadPlans()[0]
+  plan.format = {type:'ladder',duration:480,metric:'kg',steps:[10,20]}
+  plan.stations.row.levels[0].targets.row.weight = 10
+  const {plan: session} = Plans.withSessionLoads(plan, [
+    {id:'row', values:[null], unit:'kg'},
+    {id:'bike', values:['5'], unit:'kg'}
+  ],'12,5 - 15 - 20')
+  assert.equal(WorkoutFormats.displayedTargets(session,'row',0)[0].weight,'12,5–15–20')
+  assert.equal(WorkoutFormats.displayedTargets(session,'bike',0)[0].weight,5)
+  assert.equal(WorkoutFormats.displayedTargets(plan,'row',0)[0].weight,'10–20')
+  assert.ok(Plans.withSessionLoads(plan, [],'3-0').error)
+})
+
+test('pesos por gênero são opcionais por estação e preservam a meta única, a memória e os níveis livres', () => {
+  const {Plans,Stations,WorkoutLibrary}=setup()
+  const plans=Plans.normalizePlans([null,{levels:['Base','Grupo A','Elite'],order:['clean','row']}])
+  const plan=plans[1]
+  const clean=plan.stations.clean
+  assert.equal(clean.splitWeights,false)
+  clean.splitWeights=true
+  Stations.setWeights(clean.levels[0].targets.clean,30,22.5)
+  Stations.setWeights(clean.levels[1].targets.clean,0,null)
+  Stations.setWeights(clean.levels[2].targets.clean,null,35)
+  const duplicate=Plans.duplicate(plan,'clean')
+  Stations.choose(clean,1,'hangClean')
+  Stations.choose(clean,1,'clean')
+  assert.equal(Plans.validateDrafts(plans),null)
+  assert.equal(Plans.genderPairs(plan),null)
+  Plans.savePlans(plans)
+  WorkoutLibrary.save('Duplas',plans)
+  for(const copy of [Plans.loadPlans()[1],WorkoutLibrary.list()[0].plans[1]]){
+    assert.equal(copy.levels.join('/'),'Base/Grupo A/Elite')
+    assert.equal(copy.stations.row.splitWeights,false)
+    for(const id of ['clean',duplicate]){
+      assert.equal(copy.stations[id].splitWeights,true)
+      const targets=Stations.active(copy.stations[id])
+      assert.equal(new Set(targets.map(t=>t.amount)).size,1)
+      assert.deepEqual(Array.from(targets,t=>[t.weight,Stations.femaleWeight(t)]),[[30,22.5],[0,null],[null,35]])
+    }
+  }
+  Stations.remap(clean,[2,0,0])
+  assert.deepEqual(Array.from(Stations.active(clean),Stations.femaleWeight),[35,22.5,22.5])
+  clean.levels[2].targets.clean.femaleWeight=-1
+  assert.equal(Plans.validateDrafts(plans).conflict,'clean')
+})
+
+test('a sessão aceita uma carga feminina isolada, inclusive na Ladder, e rejeita entradas inválidas',()=>{
+  const {Plans,Stations,WorkoutFormats}=setup()
+  const plan=Plans.loadPlans()[0]
+  plan.stations.row.splitWeights=true
+  const row={id:'row',values:[''],femaleValues:['12,5'],unit:'lbs'}
+  const adjusted=Plans.withSessionLoads(plan,[row]).plan
+  const target=Stations.active(adjusted.stations.row)[0]
+  assert.equal(target.weight,null)
+  assert.equal(Stations.femaleWeight(target),12.5)
+  assert.equal(Stations.hasLoad(Stations.active(plan.stations.row)[0]),false)
+  const invalid=Plans.withSessionLoads(plan,[{...row,femaleValues:['-3']}])
+  assert.ok(invalid.error && invalid.female)
+  adjusted.format={type:'ladder',metric:'lbs',duration:600,steps:[10,20]}
+  assert.equal(Plans.validateDrafts([adjusted]),null)
+  const [displayed]=WorkoutFormats.displayedTargets(adjusted,'row',0)
+  assert.equal(displayed.weight,null)
+  assert.equal(Stations.femaleWeight(displayed),'10–20')
+})
+
+test('agrupar pares antigos é explícito, respeita a origem das metas e preserva as duas cargas',()=>{
+  const {Plans,Stations}=setup()
+  const plan=Plans.normalizePlans([null,{levels:['Masc Base','Fem Base','Fem Forte','Masc Forte'],order:['row']}])[1]
+  const station=plan.stations.row
+  station.levels.forEach((level,i)=>{level.targets.row={amount:5+i,weight:10+i}})
+  const match=Plans.genderPairs(plan)
+  assert.equal(match.different,true)
+  assert.equal(match.pairs.map(p=>p.name).join('/'),'Base/Forte')
+  assert.equal(plan.levels.length,4)
+  Stations.remap(station,match.pairs.map(pair=>({...pair,preferFemale:true})))
+  assert.equal(station.splitWeights,true)
+  assert.deepEqual(Array.from(Stations.active(station),t=>[t.amount,t.weight,Stations.femaleWeight(t)]),
+    [[6,10,11],[7,13,12]])
 })
 
 test('editar, renomear e excluir afetam somente a versão escolhida', () => {

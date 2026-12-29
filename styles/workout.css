@@ -59,6 +59,41 @@ main {
 
 .clock .primary { min-width: 13vw; }
 
+#mode {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#session-name {
+  font-size: .86em;
+  font-weight: var(--semibold);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--gray);
+}
+
+#session-name:not(:empty)::before { content: ' · '; }
+#adjust-loads.adjusted { background: var(--tint); border-color: var(--accent-border); }
+
+@media (min-width: 741px) and (max-width: 1050px), (max-width: 450px) {
+  #adjust-loads span { display: none; }
+  #display #adjust-loads { padding-inline: 0; width: var(--button-size); }
+  #display #adjust-loads svg { display: block; }
+}
+
+@media (max-width: 740px) {
+  .expanded #session-name { display: none; }
+}
+
+@media (max-width: 374px) {
+  #display.expanded .clock {
+    grid-template-areas: "time mode" "time status" "progress progress" "actions actions";
+  }
+  #display.expanded .buttons { justify-content: center; }
+}
+
 #display .heading {
   min-height: max(8vh,52px);
 }
@@ -264,14 +299,84 @@ h1 {
   color: var(--accent);
   font-size: max(15px,.9em);
   white-space: normal;
-  overflow-wrap: anywhere;
+  padding: 0;
+  background: transparent;
   min-width: 0;
   max-width: 100%;
 }
 
 .goal-cell .goal-value + .weight { margin-top: 4px; }
 .empty-load { color: var(--gray); }
-.workout-goals .weight svg { flex: none; }
+.gender-icon {
+  font: 700 1.25em/1 "Segoe UI Symbol",sans-serif;
+  color: var(--accent);
+}
+
+.gender-key,.gender-loads {
+  grid-row: 3 / 5;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gender-key { grid-column: 1; }
+.gender-key .gender-icon { font-size: 1.15em; }
+.gender-loads > .weight,.gender-loads > .empty-load {
+  grid-area: auto;
+  line-height: 1.25;
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.workout-goals.split-loads:not(.single) .goal-cell { grid-row: 1 / 5; }
+.split-loads .goal-value { margin-bottom: 2px; }
+.one-level .single .gender-loads {
+  grid-area: 1 / 2;
+  grid-template-columns: auto minmax(0,1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+}
+.single .gender-key { grid-row: 1 / 3; }
+.single .gender-loads > .weight { grid-area: auto; }
+
+#workout-sequence:not(.one-level):has(.gender-key) {
+  --key-width: clamp(24px,2.4vw,48px);
+  --level-grid: var(--key-width) repeat(var(--levels),minmax(0,1fr));
+}
+
+#workout-sequence:not(.one-level):has(.gender-key) :is(#format,.workout-goals:not(.split-loads,.shared))::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1;
+}
+
+@container (min-width: 960px) {
+  #workout-sequence:not(.wide-goals,.one-level):has(.gender-key) .workout-goals:not(.shared) .goal-cell {
+    grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+    column-gap: 4px;
+  }
+  .movement { grid-column: 1/-1; }
+  #workout-sequence:not(.wide-goals,.one-level) .split-loads .goal-value {
+    grid-area: 3 / 1 / 5 / 2;
+    margin: 0;
+  }
+  .split-loads:not(.single) .gender-loads { grid-column: 2; }
+  #workout-sequence:not(.wide-goals,.one-level):has(.gender-key) .workout-goals:not(.shared) .goal-cell > :is(.weight,.empty-load) {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+}
+
+@container (max-width: 620px) {
+  #display .many-levels :is(.heading,li,.exercise-info) {
+    grid-template-columns: minmax(0,1fr);
+    row-gap: 6px;
+  }
+}
 .workout-goals.shared { grid-template-columns: 1fr; }
 
 .single .goal-cell {
@@ -282,7 +387,7 @@ h1 {
 }
 
 .single .goal-value { grid-area: 1 / 1; }
-.workout-goals.single .weight { grid-area: 1 / 2; }
+.workout-goals.single .goal-cell > .weight { grid-area: 1 / 2; }
 
 .shared .goal-cell {
   display: flex;

@@ -23,7 +23,7 @@ const WorkoutFormats = (() => {
     if(type==='rft') return Number.isInteger(rounds) && rounds>0 && rounds<=999
     if(type==='tabata') return duration===240
     if(usesMinutes(type)) return duration%60===0
-    if(type==='ladder') return ['reps','kg','lbs'].includes(metric) && Array.isArray(steps) &&
+    if(type==='ladder') return (metric==='reps' || Stations.weightUnits.includes(metric)) && Array.isArray(steps) &&
       steps.length>=2 && steps.every(n=>Number.isFinite(n) && n>0 && (metric!=='reps' || Number.isSafeInteger(n)))
     return true
   }
@@ -35,7 +35,7 @@ const WorkoutFormats = (() => {
   function formatSummary(format){
     const {type,rounds,steps,duration,metric}=format
     if(type==='rft') return rounds+(rounds===1?' volta':' voltas')+' · '+clockText(duration)
-    if(type==='ladder') return steps.map(formatNumber).join('–')+' '+(metric==='reps'?'rep.':metric)
+    if(type==='ladder') return steps.map(formatNumber).join('–')+(metric==='%'?'%':' '+(metric==='reps'?'rep.':metric))
     if(type==='tabata') return '8 × 20 s / 10 s'
     return clockText(duration)
   }
@@ -49,8 +49,12 @@ const WorkoutFormats = (() => {
     return /^(?:\d+\.?\d*|\.\d+)$/.test(value) ? Number(value) : NaN
   }
 
+  function readSteps(text){
+    return text.trim().split(/\s*[-–]\s*|\s+/).map(readDecimal)
+  }
+
   function ladderApplies(target,metric){
-    return metric==='reps' ? target.unit==='reps' : target.weight!==null && target.weightUnit===metric
+    return metric==='reps' ? target.unit==='reps' : Stations.hasLoad(target) && target.weightUnit===metric
   }
 
   function displayedTargets(plan,id,step){
@@ -60,7 +64,10 @@ const WorkoutFormats = (() => {
       if(id===plan.interval) return target
       if(type==='death') return {...target,amount:step+1}
       if(type==='ladder' && ladderApplies(target,metric)){
-        return {...target,[metric==='reps'?'amount':'weight']:steps.map(formatNumber).join('–')}
+        const progression=steps.map(formatNumber).join('–')
+        if(metric==='reps') return {...target,amount:progression}
+        return Stations.setWeights({...target},target.weight===null?null:progression,
+          Stations.femaleWeight(target)===null?null:progression)
       }
       return target
     })
@@ -94,5 +101,5 @@ const WorkoutFormats = (() => {
   }
 
   return { formats, defaultFormat, validFormat, clockText, formatSummary, formatNumber,
-    readDecimal, ladderApplies, displayedTargets, timeline, stageInfo, rotatesStations, usesMinutes }
+    readDecimal, readSteps, ladderApplies, displayedTargets, timeline, stageInfo, rotatesStations, usesMinutes }
 })()

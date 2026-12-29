@@ -38,7 +38,7 @@
 
 @media(max-width:640px) {
   #target-rows {
-    grid-template-columns: repeat(var(--levels),minmax(64px,1fr)) 68px;
+    grid-template-columns: 20px repeat(var(--levels),minmax(54px,1fr)) 68px;
     gap: var(--space-2);
   }
 
@@ -59,29 +59,33 @@
 
   #level-headings span {
     grid-row: 3;
+    grid-column: calc(var(--level) + 1);
   }
 
   #amount-fields input {
     grid-row: 4;
+    grid-column: calc(var(--level) + 1);
   }
 
   #target-rows hr {
     grid-row: 5;
   }
 
+  #weight-label { display: contents; }
+  #weight-label .gender-key { grid-row: 7; grid-column: 1; }
   #weight-switch {
     grid-row: 6;
   }
 
-  #weight-fields input,#weightUnit-shared {
+  #weight-fields .weight-pair,#weightUnit-shared {
     grid-row: 7;
   }
 
   #lift-label { grid-row: 3; grid-column: 1 / -1; }
   .shared-lift #amount-fields input { grid-row: 4; grid-column: 1 / -1; }
-  .shared-lift #level-headings span { grid-row: 7; grid-column: var(--level); }
-  .shared-lift #weight-switch { grid-row: 6; }
-  .shared-lift #weight-fields input,.shared-lift #weightUnit-shared { grid-row: 8; }
+  .shared-lift #level-headings span { grid-row: 7; }
+  .shared-lift #weight-label .gender-key { grid-row: 8; }
+  .shared-lift #weight-fields .weight-pair,.shared-lift #weightUnit-shared { grid-row: 8; }
 }
 
 @media(max-width:560px) {
@@ -379,7 +383,7 @@
   #catalog-tools { flex-wrap: wrap; }
   .editor .buttons { gap: var(--space-2); }
   .editor .buttons button { padding-inline: var(--space-2); }
-  #target-rows { grid-template-columns: repeat(var(--levels),minmax(54px,1fr)) 64px; }
+  #target-rows { grid-template-columns: 18px repeat(var(--levels),minmax(49px,1fr)) 64px; column-gap: 4px; }
   #level-headings { font-size: 12px; }
   .stepper .icon-button.compact-action { --button-size: var(--size-xs); }
 }

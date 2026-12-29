@@ -20,14 +20,21 @@ const Plans = (() => {
     return normalizePlans(plans)
   }
 
+  // Um rascunho novo começa vazio. Só a leitura de dados salvos recupera a sequência inicial.
+  function emptyPlans(){
+    return names.map((name,section)=>({
+      version:2,levels:section?['Iniciante','Avançado']:[name],format:defaultFormat(section),
+      stations:{},order:[],interval:null
+    }))
+  }
+
   function normalizePlans(plans){
-    return names.map((name,section)=>{
+    return emptyPlans().map((plan,section)=>{
       const saved=Array.isArray(plans?.[section]?.order) ? plans[section] : {}
-      const levels=Array.isArray(saved.levels) && saved.levels.length &&
-        saved.levels.every(level=>typeof level==='string' && level.trim())
-        ? [...saved.levels] : section ? ['Iniciante','Avançado'] : [name]
-      const plan={version:2,levels,format:validFormat(saved.format)?saved.format:defaultFormat(section),
-        stations:{},order:[],interval:null}
+      if(Array.isArray(saved.levels) && saved.levels.length &&
+        saved.levels.every(level=>typeof level==='string' && level.trim())) plan.levels=[...saved.levels]
+      if(validFormat(saved.format)) plan.format=saved.format
+      const {levels}=plan
       function accept(id){
         if(typeof id!=='string' || !/^[a-zA-Z0-9_-]+$/.test(id) || id in plan.stations) return false
         const station=saved.version===2
@@ -66,6 +73,35 @@ const Plans = (() => {
     return plan.levels.length===2 ? plan.levels.join(' / ') : ''
   }
 
+  // Sugestão para níveis que já eram pares. A conversão só acontece no editor.
+  function genderPairs(plan){
+    const groups=new Map()
+    for(const [i,name] of plan.levels.entries()){
+      const match=name.trim().match(/^(masc(?:ulino)?|fem(?:inino)?)\.?\s+(.+)$/i)
+      if(!match) return null
+      const key=match[2].toLowerCase()
+      const group=groups.get(key)??{name:match[2]}
+      const gender=/^m/i.test(match[1])?'male':'female'
+      if(gender in group) return null
+      group[gender]=i
+      groups.set(key,group)
+    }
+    const pairs=[...groups.values()]
+    if(pairs.length*2!==plan.levels.length) return null
+    let different=false
+    for(const station of Object.values(plan.stations)){
+      if(station.review || station.liftReview || station.splitWeights) return null
+      for(const {male,female} of pairs){
+        const m=station.levels[male],f=station.levels[female]
+        if(m.exerciseId!==f.exerciseId) return {blocked:true}
+        for(const [id,t] of Object.entries(m.targets)){
+          if(f.targets[id] && t.amount!==f.targets[id].amount) different=true
+        }
+      }
+    }
+    return {pairs,different}
+  }
+
   function savePlans(plans){
     localStorage.setItem(planKey,JSON.stringify(plans))
   }
@@ -82,8 +118,39 @@ const Plans = (() => {
     return {format:plan.format,levels:plan.levels,interval:plan.interval,order:plan.order,
       stations:selectedIds(plan).map(id=>{
         const station=plan.stations[id]
-        return {movements:station.levels.map(l=>l.exerciseId),targets:active(station)}
+        return {movements:station.levels.map(l=>l.exerciseId),splitWeights:station.splitWeights,targets:active(station)}
       })}
+  }
+
+  function loadLadder(plan){
+    return plan.format.type==='ladder' && plan.format.metric!=='reps'
+  }
+
+  // Trabalhe sempre numa cópia. Nem um erro no último nível altera a sessão aberta.
+  function withSessionLoads(plan,rows,steps){
+    const next=copyPlans(plan)
+    if(loadLadder(plan)){
+      next.format.steps=WorkoutFormats.readSteps(steps)
+      if(!validFormat(next.format)) return {error:'Informe pelo menos duas cargas positivas separadas por hífen.'}
+    }
+    const parse=text=>text.trim()?WorkoutFormats.readDecimal(text):null
+    for(const {id,values,femaleValues=values,unit} of rows){
+      const station=next.stations[id]
+      const ladder=loadLadder(plan) && id!==plan.interval
+      if(!ladder) station.weightUnit=unit
+      for(const [i,level] of station.levels.entries()){
+        if(ladder && station.weightUnit===plan.format.metric) continue
+        const male=parse(values[i])
+        const female=station.splitWeights?parse(femaleValues[i]):male
+        const target=level.targets[level.exerciseId]
+        Stations.setWeights(target,male,female)
+        if(!validTarget({...target,unit:station.unit,weightUnit:station.weightUnit})){
+          return {id,index:i,female:station.splitWeights && Stations.validWeight(male) && !Stations.validWeight(female),
+            error:'Informe um peso igual ou maior que zero ou deixe o campo vazio.'}
+        }
+      }
+    }
+    return {plan:next}
   }
 
   function validateDrafts(drafts){
@@ -182,7 +249,7 @@ const Plans = (() => {
     return true
   }
 
-  return {names,units,selectedIds,validTarget,loadPlans,normalizePlans,savePlans,copyPlans,samePlan,
-    sharedValue,conflictingUnits,levelLabel,validateDrafts,clearIntervalExercise,execution,
+  return {names,units,selectedIds,validTarget,emptyPlans,loadPlans,normalizePlans,savePlans,copyPlans,samePlan,
+    sharedValue,conflictingUnits,levelLabel,genderPairs,validateDrafts,clearIntervalExercise,execution,loadLadder,withSessionLoads,
     setIntervalExercise,insert,duplicate,moveExercise,removeExercise,restore}
 })()

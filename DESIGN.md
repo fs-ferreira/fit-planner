@@ -29,7 +29,7 @@ No CSS de cada tela, defina onde os componentes ficam e quanto espaço podem ocu
 
 | Uso | Componente | Medida de referência |
 | --- | --- | --- |
-| Aplicar, Concluir, Salvar no diálogo | `.primary` | 48 px |
+| Usar na sessão no Planner, Concluir, Salvar no diálogo, Aplicar à sessão | `.primary` | 48 px |
 | Excluir após confirmação | `.primary.danger` | 48 px |
 | Cancelar, Descartar, abrir a biblioteca | `.secondary` | 48 px |
 | Iniciar, Pausar, Continuar e Reiniciar | `.clock .buttons` | 56 px |

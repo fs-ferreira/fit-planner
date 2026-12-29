@@ -8,7 +8,7 @@ O treino inicial usa bicicleta ergométrica, colchonete e barra com até 10 kg e
 
 Escolha **Abrir Planner** para montar um treino ou **Guia rápido** para conhecer as ferramentas. Em **Treino atual**, os cartões mostram o formato, a quantidade de estações e a duração de cada seção do último plano aplicado. O tempo total soma as duas seções, sem a preparação. Clique em **Warmup** ou **WOD** para abrir o cronômetro e use **Iniciar** quando estiver pronto.
 
-Clique na marca **Fit Planner** para voltar ao início. Se houver uma contagem em andamento, ela ficará pausada. As alterações do Planner só aparecem nos cartões depois de **Aplicar**.
+Clique na marca **Fit Planner** para voltar ao início. Se houver uma contagem em andamento, ela ficará pausada. As alterações do Planner só aparecem nos cartões depois de **Usar na sessão**.
 
 ## Guia rápido
 
@@ -20,16 +20,27 @@ Depois de pular ou concluir, use **Ajuda (?)** ao lado do som para rever o guia.
 
 Cada treino reúne **Warmup e WOD**, com os formatos, tempos, níveis, exercícios, intervalos, metas e pesos de cada seção.
 
+Para começar do zero, abra a pasta **Meus treinos** no Planner e escolha **Novo treino em branco**. O Warmup e o WOD começam sem exercícios nem intervalo, com os formatos e níveis iniciais. Se houver alterações pendentes, confirme a substituição ou cancele para voltar ao rascunho. A sessão e os treinos salvos são preservados. Inclua pelo menos um exercício em cada sequência antes de salvar ou usar na sessão.
+
 1. Monte o treino no **Planner**, clique em **Salvar**, dê um nome e confirme. Use nomes distintos para identificar os treinos.
-2. Abra **Meus treinos** pelo botão de pasta, que mostra o nome do treino em edição. Use **Carregar** para trazer as duas seções ao Planner. Se houver alterações pendentes que ainda não foram salvas, confirme a substituição ou cancele para guardá-las antes.
+2. Abra **Meus treinos** pelo botão de pasta. **Editar** abre uma cópia no Planner e mantém a sessão atual. Confirme a substituição se houver um rascunho diferente com alterações pendentes.
 3. Faça as alterações e escolha **Salvar → Atualizar** para substituir o treino em edição. Escolha **Salvar como novo** para criar uma cópia com outro nome.
 4. Na lista, use o lápis para renomear ou a lixeira para excluir. A exclusão pede confirmação e mantém o conteúdo aberto no Planner e nos cronômetros.
 
-**Aplicar** envia as duas seções do Planner aos cronômetros e guarda o plano de execução. **Salvar** grava uma versão na biblioteca. São ações independentes. **Descartar** volta ao último plano aplicado e preserva a biblioteca. Os dados ficam neste navegador, sem sincronização entre dispositivos.
+O botão de pasta mostra o nome do treino em edição. **Descartar** aparece quando há alterações pendentes e recupera a versão aberta ou salva mais recentemente no Planner. O treino da sessão pode ser outro. Os dados ficam neste navegador, sem sincronização entre dispositivos.
+
+## Usar na sessão
+
+- Em **Meus treinos**, escolha **Usar na sessão** para abrir o Warmup de um treino salvo com os dois cronômetros prontos. Seu rascunho fica aberto no Planner. Se já houver tempo ou cargas a preservar, confirme a troca ou escolha **Voltar à sessão** para retomá-la.
+- No **Planner**, **Usar na sessão** envia o rascunho aos cronômetros sem atualizar a biblioteca. Só as seções com mudanças na execução são reiniciadas. Use **Iniciar** quando estiver pronto.
+- No **Warmup** ou **WOD**, abra **Cargas** pelo botão de haltere. Ajuste os pesos de cada nível, incluindo o intervalo. As estações com divisão por gênero mostram duas linhas, ♂ e ♀. A unidade vale para a estação toda. Deixe um campo vazio para remover o peso. Na Ladder por peso, edite a progressão compartilhada das voltas.
+- **Aplicar à sessão** confirma os pesos temporários. Para desfazer, escolha **Restaurar cargas originais** e confirme. **Cancelar** mantém as cargas anteriores. Se o relógio estava em andamento, ele fica pausado até você clicar em **Continuar**.
+
+As cargas temporárias sobrevivem à troca de abas e ao reinício do cronômetro. Elas ficam apenas na memória e são descartadas ao substituir a seção ou recarregar a página. O plano de execução guardado no navegador mantém as cargas de antes dos ajustes.
 
 ## Escolher o formato
 
-No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das abas, identificado pelo relógio e pelo lápis. Passe o mouse sobre cada formato ou use **Tab** para ler a descrição. Escolha um formato, ajuste os campos e clique em **Concluir**. **Aplicar** salva as duas seções juntas. Alterar o conteúdo em execução reinicia o cronômetro da seção. Editar somente as metas de uma variação inativa preserva a contagem.
+No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das abas, identificado pelo relógio e pelo lápis. Passe o mouse sobre cada formato ou use **Tab** para ler a descrição. Escolha um formato, ajuste os campos e clique em **Concluir**. **Usar na sessão** guarda as duas seções juntas. Editar somente as metas de uma variação inativa preserva a contagem.
 
 | Formato | Configuração e execução |
 |---|---|
@@ -48,6 +59,8 @@ Para ajustar minutos, segundos ou voltas, digite o valor ou use os botões **−
 
 Abra **Níveis** no mesmo diálogo para renomear, adicionar ou remover níveis da seção. Cada novo nível copia os valores do último para você ajustar. Mantenha ao menos um nível e use nomes distintos.
 
+Os nomes dos níveis são livres. Para treinos antigos com pares como **Masc Base** e **Fem Base**, o Planner oferece o agrupamento em **Níveis** quando todos os nomes formam pares. Se as metas diferirem, escolha quais manter para a seção. Os movimentos de cada par precisam coincidir antes de agrupar. Confira o rascunho antes de salvar. Cancelar mantém os níveis separados.
+
 ## Escolher o movimento
 
 Arraste o exercício para a sequência ou selecione a linha e use a seta central **Enviar**. Nos exercícios individuais, a estação entra com as metas iniciais. Nas famílias, escolha o movimento e confirme em **Adicionar**. O lápis permite rever essa configuração depois.
@@ -55,7 +68,7 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 - Nas famílias simples, comece com o mesmo movimento para todos. Se houver dois ou mais níveis, ative **Variar movimento por nível** para escolher uma opção por coluna. Ao desligar, escolha qual movimento compartilhar se as opções forem diferentes.
 - Cada nível lembra as metas e cargas que você usou em cada variação daquela estação. Por exemplo, configure 25 Double-Unders, troque para Single-Under e volte para Double-Under. A meta volta a 25.
 - No WOD e no Warmup com um único nível, **Meta** e **Peso** têm colunas fixas nas estações e no intervalo. A coluna de peso fica vazia nos exercícios sem carga.
-- Com vários níveis, siga a coluna do seu nível para ver a variação, a meta e a carga quando informada. Se só o peso mudar, a meta comum fica junto ao nome do exercício. Um traço na coluna de peso indica que o nível está sem carga.
+- Com vários níveis, siga a coluna do seu nível. Nas estações com divisão por gênero, a meta aparece uma única vez por nível e cada linha de carga é identificada por ♂ ou ♀. Um traço indica ausência de carga. Nas estações sem divisão, uma meta comum pode aparecer junto ao nome do exercício.
 
 | Família | Movimentos |
 | --- | --- |
@@ -77,7 +90,7 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 
 Cada estação de Clean ou Snatch com barra tem uma única variação e uma **Meta comum** para todos. Só os pesos variam por nível. Para usar outra variação no mesmo treino, adicione outra estação. Ao voltar a uma variação, você recupera a meta comum e as cargas individuais.
 
-Se um treino antigo tiver variações ou quantidades diferentes na mesma estação, o Planner sugere o movimento e a meta do primeiro nível e mostra os valores anteriores para revisão antes de salvar ou aplicar. Uma carga de outro movimento fica na memória da variação original.
+Se um treino antigo tiver variações ou quantidades diferentes na mesma estação, o Planner sugere o movimento e a meta do primeiro nível e mostra os valores anteriores para revisão antes de salvar ou usar na sessão. Uma carga de outro movimento fica na memória da variação original.
 
 Em **Saída**, escolha Floor (chão), Low Hang (abaixo dos joelhos), Hang (meio da coxa) ou High Hang (quadril). Em **Recepção**, escolha Muscle, Power ou Squat. O nome omite Floor e Squat. Por exemplo, Floor com Squat aparece como Clean e Hang com Power aparece como Hang Power Clean.
 
@@ -88,11 +101,13 @@ As 24 configurações resultam da combinação das [posições de saída](https:
 1. No **Planner**, escolha **Warmup** ou **WOD**.
 2. Em **Sequência**, o resumo mostra as metas na ordem dos níveis, por exemplo **30 / 20 rep.**. Clean e Snatch mostram a meta comum uma vez. Clique no resumo com o lápis para ver e editar movimentos, metas e pesos. O intervalo em destaque também permite edição.
 3. Em **Contar por**, escolha segundos, metros, calorias ou repetições uma vez por estação, para todos os níveis e variações. Preencha a meta de cada nível. Use números inteiros positivos para repetições.
-4. Ative **Peso** para preencher as cargas e escolha **kg** ou **lbs** para todos os níveis. Aceita-se vírgula ou ponto decimal. Deixe o campo vazio para um nível sem carga. Desativar o peso e concluir remove as cargas dos movimentos ativos da estação.
-5. Trocar a unidade preserva os números digitados. Se um plano antigo misturar unidades, confira os valores anteriores no editor e escolha a unidade comum antes de aplicar.
-6. Use **Concluir** para atualizar o rascunho do exercício e **Aplicar** para salvar as duas seções neste navegador. **Cancelar** fecha a edição atual. **Descartar** cancela as alterações pendentes das duas seções.
+4. Ative **Peso** e escolha **kg**, **lbs** ou **%** para todos os níveis. O percentual indica a fração da carga máxima da pessoa no exercício. Digite **75** para exibir **75%**. Aceita-se vírgula ou ponto decimal. Deixe o campo vazio para indicar ausência de carga. Desativar o peso e concluir remove as cargas dos movimentos ativos da estação.
+5. Trocar a unidade preserva os números digitados. Se um plano antigo misturar unidades, confira os valores anteriores no editor e escolha a unidade comum antes de usar na sessão.
+6. Use **Concluir** para atualizar o rascunho do exercício e **Salvar** para guardar as duas seções em Meus treinos. **Cancelar** fecha a edição atual. **Descartar** cancela as alterações pendentes das duas seções.
 
-Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, use **8 repetições com 4 kg** no nível Iniciante e **12 repetições com 8 kg** no Avançado.
+**Variar peso por gênero** é opcional em cada estação, inclusive no intervalo. Por padrão, cada nível tem um peso. Ao ativar, o peso atual é copiado para as linhas ♂ (masculino) e ♀ (feminino). O movimento e a meta continuam os mesmos para ambos. Ao desligar com valores diferentes, escolha qual linha de pesos manter.
+
+Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, um nível chamado **Base** pode ter **8 repetições** com **12 kg** na linha ♂ e **8 kg** na linha ♀.
 
 ## Montar a sequência
 
@@ -105,10 +120,10 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, us
 - Para usar os botões centrais, selecione uma linha. **Enviar** acrescenta o exercício ao fim da sequência. **Devolver** o retira. As outras duas setas sobem ou descem a estação selecionada uma posição.
 - Pelo teclado, use **Tab** para focar o exercício e **Enter** ou **Espaço** para selecioná-lo. Com a linha em foco, **Alt + →** envia, **Alt + ←** devolve e **Alt + ↑** ou **Alt + ↓** reordena.
 - **Duplicar** cria uma cópia independente com a memória das variações. A cópia entra abaixo da estação original. Duplicar o intervalo insere a cópia no início da sequência.
-- Para remover uma estação, arraste-a de volta ao catálogo ou selecione-a e use **Devolver**. **Desfazer** recupera a última remoção de cada seção no rascunho, sem perder edições posteriores. Adicionar pelo catálogo começa uma nova estação. O histórico de remoções termina ao aplicar, descartar, carregar outro treino ou recarregar a página.
+- Para remover uma estação, arraste-a de volta ao catálogo ou selecione-a e use **Devolver**. **Desfazer** recupera a última remoção de cada seção no rascunho, sem perder edições posteriores. Adicionar pelo catálogo começa uma nova estação. O histórico de remoções termina ao descartar, abrir outro treino para edição ou recarregar a página.
 - O botão de repetição define o intervalo opcional. Ao trocar o intervalo, o anterior ocupa o lugar do exercício escolhido. O intervalo fica fixo durante a reordenação. O ícone de repetição riscado o mantém como estação, enquanto arrastá-lo ao catálogo ou usar **Devolver** o retira da montagem. Mantenha pelo menos um exercício além do intervalo.
-- O ponto na aba Planner indica alterações pendentes. Você pode alternar entre as seções durante a edição. Ao recarregar, o navegador recupera a última montagem salva. Se a gravação falhar, os rascunhos ficam disponíveis até você recarregar ou fechar a página.
-- Clique em **Aplicar** para salvar a ordem de cada seção. As telas de Warmup e WOD exibem a sequência salva.
+- O ponto na aba Planner indica alterações pendentes. Você pode alternar entre as seções durante a edição. Ao recarregar, o navegador recupera o último plano enviado aos cronômetros. Se a gravação falhar, os rascunhos ficam disponíveis até você recarregar ou fechar a página.
+- Clique em **Usar na sessão** para exibir a sequência no Warmup e no WOD.
 
 ## Catálogo e metas iniciais
 
@@ -208,7 +223,8 @@ O [index.html](index.html) contém a estrutura das telas e o modelo de ações d
 | Regras dos formatos, progressão e tempo das etapas | [formats.js](js/model/formats.js) |
 | Validação, intervalo e armazenamento | [plans.js](js/model/plans.js) |
 | Biblioteca de treinos com nome | [armazenamento](js/model/library.js) e [interface](js/components/library.js) |
-| Rascunhos e aplicação das duas seções | [planner.js](js/planner.js) |
+| Rascunhos das duas seções | [planner.js](js/planner.js) |
+| Ajustes temporários de carga | [session-loads.js](js/components/session-loads.js) |
 | Cronômetros e instruções de execução | [workout.js](js/workout.js) |
 | Filtros e esforço por categoria | [catalog.js](js/components/catalog.js) |
 | Sequência, arraste e metas na tela | [sequence.js](js/components/sequence.js), [transfer.js](js/components/transfer.js), [reorder.js](js/components/reorder.js) e [targets.js](js/components/targets.js) |

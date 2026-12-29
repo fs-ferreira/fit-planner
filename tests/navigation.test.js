@@ -18,11 +18,13 @@ function startNavigation(home = false) {
   const events = []
   const workout = {
     index: 0,
+    applyPlans(next) { events.push('usar ' + next.name) },
     open(i) { this.index = i; events.push('abrir ' + i) },
     pause() { events.push('pausar ' + this.index) }
   }
   let guide
   let entry
+  let session
   const source = readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8')
   vm.runInNewContext(source, {
     UI: { $: selector => elements[selector], initIcons() {}, markSelected() {} },
@@ -35,16 +37,31 @@ function startNavigation(home = false) {
       return { firstVisit() { events.push('verificar guia') } }
     },
     createWorkout: () => workout,
-    createPlanner: () => ({
-      open: i => events.push('editar ' + i),
-      leave: () => events.push('sair do Planner')
-    })
+    createPlanner(options) {
+      session = options.session
+      return {
+        open: i => events.push('editar ' + i),
+        leave: () => events.push('sair do Planner')
+      }
+    }
   })
 
   if (!home) entry.openPlanner()
   events.length = 0
-  return { elements, events, guide, entry }
+  return { elements, events, guide, entry, session }
 }
+
+test('usar um treino abre o Warmup e voltar à sessão retoma a última seção sem aplicar de novo', () => {
+  const { elements, events, session } = startNavigation()
+  session.use({name:'Força', plans:[], fresh:true})
+  assert.deepEqual(events, ['usar Força','sair do Planner','abrir 0'])
+  elements['#wod-tab'].onclick()
+  elements['#planner-tab'].onclick()
+  events.length = 0
+  session.resume()
+  assert.deepEqual(events, ['sair do Planner','abrir 1'])
+  assert.equal(elements['#display'].hidden, false)
+})
 
 test('o início vem antes do guia e permite abrir o Warmup diretamente', () => {
   const { elements, events, entry } = startNavigation(true)

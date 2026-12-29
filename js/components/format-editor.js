@@ -3,13 +3,40 @@
 function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
   const { $, createEditor, iconButton, markSelected } = UI
   const { names } = Plans
-  const { formats, validFormat, formatNumber, readDecimal, usesMinutes } = WorkoutFormats
+  const { formats, validFormat, formatNumber, readSteps, usesMinutes } = WorkoutFormats
   const { setupChoice, setChoice } = Choice
   const editor=createEditor('format',onChange)
   const formatDialog=editor.dialog
   const steppers=Array.from(editor.form.querySelectorAll('input[type=number]'),UI.createStepper)
   setupChoice($('#metric'),'ladder')
   const levelNames=$('#level-names')
+  const groupPanel=$('#group-levels')
+  let sources
+
+  function offerGrouping(plan){
+    const match=Plans.genderPairs(plan)
+    groupPanel.hidden=!match
+    if(!match) return
+    groupPanel.querySelector('p').textContent=match.blocked
+      ? 'Para agrupar os pares Masc e Fem, escolha o mesmo movimento em cada par.'
+      : 'Agrupe os pares Masc e Fem em '+match.pairs.map(pair=>pair.name).join(', ')+
+        '. Os dois pesos serão mantidos.'+(match.different?' Há metas diferentes. Escolha quais manter em toda a seção.':'')
+    $('#group-male').hidden=Boolean(match.blocked)
+    $('#group-female').hidden=!match.different
+    $('#group-male').textContent=match.different?'Manter metas masculinas':'Agrupar por gênero'
+    function group(preferFemale){
+      sources=match.pairs.map(pair=>({...pair,preferFemale}))
+      levelNames.replaceChildren()
+      match.pairs.forEach(({name},i)=>addLevel(name,i))
+      groupPanel.hidden=true
+      editor.clearError()
+      levelNames.querySelector('input').focus()
+    }
+    $('#group-male').onclick=()=>group(false)
+    $('#group-female').onclick=()=>group(true)
+  }
+
+  levelNames.oninput=()=>{groupPanel.hidden=true}
 
   function refreshLevelSummary(){
     const count=levelNames.children.length
@@ -32,6 +59,7 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     input.placeholder='Nome do nível'
     row.dataset.source=source
     const remove=iconButton('remove','Remover nível',()=>{
+      groupPanel.hidden=true
       const next=row.nextElementSibling || row.previousElementSibling
       row.remove()
       editor.clearError()
@@ -45,6 +73,7 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     return input
   }
   $('#add-level').onclick=()=>{
+    groupPanel.hidden=true
     const source=levelNames.lastElementChild.dataset.source
     addLevel('Nível '+(levelNames.children.length+1),source).select()
   }
@@ -123,7 +152,9 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     $('#rounds').value=format.rounds || 2
     setChoice($('#metric'),format.metric || 'reps')
     $('#steps').value=(format.steps || [21,15,9]).map(formatNumber).join('-')
-    $('#level-config').open=false
+    sources=levels.map((_,i)=>i)
+    offerGrouping(getPlan())
+    $('#level-config').open=!groupPanel.hidden
     levelNames.replaceChildren()
     levels.forEach(addLevel)
     chooseFormat(format.type)
@@ -144,7 +175,7 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     if(!format.duration) return fail($('#duration-min'),'Informe pelo menos 1 segundo.')
     if(type==='ladder'){
       format.metric=$('#metric').value
-      format.steps=$('#steps').value.trim().split(/\s*[-–]\s*|\s+/).map(readDecimal)
+      format.steps=readSteps($('#steps').value)
       if(!validFormat(format)) return fail($('#steps'),'Use dois ou mais valores positivos separados por hífen. Repetições devem ser inteiras.')
     }
     const rows=Array.from(levelNames.children)
@@ -155,9 +186,9 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
       return fail(rows[invalid].firstChild,'Use um nome diferente para cada nível.')
     }
     const plan=getPlan()
-    const sources=rows.map(row=>Number(row.dataset.source))
-    for(const station of Object.values(plan.stations)) Stations.remap(station,sources)
-    remapRemoved(sources)
+    const mapping=rows.map(row=>sources[Number(row.dataset.source)])
+    for(const station of Object.values(plan.stations)) Stations.remap(station,mapping)
+    remapRemoved(mapping)
     plan.levels=levels
     plan.format=format
     return true
