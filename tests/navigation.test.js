@@ -30,12 +30,14 @@ function startNavigation(home = false) {
   let guide
   let entry
   let session
+  let keydown
   const source = readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8')
   vm.runInNewContext(source, {
     UI: { $: selector => elements[selector], initIcons() {}, markSelected() {} },
     Plans: { emptyPlans: () => [{order:[]},{order:[]}], copyPlans: structuredClone },
     createToolbar: () => ({}),
     window: { scrollTo() {} },
+    document: { addEventListener(type,listener) { if(type==='keydown') keydown=listener } },
     initHome(callbacks) { entry = callbacks; return () => {} },
     initGuide(callbacks) {
       guide = callbacks
@@ -54,8 +56,24 @@ function startNavigation(home = false) {
 
   if (!home) entry.openPlanner()
   events.length = 0
-  return { elements, events, guide, entry, session }
+  return { elements, events, guide, entry, session, keydown }
 }
+
+test('Alt e setas alternam só entre Warmup e WOD e preservam os atalhos do Planner',()=>{
+  const {elements,events,keydown}=startNavigation()
+  const press=key=>{
+    let handled=false
+    keydown({key,altKey:true,preventDefault(){handled=true}})
+    return handled
+  }
+  assert.equal(press('ArrowRight'),false)
+  elements['#warmup-tab'].onclick()
+  events.length=0
+  for(const key of ['ArrowLeft','ArrowRight','ArrowRight','ArrowLeft']) assert.equal(press(key),true)
+  assert.deepEqual(events,['pausar 0','abrir 1','pausar 1','abrir 0'])
+  elements['#home-tab'].onclick()
+  assert.equal(press('ArrowLeft'),false)
+})
 
 test('abrir um treino salvo ou alterar o rascunho atualiza a sessão sem sair do Planner', () => {
   const { elements, events, session } = startNavigation()

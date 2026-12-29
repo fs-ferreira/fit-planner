@@ -37,17 +37,23 @@
     <button id="wod-tab" data-icon="wod">WOD</button>
   </nav>
   <div class="tools">
-    <button id="help" data-icon="help" class="icon-button secondary" aria-label="Ajuda · Ver demonstração" title="Ajuda · Ver demonstração" aria-haspopup="dialog" aria-controls="guide"></button>
-    <button id="sound" class="icon-button secondary"></button>
-    <button id="theme-toggle" data-icon="palette" class="icon-button secondary" popovertarget="themes" aria-label="Temas" title="Temas"></button>
-    <button id="full" class="secondary"></button>
+    <button id="settings-toggle" data-icon="settings" class="icon-button secondary" popovertarget="settings" aria-label="Configurações" title="Configurações"></button>
   </div>
 </header>
-<aside id="themes" class="popover" popover aria-label="Temas">
-  <div class="heading"><h2>Aparência</h2><button class="icon-button" data-icon="remove" popovertarget="themes" title="Fechar" aria-label="Fechar"></button></div>
-  <div class="segmented" role="group" aria-label="Tema"><button data-mode="dark">Escuro</button><button data-mode="light">Claro</button></div>
-  <div class="heading"><label class="field-label" for="color">Cor primária</label><input type="color" id="color" title="Escolher outra cor"></div>
-  <div id="palette" role="group" aria-label="Cores predefinidas"></div>
+<button id="settings-floating" data-icon="settings" class="icon-button secondary" popovertarget="settings" aria-label="Configurações" title="Configurações" hidden></button>
+<aside id="settings" class="popover" popover aria-label="Configurações">
+  <div class="heading"><h2>Configurações</h2><button class="icon-button" data-icon="remove" popovertarget="settings" aria-label="Fechar configurações" title="Fechar"></button></div>
+  <button id="board-toggle" class="toggle" data-icon="edit" role="switch" aria-checked="true">Cronômetro<span aria-hidden="true"></span></button>
+  <button id="sound" class="toggle" data-icon="sound" role="switch" aria-checked="true">Som<span aria-hidden="true"></span></button>
+  <button id="full" class="toggle" data-icon="full" role="switch" aria-checked="false">Tela cheia<span aria-hidden="true"></span></button>
+  <hr>
+  <button id="theme-toggle" data-icon="palette" data-end-icon="down" aria-expanded="false" aria-controls="themes">Aparência<span aria-hidden="true"></span></button>
+  <div id="themes" hidden>
+    <div class="segmented" role="group" aria-label="Tema"><button data-mode="dark">Escuro</button><button data-mode="light">Claro</button></div>
+    <div class="heading"><label class="field-label" for="color">Cor primária</label><input type="color" id="color" title="Escolher outra cor"></div>
+    <div id="palette" role="group" aria-label="Cores predefinidas"></div>
+  </div>
+  <button id="help" data-icon="help" data-end-icon="arrowRight" aria-haspopup="dialog" aria-controls="guide">Demonstração</button>
 </aside>
 <section id="home" role="main" aria-labelledby="home-title">
   <div class="home-banner">
@@ -93,6 +99,10 @@
   </div>
 </section>
 <main id="display" hidden>
+  <div id="board-heading" hidden>
+    <div><span id="board-section"></span><strong id="board-name"></strong></div>
+    <div class="board-limit"><span>Time cap</span><strong id="board-cap"></strong></div>
+  </div>
   <section class="clock">
     <div id="mode"><span id="session-mode"></span><span id="session-name"></span></div>
     <div id="status" role="status"></div>

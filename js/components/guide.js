@@ -406,7 +406,10 @@ function initGuide({prepare}){
     trigger.focus({preventScroll:true})
   }
 
-  help.onclick=()=>open()
+  help.onclick=()=>{
+    $('#settings').hidePopover()
+    open($(document.fullscreenElement?'#settings-floating':'#settings-toggle'))
+  }
   $('#guide-skip').onclick=finish
   back.onclick=()=>{ if(index>0) seek(index-1) }
   next.onclick=()=>index===steps.length-1 ? finish() : seek(index+1)

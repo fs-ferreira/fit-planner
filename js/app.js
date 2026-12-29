@@ -74,6 +74,17 @@ function startApp() {
   $('#create-workout').onclick=openPlanner
   $('#choose-workout').onclick=planner.chooseWorkout
   timerTabs.forEach((tab,i)=>tab.onclick=()=>enter(i))
+  document.addEventListener('keydown',event=>{
+    if(section===null || !$('#home').hidden || event.defaultPrevented) return
+    if(!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if(event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
+    // Evite navegar pelo histórico também nas extremidades das duas abas.
+    event.preventDefault()
+    const target=event.key==='ArrowLeft'?0:1
+    if(section===target || $('dialog[open],:popover-open')) return
+    enter(target)
+    timerTabs[target].focus({preventScroll:true})
+  })
   $('#home-tab').onclick=()=>{
     if(section!==null) workout.pause()
     renderHome(plans)

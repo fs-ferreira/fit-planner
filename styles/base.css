@@ -112,11 +112,3 @@ nav [aria-pressed=true]::before {
 
 .tools .icon-button { --button-size: var(--size); }
 .tools .secondary > svg { color: inherit; }
-#theme-toggle > svg { color: var(--accent); }
-
-header:has(+ #themes:popover-open) #theme-toggle {
-  background: var(--tint);
-  border-color: var(--accent);
-}
-
-#full { font-size: 15px; }

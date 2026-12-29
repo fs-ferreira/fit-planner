@@ -17,6 +17,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root { --ease-out: cubic-bezier(.2,.75,.25,1); }
+  :is(#settings-toggle,#settings-floating) svg,#theme-toggle svg:last-child {
+    transition: transform 200ms var(--ease-out);
+  }
+  body:has(#settings:popover-open) :is(#settings-toggle,#settings-floating) svg { transform: rotate(30deg); }
+  #themes:not([hidden]) { animation: rise 160ms var(--ease-out); }
 
   #home:not([hidden]),#planner:not([hidden]),#display:not([hidden]) {
     animation: appear 160ms ease-out;

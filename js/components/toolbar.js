@@ -1,17 +1,35 @@
 'use strict'
 
+function initSettings() {
+  const { $ } = UI
+  const themeToggle=$('#theme-toggle')
+  const themes=$('#themes')
+  const settings=$('#settings')
+  const settingsToggle=$('#settings-toggle')
+  const floating=$('#settings-floating')
+
+  function positionSettings(){
+    if(settings.matches(':popover-open')) UI.positionPopover(settings,floating.hidden?settingsToggle:floating,{align:'end',side:'bottom'})
+  }
+  settings.addEventListener('toggle',()=>{
+    if(settings.matches(':popover-open')) positionSettings()
+    else {
+      themes.hidden=true
+      themeToggle.setAttribute('aria-expanded','false')
+      settings.scrollTop=0
+    }
+  })
+  window.addEventListener('resize',positionSettings)
+  window.addEventListener('scroll',positionSettings,{passive:true})
+  themeToggle.onclick=()=>{
+    themes.hidden=!themes.hidden
+    themeToggle.setAttribute('aria-expanded',String(!themes.hidden))
+    if(!themes.hidden) themes.scrollIntoView({block:'nearest'})
+  }
+}
+
 function initTheme() {
   const { $, markSelected } = UI
-  const themeToggle=$('#theme-toggle')
-  const themePopover=$('#themes')
-
-  function positionThemePopover(){
-    if(!themePopover.matches(':popover-open')) return
-    UI.positionPopover(themePopover,themeToggle,{align:'end',side:'bottom'})
-  }
-  themePopover.addEventListener('toggle',positionThemePopover)
-  window.addEventListener('resize',positionThemePopover)
-  window.addEventListener('scroll',positionThemePopover,{passive:true})
   const root=document.documentElement
   const picker=$('#color')
   const modes=document.querySelectorAll('[data-mode]')
@@ -60,7 +78,9 @@ function createToolbar() {
   const { $ } = UI
   let audio
   let muted=false
+  initSettings()
   initTheme()
+  const settings=$('#settings')
 
   function enableAudio(){
     if(muted || !window.AudioContext) return
@@ -82,21 +102,23 @@ function createToolbar() {
     oscillator.stop(start+length)
   }
 
-  function tools(){
-    $('#sound').innerHTML=icon(muted?'mute':'sound')
-    UI.setLabel($('#sound'),muted?'Ativar som':'Silenciar')
-    const label=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'
-    $('#full').innerHTML=icon(document.fullscreenElement?'exit':'full')+'<span>'+label+'</span>'
-    UI.setLabel($('#full'),label)
-  }
   $('#sound').onclick=()=>{
     muted=!muted
     enableAudio()
     beep(650)
-    tools()
+    $('#sound').setAttribute('aria-checked',String(!muted))
+    $('#sound svg').outerHTML=icon(muted?'mute':'sound')
   }
-  $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-  document.onfullscreenchange=tools
-  tools()
+  $('#full').hidden=!document.fullscreenEnabled
+  $('#full').onclick=()=>{
+    if(settings.matches(':popover-open')) settings.hidePopover()
+    return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+  }
+  document.onfullscreenchange=()=>{
+    const full=Boolean(document.fullscreenElement)
+    $('#settings-floating').hidden=!full
+    $('#full').setAttribute('aria-checked',String(full))
+    $('#full svg').outerHTML=icon(full?'exit':'full')
+  }
   return {enableAudio, beep}
 }

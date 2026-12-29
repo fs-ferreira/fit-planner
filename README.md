@@ -27,13 +27,19 @@ A partir de 768 px, cada tela ocupa a altura disponível da janela (100 vh, ajus
 
 No celular, a página mantém a rolagem vertical. Ao redimensionar ou girar a tela, a demonstração repete o passo atual no novo layout.
 
+## Configurações
+
+Clique na engrenagem para abrir **Configurações**. Use os interruptores **Som** e **Tela cheia** ou abra **Aparência** para mudar o tema e a cor. Na tela cheia, a navegação fica oculta e a engrenagem permanece acessível no canto superior. Desligue **Tela cheia** ou pressione Esc para voltar.
+
+No Warmup e no WOD, o interruptor **Cronômetro** ativa ou desativa o modo somente quadro. Com o cronômetro desligado, a tela mostra a sequência, a seção, o formato, o nome do treino e o tempo configurado. O tempo é fixo e a contagem em andamento fica pausada. O quadro funciona na tela normal e na tela cheia. Ligue o interruptor novamente para retomar os controles.
+
 ## Demonstração
 
 Na primeira entrada no Planner, a demonstração começa automaticamente se você ainda não a viu. Um cartão explica cada passo e a área iluminada acompanha o cursor. O guia mostra como arrastar exercícios, configurar metas, cargas, séries e variações por nível, salvar um treino e iniciar o relógio. A simulação é silenciosa e usa uma cópia isolada da tela.
 
 Cada animação se repete até você mudar de passo. Use **Avançar** e **Voltar** ou as setas **→** e **←**. No oitavo passo, escolha **Concluir** para fechar. Para sair a qualquer momento, escolha **Pular** ou pressione **Esc**.
 
-Depois de pular ou concluir, use **Ajuda (?)** ao lado do som para rever o guia. Abrir a ajuda durante o treino pausa a contagem. Ao sair, você volta à mesma aba e pode usar **Continuar** para retomar. A preferência do guia fica em `hyrox-guide-v1`, separada dos treinos.
+Depois de pular ou concluir, use **Configurações → Demonstração** para rever o guia. Abrir a ajuda durante o treino pausa a contagem. Ao sair, você volta à mesma aba e pode usar **Continuar** para retomar. A preferência do guia fica em `hyrox-guide-v1`, separada dos treinos.
 
 ## Meus treinos
 
@@ -232,6 +238,7 @@ Com intervalo, faça o exercício destacado antes de cada item. Por exemplo, ao 
 - Defina o tempo total da seção no **Planner**. O relógio principal e a barra de progresso cobrem todas as voltas. Em EMOM, Death By… e Tabata, os segundos da etapa aparecem junto à instrução. EMOM e Death By… usam minutos inteiros. Tabata dura quatro minutos.
 - **Iniciar** começa uma preparação de dez segundos. Depois, o relógio segue automaticamente até 00:00 em todos os formatos. O painel emite bipes durante a preparação e nos dez segundos finais, além dos sinais de início, transição e fim.
 - Use **Pausar**, **Continuar** e **Reiniciar** para controlar o cronômetro. Trocar de aba no painel pausa a contagem.
+- No Warmup e no WOD, use **Alt + ←** para abrir o Warmup e **Alt + →** para abrir o WOD. No Planner, os mesmos atalhos transferem exercícios.
 - Use o cabeçalho para silenciar os avisos, mudar o tema ou entrar em tela cheia. O navegador salva as preferências de tema separadamente.
 - Em Warmup ou WOD, clique na seta da borda esquerda da sequência para expandi-la. A lista ocupa a largura da tela e o cronômetro, os avisos e os controles ficam na faixa superior. A seta invertida restaura a tela dividida sem interromper a contagem. A escolha vale para as duas seções até recarregar a página e funciona também em tela cheia.
 - Para usar o painel sem as animações de navegação, edição e execução, ative a preferência de redução de movimento no sistema.

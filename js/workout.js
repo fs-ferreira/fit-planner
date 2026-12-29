@@ -18,6 +18,23 @@ function createWorkout(plans, {enableAudio, beep}) {
   let name
   let current=sections[index]
   let lastSecond
+  let board=false
+
+  function updateBoard(){
+    display.classList.toggle('board',board)
+    display.classList.toggle('expanded',board || expand.getAttribute('aria-expanded')==='true')
+    $('#board-heading').hidden=!board
+    $('#board-toggle').setAttribute('aria-checked',String(!board))
+    $('#board-section').textContent=names[index]+' · '+formats[current.plan.format.type][0]
+    $('#board-name').textContent=name || ''
+    $('#board-cap').textContent=clockText(current.plan.format.duration)
+  }
+  $('#board-toggle').onclick=()=>{
+    if(!board && current.running) toggle()
+    board=!board
+    updateBoard()
+    if($('#settings').matches(':popover-open')) $('#settings').hidePopover()
+  }
 
   function revealStep(){
     const row=sheet.querySelector('.current-step')
@@ -90,6 +107,7 @@ function createWorkout(plans, {enableAudio, beep}) {
     current=sections[i]
     $('#session-name').textContent=name || ''
     $('#session-name').title=name || ''
+    updateBoard()
     const issue=Plans.validateDrafts([current.plan],i)
     const warning=$('#sequence-warning')
     warning.hidden=!issue
@@ -215,6 +233,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   }
 
   function toggle(){
+    if(board) return
     if($('#play').disabled) return
     if(current.running){
       tick()

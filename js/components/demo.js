@@ -11,8 +11,6 @@ const WorkoutLibrary = {
 function startDemo(){
   const {$}=UI
   UI.initIcons()
-  $('#sound').innerHTML=icon('mute')
-  $('#full').innerHTML=icon('full')+'<span>Tela cheia</span>'
   const initial=Plans.emptyPlans()
   const workout=createWorkout(initial,{beep(){},enableAudio(){}})
   const planner=createPlanner({
