@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fit Planner</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg">
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/controls.css">
@@ -19,6 +20,7 @@
 <link rel="stylesheet" href="styles/responsive.css">
 <link rel="stylesheet" href="styles/guide.css">
 <link rel="stylesheet" href="styles/home.css">
+<link rel="stylesheet" href="styles/motion.css">
 </head>
 <body>
 <header>
@@ -89,7 +91,7 @@
       aria-controls="workout-sequence" aria-label="Expandir sequência" title="Expandir sequência"></button>
     <section class="sheet" id="workout-sequence" aria-labelledby="workout-heading-list">
       <div class="heading">
-        <h1 id="workout-heading-list">Exercícios</h1>
+        <h1 id="workout-heading-list">Exercícios<small id="single-level"></small></h1>
         <div class="label" id="format"></div>
       </div>
       <div id="interval"></div>
@@ -126,8 +128,10 @@
         <span id="filter-label" role="status"></span>
       </div>
       <div id="filter-row">
-        <label id="search-field" class="field field-group" data-icon="search"><input type="search" id="exercise-search" placeholder="Exercício ou equipamento" aria-label="Buscar exercício ou equipamento" autocomplete="off"></label>
-        <button id="show-all" class="text-action">Limpar</button>
+        <div id="search-field" class="field field-group" data-icon="search">
+          <input type="search" id="exercise-search" placeholder="Exercício ou equipamento" aria-label="Buscar exercício ou equipamento" autocomplete="off">
+          <button type="button" id="clear-search" class="icon-button compact-action" data-icon="remove" aria-label="Limpar busca" title="Limpar busca (Esc)" hidden></button>
+        </div>
       </div>
       <div id="catalog" role="group" aria-label="Exercícios disponíveis"></div>
     </section>

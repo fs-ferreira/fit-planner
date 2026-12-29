@@ -54,7 +54,8 @@ Arraste o exercício para a sequência ou selecione a linha e use a seta central
 
 - Nas famílias simples, comece com o mesmo movimento para todos. Se houver dois ou mais níveis, ative **Variar movimento por nível** para escolher uma opção por coluna. Ao desligar, escolha qual movimento compartilhar se as opções forem diferentes.
 - Cada nível lembra as metas e cargas que você usou em cada variação daquela estação. Por exemplo, configure 25 Double-Unders, troque para Single-Under e volte para Double-Under. A meta volta a 25.
-- No WOD e no Warmup, encontre seu nível uma vez no cabeçalho e siga a mesma coluna nas estações e no intervalo. A coluna mostra a variação, a meta e a carga quando informada. Se só o peso mudar, a meta comum fica junto ao nome do exercício. Um traço na coluna de peso indica que o nível está sem carga.
+- No WOD e no Warmup com um único nível, **Meta** e **Peso** têm colunas fixas nas estações e no intervalo. A coluna de peso fica vazia nos exercícios sem carga.
+- Com vários níveis, siga a coluna do seu nível para ver a variação, a meta e a carga quando informada. Se só o peso mudar, a meta comum fica junto ao nome do exercício. Um traço na coluna de peso indica que o nível está sem carga.
 
 | Família | Movimentos |
 | --- | --- |
@@ -96,7 +97,8 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, us
 ## Montar a sequência
 
 - Escolha **Todos**, **CrossFit** ou **HYROX**. Combine a modalidade com uma categoria e uma busca por nome ou equipamento. Experimente `corrida`, `pular corda`, `barra`, `argolas` ou `kettlebell`.
-- O catálogo mantém todos os exercícios disponíveis. O número ao lado de cada item indica quantas vezes ele aparece na seção, incluindo o intervalo uma vez. **Limpar** remove os filtros e a busca. Um clique no nome apenas seleciona ou desmarca a linha.
+- Use o **×** ou pressione **Esc** na busca para apagar o texto e manter os filtros. Clique novamente na categoria ativa para desmarcá-la e em **Todos** para ver as duas modalidades.
+- O número ao lado de cada item indica quantas vezes ele aparece na seção, incluindo o intervalo uma vez. Um clique no nome apenas seleciona ou desmarca a linha.
 - Arraste um exercício do catálogo até a **Sequência**. A linha colorida indica a posição de entrada. Solte no início, entre duas estações ou no fim. Para reordenar, arraste a estação dentro da sequência.
 - A **Sequência** tem altura fixa e rolagem própria. O título e o intervalo ficam visíveis enquanto você percorre os exercícios. Ao arrastar, aproxime o ponteiro da borda superior ou inferior da lista para rolar até outra posição.
 - Em telas de toque, arraste pelo puxador de seis pontos. Para rolar a página entre as listas, aproxime o ponteiro da borda da janela. Soltar fora das listas ou pressionar **Esc** cancela o arraste.
@@ -194,6 +196,7 @@ Com intervalo, faça o exercício destacado antes de cada item. Na montagem inic
 - Use **Pausar**, **Continuar** e **Reiniciar** para controlar o cronômetro. Trocar de aba no painel pausa a contagem.
 - Use o cabeçalho para silenciar os avisos, mudar o tema ou entrar em tela cheia. O navegador salva as preferências de tema separadamente.
 - Em Warmup ou WOD, clique na seta da borda esquerda da sequência para expandi-la. A lista ocupa a largura da tela e o cronômetro, os avisos e os controles ficam na faixa superior. A seta invertida restaura a tela dividida sem interromper a contagem. A escolha vale para as duas seções até recarregar a página e funciona também em tela cheia.
+- Para usar o painel sem as animações de navegação, edição e execução, ative a preferência de redução de movimento no sistema.
 
 ## Manutenção
 
@@ -216,6 +219,7 @@ O [index.html](index.html) contém a estrutura das telas e o modelo de ações d
 | Sistema de design | [Guia de componentes](DESIGN.md), [valores do tema](styles/tokens.css), [controles](styles/controls.css) e [painéis](styles/surfaces.css) |
 | Estilos da sequência e de cada tela | [sequence.css](styles/sequence.css), [planner.css](styles/planner.css), [editors.css](styles/editors.css), [library.css](styles/library.css) e [workout.css](styles/workout.css) |
 | Ajustes para diferentes larguras | [layout.css](styles/layout.css) e [responsive.css](styles/responsive.css) |
+| Animações e transições | [motion.css](styles/motion.css) e [ui.js](js/components/ui.js) |
 
 Os dados de [famílias](js/data/families.js) associam identificadores existentes. O [modelo de famílias](js/model/families.js) agrupa os resultados da busca e o [modelo de estações](js/model/stations.js) administra metas e movimentos. Cada seção usa a versão interna 2. A ordem e o intervalo apontam para estações independentes. As chaves `hyrox-planner-v1` e `hyrox-workouts-v1` permanecem as mesmas. A leitura converte montagens antigas em memória e preserva as posições separadas. A gravação inclui somente as estações ativas e as metas lembradas por elas.
 

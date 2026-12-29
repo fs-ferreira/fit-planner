@@ -32,6 +32,7 @@
 }
 
 #clear-interval { color: var(--accent); border-color: var(--accent-border); }
+.interval-title:not(:has(b)) #clear-interval { margin-left: auto; }
 
 .exercise-info {
   gap: 1vw;

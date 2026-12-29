@@ -1,0 +1,115 @@
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes disappear {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes mark-step {
+  from { background-color: transparent; box-shadow: inset 0 0 var(--accent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease-out: cubic-bezier(.2,.75,.25,1); }
+
+  #home:not([hidden]),#planner:not([hidden]),#display:not([hidden]) {
+    animation: appear 160ms ease-out;
+  }
+
+  .home-session > svg,.home-intro .primary > svg {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .home-session:hover > svg,.home-intro .primary:hover > svg {
+      transform: translateX(4px);
+    }
+  }
+
+  /* Os diálogos continuam a usar o foco e o fechamento nativos. */
+  .editor[open],#guide[open] .guide-card {
+    animation: rise 190ms var(--ease-out);
+  }
+
+  .editor[open]::backdrop,.popover:popover-open,#clear-search:not([hidden]),
+  .form-error:not(:empty),#feedback:not(:empty) {
+    animation: appear 140ms ease-out;
+  }
+
+  .guide-highlight {
+    transition: left 200ms var(--ease-out),top 200ms var(--ease-out),
+                width 200ms var(--ease-out),height 200ms var(--ease-out);
+  }
+
+  #guide-progress span { transition: background-color 180ms ease-out; }
+  #level-config summary svg { transition: transform 160ms var(--ease-out); }
+  #level-config[open] #level-names { animation: rise 160ms var(--ease-out); }
+  .plan-columns .sheet { transition: border-color var(--speed),box-shadow var(--speed); }
+  #sequence li:has(.transfer-item[aria-pressed=true]) { position: relative; z-index: 1; }
+
+  #bar.ticking { transition: transform 240ms linear; }
+  #time,#status { transition: color 180ms ease-out; }
+  #display .current-step { animation: mark-step 240ms ease-out; }
+
+  /* A lista cresce a partir da borda direita e o relógio viaja até a faixa superior. */
+  .clock { view-transition-name: workout-controls; }
+  #time { view-transition-name: workout-time; }
+  #workout-sequence { view-transition-name: workout-list; }
+  #expand-sequence { view-transition-name: workout-toggle; }
+
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(.3,.7,.25,1);
+  }
+
+  ::view-transition-group(workout-time) {
+    z-index: 1;
+    animation-timing-function: cubic-bezier(.5,0,.25,1);
+  }
+  :root:has(#display.expanded)::view-transition-group(workout-time) {
+    animation-timing-function: cubic-bezier(.16,.8,.24,1);
+  }
+  :root:has(#display.expanded)::view-transition-group(workout-list),
+  :root:has(#display.expanded)::view-transition-group(workout-toggle) {
+    animation-timing-function: cubic-bezier(.45,.05,.22,1);
+  }
+
+  ::view-transition-group(workout-toggle) { z-index: 2; }
+  ::view-transition-old(workout-time),::view-transition-old(workout-toggle) { display: none; }
+  ::view-transition-new(workout-time),::view-transition-new(workout-toggle) {
+    animation: none;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-image-pair(workout-list) {
+    background: var(--surface);
+    border-radius: var(--radius-panel);
+    overflow: clip;
+  }
+
+  ::view-transition-old(workout-list),::view-transition-new(workout-list) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left center;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(workout-controls),::view-transition-new(workout-controls) {
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(workout-list) { animation: disappear 110ms ease-in both; }
+  ::view-transition-new(workout-list) { animation: appear 160ms 110ms ease-out both; }
+  ::view-transition-old(workout-controls) { animation: disappear 70ms ease-out both; }
+  ::view-transition-new(workout-controls) { animation: appear 130ms 175ms ease-out both; }
+}

@@ -8,6 +8,8 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
   const planning=Boolean(onEdit)
   let plan
   let step
+  let positions
+  let lastInterval
 
   function renderExercise(container,id){
     const station=plan.stations[id]
@@ -43,8 +45,8 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
     if(!plan.interval) return
     target.className='interval'
     const rotating=rotatesStations(plan.format.type)
-    const frequency=rotating?'<b>Etapa própria</b>':plan.order.length ? '<b>'+plan.order.length+'× por volta</b>' : ''
-    target.innerHTML='<div class="interval-title">'+icon('repeat')+'Antes de cada exercício'+frequency+'</div>'+
+    const stage=rotating?'<b>Etapa própria</b>':''
+    target.innerHTML='<div class="interval-title">'+icon('repeat')+'Antes de cada exercício'+stage+'</div>'+
       '<div class="exercise-info"></div>'
     renderExercise(target.querySelector('.exercise-info'),plan.interval)
     if(planning){
@@ -80,10 +82,36 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
     })
   }
 
+  // Os itens são recriados na edição. O identificador acompanha cada ocorrência.
+  function animateOrder(previous){
+    const rows=Array.from(list.children)
+    const height=rows[0]?.getBoundingClientRect().height
+    if(!height) return
+    rows.forEach((row,index)=>{
+      const before=previous.get(plan.order[index])
+      if(before===index) return
+      if(before===undefined || Math.abs(before-index)>2){
+        UI.animate(row,{opacity:.25,transform:'translateX(-14px)'})
+      }else{
+        UI.animate(row,{transform:'translateY('+((before-index)*height)+'px)'},220)
+      }
+    })
+  }
+
   return function render(nextPlan,currentStep=0){
+    const previous=planning && plan===nextPlan && UI.motion.matches && positions
     plan=nextPlan
     step=currentStep
     renderInterval(interval)
     renderSequence()
+    if(planning){
+      if(previous){
+        if(plan.interval && lastInterval!==plan.interval) UI.animate(interval,{opacity:.4,transform:'translateY(8px)'})
+        // Deixe a seleção e a rolagem por teclado alcançarem a posição final primeiro.
+        queueMicrotask(()=>animateOrder(previous))
+      }
+      positions=new Map(plan.order.map((id,i)=>[id,i]))
+      lastInterval=plan.interval
+    }
   }
 }

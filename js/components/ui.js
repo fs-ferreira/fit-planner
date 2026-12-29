@@ -2,6 +2,14 @@
 
 const UI = (() => {
   const $ = selector => document.querySelector(selector)
+  const motion=window.matchMedia('(prefers-reduced-motion: no-preference)')
+
+  function animate(element,from,duration=180){
+    if(!motion.matches || !element.animate) return
+    element.animate([from,{transform:'none',opacity:1}],{
+      duration,easing:'cubic-bezier(.2,.75,.25,1)'
+    })
+  }
 
   function initIcons(){
     for(const item of document.querySelectorAll('[data-icon]')){
@@ -138,5 +146,5 @@ const UI = (() => {
     return {dialog,form,open,onSubmit,clearError,fail}
   }
 
-  return { $, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, createEditor, createStepper }
+  return { $, motion, animate, initIcons, createButton, setLabel, positionPopover, iconButton, markSelected, createEditor, createStepper }
 })()

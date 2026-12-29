@@ -14,6 +14,7 @@ function createCatalog({getPlan, onCatalogChange}) {
     legend.hidden=!different
     legend.textContent=different?'Ordem dos níveis: '+levels.join(' / '):''
     const scale=Math.max(5,...counts.flatMap(count=>Object.values(count)))
+    const previous=Array.from(container.querySelectorAll('.stat-values'),node=>node.textContent)
     container.replaceChildren()
     for(const [key,label] of Object.entries(categories)){
       const values=counts.map(count=>count[key])
@@ -24,8 +25,12 @@ function createCatalog({getPlan, onCatalogChange}) {
       button.setAttribute('aria-label',label+', '+description)
       button.title=filter===key?'Limpar categoria':'Filtrar por '+label
       const meters=shown.map(count=>'<span class="meter">'+Array.from({length:scale},(_,i)=>i<count?'<i class="filled"></i>':'<i></i>').join('')+'</span>').join('')
-      button.innerHTML='<span class="stat-score">'+icon(key,'stat-icon')+'<span class="stat-values">'+shown.join(' / ')+'</span></span><span class="stat-name">'+label+'</span>'+
+      const score=shown.join(' / ')
+      button.innerHTML='<span class="stat-score">'+icon(key,'stat-icon')+'<span class="stat-values">'+score+'</span></span><span class="stat-name">'+label+'</span>'+
         '<span class="stat-meters" aria-hidden="true">'+meters+'</span>'
+      if(previous.length && previous[container.childElementCount]!==score){
+        UI.animate(button.querySelector('.stat-values'),{transform:'translateY(4px)',opacity:.45})
+      }
       button.onclick=()=>{
         filter=filter===key?null:key
         $('#catalog').scrollTop=0
@@ -36,9 +41,23 @@ function createCatalog({getPlan, onCatalogChange}) {
     }
   }
   const searchInput=$('#exercise-search')
-  searchInput.oninput=()=>{
+  const clearSearch=$('#clear-search')
+  function updateSearch(){
     $('#catalog').scrollTop=0
     renderCatalog(getPlan())
+  }
+  function clearText(){
+    searchInput.value=''
+    searchInput.focus()
+    updateSearch()
+  }
+  searchInput.oninput=updateSearch
+  clearSearch.onclick=clearText
+  searchInput.onkeydown=event=>{
+    if(event.key==='Escape' && !event.isComposing && searchInput.value){
+      event.preventDefault()
+      clearText()
+    }
   }
   const sportButtons=$('#sports').children
   let sport=''
@@ -62,7 +81,7 @@ function createCatalog({getPlan, onCatalogChange}) {
     }
     catalog.replaceChildren()
     $('#filter-label').textContent=results.length+(results.length===1?' disponível':' disponíveis')
-    $('#show-all').hidden=!filter && !searchInput.value && !sport
+    clearSearch.hidden=!searchInput.value
     if(!results.length){
       const message=document.createElement('p')
       message.textContent='Nenhum exercício disponível com esses filtros. Tente outra busca ou limpe os filtros.'
@@ -98,11 +117,6 @@ function createCatalog({getPlan, onCatalogChange}) {
     sport=''
     searchInput.value=''
     $('#catalog').scrollTop=0
-  }
-  $('#show-all').onclick=()=>{
-    resetFilters()
-    render()
-    searchInput.focus()
   }
 
   function render(){

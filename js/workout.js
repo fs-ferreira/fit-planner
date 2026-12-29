@@ -37,13 +37,25 @@ function createWorkout(plans, {enableAudio, beep}) {
     }
   }
 
-  expand.onclick=()=>{
+  function toggleLayout(){
     const expanded=display.classList.toggle('expanded')
     expand.setAttribute('aria-expanded',expanded)
     UI.setLabel(expand,expanded?'Restaurar tela dividida':'Expandir sequência')
     if(expanded) sheet.tabIndex=0
     else sheet.removeAttribute('tabindex')
     revealStep()
+  }
+
+  expand.onclick=()=>{
+    if(!UI.motion.matches) return toggleLayout()
+    if(document.startViewTransition){
+      document.startViewTransition(toggleLayout)
+      return
+    }
+    toggleLayout()
+    const direction=display.classList.contains('expanded')?1:-1
+    UI.animate($('.clock'),{opacity:.6,transform:'translateY('+(direction*24)+'px)'},260)
+    UI.animate(sheet,{opacity:.6,transform:'translateX('+(direction*16)+'px)'},260)
   }
 
   function applyPlans(next){
@@ -57,23 +69,28 @@ function createWorkout(plans, {enableAudio, beep}) {
   }
 
   function open(i){
+    const switched=index!==i
     index=i
     current=sections[i]
     $('#mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
     const levels=current.plan.levels
+    const single=levels.length===1
     sheet.scrollTop=0
     sheet.style.setProperty('--levels',levels.length)
-    sheet.classList.toggle('one-level',levels.length===1)
+    sheet.classList.toggle('one-level',single)
     sheet.classList.toggle('many-levels',levels.length>=3)
     sheet.classList.toggle('wide-goals',levels.length>=4)
-    $('#format').replaceChildren(...levels.map((name,index)=>{
+    $('#single-level').textContent=single && levels[0]!==names[i] ? levels[0] : ''
+    const headings=single ? ['Meta','Peso'] : levels
+    $('#format').replaceChildren(...headings.map((name,index)=>{
       const column=document.createElement('span')
       column.id='level-column-'+index
-      column.textContent=levels.length===1 && name===names[i]?'Meta':name
+      column.textContent=name
       return column
     }))
     renderList()
     update()
+    if(switched) UI.animate(sheet,{opacity:.55,transform:'translateY(6px)'})
   }
 
   function renderList(){
@@ -117,7 +134,9 @@ function createWorkout(plans, {enableAudio, beep}) {
     if(!current.running && (prep || active)) status+=' · Pausado'
     $('#status').textContent=status
     $('#time').textContent=clockText(seconds)
-    $('#bar').style.width=(seconds/(prep?10:duration)*100)+'%'
+    const bar=$('#bar')
+    bar.classList.toggle('ticking',current.running && seconds===lastSecond-1)
+    bar.style.transform='scaleX('+seconds/(prep?10:duration)+')'
     document.body.classList.toggle('warning',warning)
     lastSecond=seconds
   }

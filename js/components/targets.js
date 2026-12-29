@@ -32,7 +32,8 @@ function workoutRow(exercise,targets,variants){
     const load=t.weight!==null
       ? '<span class="weight">'+icon('dumbbell')+formatNumber(t.weight)+' '+t.weightUnit+'</span>'
       : amountByName?'<span class="empty-load" aria-label="Sem carga">—</span>':''
-    const label=shared?'aria-label="Todos os níveis"':'aria-labelledby="level-column-'+i+'"'
+    const headers=targets.length===1 && load?'level-column-0 level-column-1':'level-column-'+i
+    const label=shared?'aria-label="Todos os níveis"':'aria-labelledby="'+headers+'"'
     return '<span class="goal-cell" role="group" '+label+'>'+movement+(amountByName?'':amount(t))+load+'</span>'
   })
   const style=shared?' shared':targets.length===1?' single':''
