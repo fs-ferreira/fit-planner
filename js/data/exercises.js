@@ -3,6 +3,10 @@
 const CatalogData = (() => {
   const categories={legs:'Lower Body',upper:'Upper Body',core:'Core',body:'Full Body',cardio:'Cardio'}
   const exercises={
+    rest:{
+      name:'Rest', symbol:'hourglass', groups:[], sports:[],
+      warm:null, easy:null, hard:null, unit:'s', keywords:'descanso pausa recuperação intervalo'
+    },
     bike:{
       name:'Stationary Bike', symbol:'bike', groups:['legs','cardio'], sports:['CrossFit'],
       warm:20, easy:4, hard:7, unit:'cal', warmUnit:'s', keywords:'bicicleta ergométrica spinning'

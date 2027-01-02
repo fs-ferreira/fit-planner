@@ -32,12 +32,63 @@ const WorkoutFormats = (() => {
     return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
   }
 
+  function clampDurationPart(value,unit){
+    return Math.max(0,Math.min(value,unit==='min'?99:59))
+  }
+
+  // Descansos antigos podem estar em minutos fracionários ou em segundos.
+  function restParts({amount,unit}){
+    const total=Math.min(5999,Number(((amount??0)*(unit==='min'?60:1)).toPrecision(15)))
+    const minutes=Math.floor(total/60)
+    const seconds=clampDurationPart(Number((total%60).toPrecision(12)),'s')
+    return {minutes,seconds}
+  }
+
+  function roundsText(rounds){
+    return rounds+(rounds===1?' volta':' voltas')
+  }
+
+  // A prescrição da seção permanece visível mesmo quando a instrução da etapa muda.
+  function formatRule({type,rounds,steps}){
+    switch(type){
+      case 'amrap': return 'Máximo de voltas'
+      case 'time': return '1 volta'
+      case 'emom': return '1 etapa por minuto'
+      case 'tabata': return '8 × 20 s / 10 s'
+      case 'chipper': return '1 passagem em ordem'
+      case 'rft': return roundsText(rounds)
+      case 'ladder': return roundsText(steps.length)
+      case 'death': return '+1 por minuto'
+    }
+  }
+
+  function formatTitle(format,compact=false){
+    if(compact && format.type!=='rft' && format.type!=='ladder') return formats[format.type][0]
+    return formats[format.type][0]+' · '+formatRule(format)
+  }
+
+  function readyInstruction({type}){
+    switch(type){
+      case 'amrap': return 'Tempo total'
+      case 'time': return 'Conclua no menor tempo'
+      case 'emom': return 'Cumpra a meta e descanse o tempo restante'
+      case 'tabata': return 'Siga o exercício em destaque'
+      case 'chipper': return 'Conclua cada meta antes de avançar'
+      case 'rft': return 'Tempo limite'
+      case 'ladder': return 'Siga um valor por volta'
+      case 'death': return 'Comece com 1 por exercício'
+    }
+  }
+
   function formatSummary(format){
-    const {type,rounds,steps,duration,metric}=format
-    if(type==='rft') return rounds+(rounds===1?' volta':' voltas')+' · '+clockText(duration)
-    if(type==='ladder') return steps.map(formatNumber).join('–')+(metric==='%'?'%':' '+(metric==='reps'?'rep.':metric))
-    if(type==='tabata') return '8 × 20 s / 10 s'
-    return clockText(duration)
+    const {type,steps,duration,metric}=format
+    const time=clockText(duration)
+    if(type==='ladder'){
+      const unit=metric==='%'?'%':' '+(metric==='reps'?'rep.':metric)
+      return steps.map(formatNumber).join('–')+unit+' · '+time
+    }
+    if(type==='rft' || type==='tabata') return formatRule(format)+' · '+time
+    return time
   }
 
   function formatNumber(value){
@@ -60,6 +111,7 @@ const WorkoutFormats = (() => {
   function displayedTargets(plan,id,step){
     const {type,metric,steps}=plan.format
     return Stations.active(plan.stations[id]).map(target=>{
+      if(target.rest) return target
       if(type==='tabata') return {...target,amount:20,unit:'s'}
       if(id===plan.interval) return target
       if(type==='death') return {...target,amount:step+1}
@@ -101,10 +153,19 @@ const WorkoutFormats = (() => {
     return type==='emom' || type==='tabata'
   }
 
+  // No descanso, antecipe o próximo exercício somente se houver outra etapa.
+  function highlightedStation(current){
+    const {plan,phase,remaining,step,rest}=current
+    if(!plan.order.length || !rotatesStations(plan.format.type) || phase==='done') return null
+    if(rest && remaining<=10000) return null
+    const order=timeline(plan)
+    return order[(step+(rest?1:0))%order.length]
+  }
+
   function usesMinutes(type){
     return type==='emom' || type==='death'
   }
 
-  return { formats, defaultFormat, validFormat, clockText, formatSummary, formatNumber,
-    readDecimal, readSteps, ladderApplies, displayedTargets, timeline, stageInfo, rotatesStations, usesMinutes }
+  return { formats, defaultFormat, validFormat, clockText, clampDurationPart, restParts, formatTitle, readyInstruction, formatSummary, formatNumber,
+    readDecimal, readSteps, ladderApplies, displayedTargets, timeline, stageInfo, highlightedStation, rotatesStations, usesMinutes }
 })()

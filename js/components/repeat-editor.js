@@ -4,6 +4,7 @@ function createRepeatEditor(onChange,list,interval){
   const {$}=UI
   const editor=UI.createEditor('repeat',finish)
   const count=$('#set-count')
+  const sets=$('#repeat-sets')
   const between=$('#repeat-interval')
   const note=$('#repeat-note')
   const stepper=$('#set-stepper')
@@ -55,7 +56,11 @@ function createRepeatEditor(onChange,list,interval){
     trigger=button
     const station=plan.stations[plan.order[i]]
     $('#repeat-heading').textContent=Stations.heading(station).name
-    $('#repeat-sets').checked=true
+    const rest=Stations.isRest(station)
+    sets.disabled=rest
+    stepper.hidden=rest
+    between.checked=rest
+    sets.checked=!rest
     count.value=station.sets
     trigger.setAttribute('aria-expanded','true')
     editor.open()

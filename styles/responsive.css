@@ -324,7 +324,7 @@
   }
   .expanded #time { font-size: clamp(40px,11vw,60px); }
   .expanded #status { font-size: 14px; text-align: right; }
-  #display.expanded #mode { letter-spacing: .04em; font-size: 12px; text-align: right; }
+  #display.expanded #mode { justify-content: flex-end; letter-spacing: .04em; font-size: 12px; text-align: right; }
   .expanded .clock .buttons { justify-content: center; gap: 6px; }
   .expanded .clock button { --button-size: 38px; font-size: 14px; padding: 6px 9px; gap: 4px; }
   .expanded #session-name { display: none; }
@@ -407,13 +407,20 @@
   .shared-lift #weight-label .gender-key { grid-row: 8; }
   .shared-lift #weight-fields,.shared-lift #weightUnit-shared { grid-row: 8; }
 
-  #format-form[data-type="rft"] #format-fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  #rest-dialog { padding: var(--space-4); }
+  #rest-dialog .heading { margin-bottom: var(--space-5); }
+  #rest-heading { gap: var(--space-2); font-size: clamp(17px,4.8vw,21px); }
+  #rest-dialog .buttons button { flex: 1; }
+  .duration-fields {
+    --digit-height: clamp(4rem,19vw,5.5rem);
+    --separator: clamp(1.5rem,7vw,2rem);
+    row-gap: var(--space-4);
   }
-
-  #rounds-field {
-    grid-column: 1 / -1;
-  }
+  .duration-fields .field { font-size: clamp(2.75rem,13vw,3.875rem); }
+  .duration-fields .long-value { font-size: 2rem; }
+  .duration-fields .decimal-value { font-size: var(--number); }
+  .duration-shortcuts { gap: var(--space-1); }
+  .duration-shortcuts button { font-size: var(--caption); }
 
   .stepper .icon-button.compact-action {
     --button-size: 32px;

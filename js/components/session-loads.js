@@ -69,7 +69,7 @@ function createSessionLoads(onChange){
     header.append(...['Exercício',...columns,'Unid.'].map(label))
     list.replaceChildren(header)
     list.style.setProperty('--levels',plan.levels.length)
-    rows=Plans.selectedIds(plan).map((id,i)=>renderRow(plan,id,i))
+    rows=Plans.selectedIds(plan).flatMap((id,i)=>Stations.isRest(plan.stations[id])?[]:[renderRow(plan,id,i)])
     list.scrollTop=0
     list.scrollLeft=0
   }

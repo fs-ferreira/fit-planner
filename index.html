@@ -101,7 +101,7 @@
 <main id="display" hidden>
   <div id="board-heading" hidden>
     <div><span id="board-section"></span><strong id="board-name"></strong></div>
-    <div class="board-limit"><span>Time cap</span><strong id="board-cap"></strong></div>
+    <div class="board-limit"><span>Tempo total</span><strong id="board-cap"></strong></div>
   </div>
   <section class="clock">
     <div id="mode"><span id="session-mode"></span><span id="session-name"></span></div>
@@ -251,24 +251,27 @@
   <form id="format-form" novalidate>
     <h2 id="format-heading"></h2>
     <div id="format-options" role="group" aria-label="Formato"></div>
+    <p id="tabata-info" class="note" hidden>8 ciclos de 20 s de esforço e 10 s de descanso · 04:00 no total</p>
     <div id="format-fields">
-      <div id="duration-fields">
+      <div id="duration-fields" class="duration-fields" role="group" aria-label="Duração do treino">
         <div class="form-field">
           <label class="field-label" for="duration-min" id="duration-label">Minutos</label>
-          <input id="duration-min" type="number" min="0" max="99" required>
+          <input class="field" id="duration-min" data-duration="min" type="number" inputmode="numeric" min="0" max="99" required>
         </div>
         <div class="form-field">
           <label class="field-label" for="duration-sec">Segundos</label>
-          <input id="duration-sec" type="number" min="0" max="59" required>
+          <input class="field" id="duration-sec" data-duration="s" type="number" inputmode="numeric" min="0" max="59" required>
         </div>
       </div>
       <div class="form-field" id="rounds-field">
         <label class="field-label" for="rounds">Voltas</label>
         <input id="rounds" type="number" min="1" max="999" required>
       </div>
-      <div class="form-field" id="minutes-field">
-        <label class="field-label" for="total-minutes" id="minute-label">Minutos</label>
-        <input id="total-minutes" type="number" min="1" max="99" required>
+      <div id="minutes-field" class="duration-fields" role="group" aria-label="Duração em minutos inteiros">
+        <div class="form-field">
+          <label class="field-label" for="total-minutes" id="minute-label">Minutos</label>
+          <input class="field" id="total-minutes" data-duration="min" type="number" inputmode="numeric" min="0" max="99" required>
+        </div>
       </div>
       <div id="ladder-fields">
         <div class="form-field">
@@ -300,6 +303,31 @@
     </div>
   </form>
 </dialog>
+<dialog id="rest-dialog" class="editor" aria-labelledby="rest-heading" autofocus>
+  <form novalidate>
+    <div class="heading">
+      <h2 id="rest-heading"></h2>
+      <button type="button" class="text-action" id="clear-rest">Limpar</button>
+    </div>
+    <div id="rest-fields" class="duration-fields" role="group" aria-label="Duração opcional do descanso">
+      <div class="form-field">
+        <label class="field-label" for="rest-min">Minutos</label>
+        <input class="field" id="rest-min" data-duration="min" type="number" inputmode="numeric" min="0" max="99" placeholder="00">
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="rest-sec">Segundos</label>
+        <input class="field" id="rest-sec" data-duration="s" inputmode="decimal" autocomplete="off" placeholder="00">
+      </div>
+    </div>
+  </form>
+</dialog>
+<template id="duration-shortcuts">
+  <div class="duration-shortcuts" role="group">
+    <div class="subtract"></div>
+    <div class="add"></div>
+    <span class="duration-feedback" role="status"></span>
+  </div>
+</template>
 <dialog id="target-dialog" class="editor" aria-labelledby="target-heading">
   <form id="target-form" novalidate>
     <h2 id="target-heading"></h2>
@@ -389,7 +417,9 @@
 <script src="js/model/library.js"></script>
 <script src="js/model/guide.js"></script>
 <script src="js/components/ui.js"></script>
+<script src="js/components/duration.js"></script>
 <script src="js/components/choice.js"></script>
+<script src="js/components/rest-editor.js"></script>
 <script src="js/components/target-editor.js"></script>
 <script src="js/components/format-editor.js"></script>
 <script src="js/components/reorder.js"></script>

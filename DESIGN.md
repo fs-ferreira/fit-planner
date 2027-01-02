@@ -1,6 +1,6 @@
 # Sistema de design do Fit Planner
 
-A referência para campos é **Segundos**, em **Planner → Formato → RFT**. Compare com **Meta**, **Peso**, **Nome do treino**, busca, níveis e seletores. O foco acompanha o contorno inteiro, inclusive quando o campo contém ícones ou botões.
+A referência para duração é **Tempo em foco**, em **Planner → Formato** e **Rest**. Para campos numéricos simples, use **Voltas**, em **RFT**. O foco acompanha o contorno inteiro, inclusive quando o campo contém ícones ou botões.
 
 ## Onde fazer cada alteração
 
@@ -13,6 +13,7 @@ A referência para campos é **Segundos**, em **Planner → Formato → RFT**. C
 | [transfer.css](styles/transfer.css) | Seleção de linhas, setas centrais, prévia do arraste e marca de inserção |
 | [sequence.css](styles/sequence.css) | Estações, intervalo, metas, cargas, reordenação e etapa em andamento |
 | [ui.js](js/components/ui.js) | Construção de controles, nomes acessíveis, foco, validação e posição dos painéis flutuantes |
+| [duration.js](js/components/duration.js) | Tempo em foco, seleção do campo e atalhos de duração |
 | [choice.js](js/components/choice.js) | Seletor com lista de opções, navegação pelo teclado e sincronização com o campo original |
 
 No CSS de cada tela, defina onde os componentes ficam e quanto espaço podem ocupar. Para alterar a borda de todos os campos, ajuste `.field` em [controls.css](styles/controls.css). Para alterar a distribuição das metas em colunas, ajuste `#target-rows` em [editors.css](styles/editors.css).
@@ -56,6 +57,12 @@ Apenas a moldura externa recebe `.field`. O foco usa 1 px de borda e 1 px intern
 ```
 
 Use `UI.createStepper(input)` uma vez para montar os botões e obter a função que sincroniza limites e rótulos. Chame essa função após alterar o valor pelo código. Para um decimal com vírgula, use `class="field numeric"` e `inputmode="decimal"`, como no [editor de metas](js/components/target-editor.js).
+
+### Tempo em foco
+
+Agrupe os campos em `.duration-fields` e marque os inputs com `data-duration="min"` ou `data-duration="s"`. Use `createDuration(container)` uma vez e chame a função retornada ao preencher os campos ou trocar o formato. O controle seleciona os minutos inicialmente e mostra dois dígitos por campo. EMOM e Death By… usam apenas minutos.
+
+Mantenha minutos e segundos lado a lado em todas as larguras. Destaque o rótulo e a borda do campo ativo com a cor do tema. Uma única linha de atalhos acompanha a seleção, com subtração à esquerda e soma à direita. Limite cada ajuste ao intervalo do campo, de 0 a 99 minutos ou de 0 a 59 segundos. Desabilite a subtração ao chegar a zero e a soma ao chegar ao máximo. Voltas e séries mantêm o ajuste simples de uma unidade.
 
 ### Ações e diálogos
 

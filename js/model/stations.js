@@ -28,7 +28,20 @@ const Stations = (() => {
   function validValues(t){
     return t && Number.isFinite(t.amount) && t.amount>0 && validWeight(t.weight) && validWeight(femaleWeight(t))
   }
+  function isRest(station){
+    return station.familyId==='rest'
+  }
+  function validRestDuration(value,unit){
+    return (unit==='s' || unit==='min') && (value===null || (Number.isFinite(value) && value>0))
+  }
+  function setRestDuration(station,value,unit=station.unit){
+    if(!isRest(station) || !validRestDuration(value,unit)) return false
+    station.unit=unit
+    for(const level of station.levels) level.targets.rest.amount=value
+    return true
+  }
   function validTarget(t){
+    if(t?.rest) return validRestDuration(t.amount,t.unit) && !hasLoad(t)
     return validValues(t) && Object.hasOwn(units,t.unit) && weightUnits.includes(t.weightUnit)
       && (t.unit!=='reps' || Number.isSafeInteger(t.amount))
   }
@@ -48,6 +61,7 @@ const Stations = (() => {
   function active(station){
     return station.levels.map(({exerciseId,targets},i)=>{
       const target={...targets[exerciseId],unit:station.unit,weightUnit:station.weightUnit,...station.review?.[i]}
+      if(isRest(station)) target.rest=true
       if(!station.splitWeights) delete target.femaleWeight
       return target
     })
@@ -86,6 +100,7 @@ const Stations = (() => {
   // Na migração, só os movimentos efetivamente selecionados viram estações.
   function legacy(id,section,count,old){
     const station=create(id,section,count,id)
+    if(isRest(station)) return station
     const targets=active(station).map((fallback,i)=>{
       const saved={weightUnit:'kg',weight:null,...old?.[i]}
       if(!validTarget(saved)) return fallback
@@ -104,6 +119,11 @@ const Stations = (() => {
     const first=record.levels[0]?.exerciseId
     if(!family.variants.includes(first)) return null
     const station=create(first,section,count,key)
+    // O descanso tem uma única duração e não herda configurações de movimento.
+    if(isRest(station)){
+      setRestDuration(station,record.levels[0].targets?.rest?.amount,record.unit)
+      return station
+    }
     if(validSets(record.sets)) station.sets=record.sets
     if(typeof record.unit==='string' && Object.hasOwn(units,record.unit)) station.unit=record.unit
     if(weightUnits.includes(record.weightUnit)) station.weightUnit=record.weightUnit
@@ -191,5 +211,5 @@ const Stations = (() => {
     }
     return result
   }
-  return {units,weightUnits,maxSets,validSets,validTarget,validWeight,hasLoad,femaleWeight,setWeights,initial,create,active,shared,conflicting,legacy,read,choose,remap,varied,heading,counts,isLift}
+  return {units,weightUnits,maxSets,validSets,validTarget,validWeight,hasLoad,femaleWeight,setWeights,initial,create,active,shared,conflicting,legacy,read,choose,remap,varied,heading,counts,isLift,isRest,setRestDuration}
 })()

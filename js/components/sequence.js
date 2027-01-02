@@ -19,8 +19,16 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
     const targets=planning ? Stations.active(station) : displayedTargets(plan,id,step)
     const variants=Stations.varied(station)?station.levels.map(l=>exercises[l.exerciseId].name):null
     if(planning){
-      const editor=iconButton('pencil','Editar metas de '+exercise.name,()=>onEdit(id),'secondary target-editor')
-      const description=targets.map((target,i)=>{
+      const rest=Stations.isRest(station)
+      const label=(rest?'Editar duração de ':'Editar metas de ')+exercise.name
+      const editor=iconButton('pencil',label,()=>onEdit(id),'secondary target-editor')
+      const visible=rest?targets.slice(0,1):targets
+      const description=visible.map((target,i)=>{
+        if(target.amount===null) return 'Sem duração definida'
+        if(rest){
+          const {minutes,seconds}=WorkoutFormats.restParts(target)
+          return [minutes && minutes+' min',seconds && WorkoutFormats.formatNumber(seconds)+' s'].filter(Boolean).join(' ')
+        }
         const movement=variants ? variants[i]+' · ' : ''
         const load=Stations.hasLoad(target)?' · '+loadDescription(target):''
         const level=Plans.levelName(plan,i)
@@ -30,7 +38,7 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       editor.setAttribute('aria-haspopup','dialog')
       editor.dataset.target=id
       editor.style.setProperty('--levels',targets.length)
-      editor.insertAdjacentHTML('afterbegin',plannerTargetMarkup(targets,Stations.isLift(station),sets))
+      editor.insertAdjacentHTML('afterbegin',plannerTargetMarkup(visible,Stations.isLift(station),sets))
       const item=transferItem(id,exercise.name,'',exercise.symbol)
       item.setAttribute('aria-keyshortcuts',plan.interval===id?'Alt+ArrowLeft':'Alt+ArrowLeft Alt+ArrowUp Alt+ArrowDown')
       const actions=document.createElement('div')
@@ -38,15 +46,15 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       actions.append(iconButton('duplicate','Duplicar '+exercise.name,()=>onDuplicate(id),'icon-button compact-action duplicate-station'))
       container.append(item,editor,actions)
     }else{
-      container.innerHTML=workoutRow(exercise,targets,variants,station.splitWeights,sets,repeatLabel)
+      container.innerHTML=workoutRow(exercise,targets,variants,station.splitWeights,sets,repeatLabel,rotatesStations(plan.format.type))
     }
   }
 
   function renderInterval(target){
     target.replaceChildren()
+    target.className='interval'
     target.hidden=!plan.interval
     if(!plan.interval) return
-    target.className='interval'
     const rotating=rotatesStations(plan.format.type)
     const label='Antes de cada exercício'
     const info=document.createElement('div')
@@ -77,7 +85,8 @@ function createSequence({list, interval, onEdit, onChange, onDuplicate}) {
       const row=document.createElement('li')
       renderExercise(row,id)
       if(planning){
-        const repeat=iconButton('repeat','Configurar séries de '+name,()=>editRepeat(plan,i,repeat))
+        const label=Stations.isRest(plan.stations[id])?'Repetir Rest entre exercícios':'Configurar séries de '+name
+        const repeat=iconButton('repeat',label,()=>editRepeat(plan,i,repeat))
         repeat.setAttribute('aria-controls','repeat-dialog')
         repeat.setAttribute('aria-haspopup','dialog')
         repeat.setAttribute('aria-expanded','false')

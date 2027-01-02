@@ -2,7 +2,7 @@
 
 function initHome({openPlanner,openTimer,openGuide}){
   const { $ }=UI
-  const { formats,clockText }=WorkoutFormats
+  const { formatTitle,clockText }=WorkoutFormats
   const sessions=[$('#home-warmup'),$('#home-wod')]
   $('#home-planner').onclick=openPlanner
   $('#home-guide').onclick=()=>openGuide($('#home-guide'))
@@ -19,7 +19,7 @@ function initHome({openPlanner,openTimer,openGuide}){
         return
       }
       const count=Plans.selectedIds(plan).length
-      const format=formats[plan.format.type][0]
+      const format=formatTitle(plan.format,true)
       seconds+=plan.format.duration
       button.querySelector('.session-summary').textContent=format+' · '+count+(count===1?' estação':' estações')
       button.querySelector('.session-time').textContent=clockText(plan.format.duration)

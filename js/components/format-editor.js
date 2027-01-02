@@ -11,7 +11,9 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     if(rows.length===1) $('#edit-format').focus()
   })
   const formatDialog=editor.dialog
-  const steppers=Array.from(editor.form.querySelectorAll('input[type=number]'),UI.createStepper)
+  const resetDuration=createDuration($('#duration-fields'))
+  const resetMinutes=createDuration($('#minutes-field'))
+  const syncRounds=UI.createStepper($('#rounds'))
   setupChoice($('#metric'),'ladder')
   const levelNames=$('#level-names')
   const groupPanel=$('#group-levels')
@@ -87,11 +89,14 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     $('#format-form').dataset.type=type
     markSelected($('#format-options').children,button=>button.value===type)
     hideFormatTip()
+    $('#tabata-info').hidden=type!=='tabata'
     $('#duration-fields').hidden=usesMinutes(type) || type==='tabata'
     $('#duration-label').textContent=type==='amrap'?'Minutos':'Limite (min)'
     $('#minutes-field').hidden=!usesMinutes(type)
     $('#minute-label').textContent=type==='death'?'Limite (min)':'Minutos'
-    steppers.forEach(sync=>sync())
+    if(usesMinutes(type)) resetMinutes()
+    else if(type!=='tabata') resetDuration()
+    syncRounds()
     $('#rounds-field').hidden=type!=='rft'
     $('#ladder-fields').hidden=type!=='ladder'
     editor.clearError()
@@ -178,7 +183,10 @@ function createFormatEditor({getPlan, getSection, onChange, remapRemoved}) {
     if(type==='tabata') format.duration=240
     if(usesMinutes(type)) format.duration=Number($('#total-minutes').value)*60
     if(type==='rft') format.rounds=Number($('#rounds').value)
-    if(!format.duration) return fail($('#duration-min'),'Informe pelo menos 1 segundo.')
+    if(!format.duration){
+      if(usesMinutes(type)) return fail($('#total-minutes'),'Informe pelo menos 1 minuto.')
+      return fail($('#duration-min'),'Informe pelo menos 1 segundo.')
+    }
     if(type==='ladder'){
       format.metric=$('#metric').value
       format.steps=readSteps($('#steps').value)

@@ -54,7 +54,18 @@ function setPrefix(sets){
   return sets>1?'<span class="set-count">'+sets+' × </span>':''
 }
 
+function restMarkup(target,planner=false){
+  const {minutes,seconds}=WorkoutFormats.restParts(target)
+  const number=value=>planner?'<b>'+value+'</b>':value
+  if(!seconds) return number(minutes)+' <small>min</small>'
+  if(!minutes) return number(WorkoutFormats.formatNumber(seconds))+' <small>s</small>'
+  const [whole,fraction]=String(seconds).split('.')
+  return number(String(minutes).padStart(2,'0')+':'+whole.padStart(2,'0')+(fraction?','+fraction:''))
+}
+
 function plannerTargetMarkup(targets,lift,sets=1){
+  if(targets[0].amount===null) return '<span class="goal-summary" aria-hidden="true">—</span>'
+  if(targets[0].rest) return '<span class="goal-summary">'+restMarkup(targets[0],true)+'</span>'
   const unit=Plans.sharedValue(targets,'unit')
   const visible=lift && unit ? targets.slice(0,1) : targets
   const values=visible.map(t=>'<b>'+WorkoutFormats.formatNumber(t.amount)+'</b>'+
@@ -96,18 +107,21 @@ function workoutLoad(t,split,single){
     show(t.weight,'Masculino · ')+show(Stations.femaleWeight(t),'Feminino · ')+'</span>'
 }
 
-function workoutRow(exercise,targets,variants,paired=false,sets=1,repeatLabel=''){
+function workoutRow(exercise,targets,variants,paired=false,sets=1,repeatLabel='',rotating=false){
   const {formatNumber}=WorkoutFormats
   const {shared,amountByName,cells,split}=workoutGoals(targets,variants,paired)
   const loaded=targets.some(Stations.hasLoad)
   const single=targets.length===1
-  const amount=t=>'<strong class="goal-value">'+setPrefix(sets)+formatNumber(t.amount)+' <small>'+unitLabel(t.unit)+'</small></strong>'
+  const stages=rotating && sets>1?' <small class="set-count">'+sets+' etapas</small>':''
+  const prefix=rotating?'':setPrefix(sets)
+  const amount=t=>'<strong class="goal-value">'+(t.rest?restMarkup(t):prefix+formatNumber(t.amount)+' <small>'+unitLabel(t.unit)+'</small>')+'</strong>'
   const name=repeatLabel
     ? '<span class="repeat-name"><span>'+exercise.name+'</span><span class="repeat-indicator" role="img" aria-label="'+
       repeatLabel+'" title="'+repeatLabel+'">'+icon('repeat')+'</span></span>'
-    : exercise.name
+    : exercise.name+stages
   const title='<span class="station-heading">'+icon(exercise.symbol,'exercise')+
     '<span class="name">'+name+(amountByName?amount(targets[0]):'')+'</span></span>'
+  if(targets[0].amount===null) return title
   const columns=cells.map((t,i)=>{
     const movement=variants?'<b class="movement">'+variants[i]+'</b>':''
     const load=loaded?workoutLoad(t,split,single || shared):''

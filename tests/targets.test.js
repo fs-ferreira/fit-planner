@@ -11,6 +11,30 @@ for(const file of ['model/stations.js','model/formats.js','model/plans.js','comp
 const render=(targets,variants=null)=>context.workoutRow({name:'Exercício'},targets,variants)
 const goal=(amount,weight=null)=>({amount,weight,unit:'reps',weightUnit:'kg'})
 
+test('Rest sem duração mostra um traço no Planner e apenas o nome na execução',()=>{
+  const target={...goal(null),unit:'s',rest:true}
+  const rest=()=>context.workoutRow({name:'Rest'},[target,target],null)
+  assert.equal(rest().replace(/<[^>]+>/g,''),'Rest')
+  assert.match(context.plannerTargetMarkup([target],false),/>—</)
+  target.amount=15.5
+  assert.equal(rest().match(/15,5 <small>s<\/small>/g).length,1)
+  assert.doesNotMatch(rest(),/weight|empty-load/)
+  target.unit='min'
+  target.amount=2
+  assert.match(context.plannerTargetMarkup([target],false),/2<\/b> <small>min<\/small>/)
+  assert.equal(rest().match(/2 <small>min<\/small>/g).length,1)
+})
+
+test('Rest combina minutos e segundos no Planner e na execução, inclusive nos treinos anteriores',()=>{
+  for(const [amount,unit,expected] of [[1.5,'min','01:30'],[90,'s','01:30'],[62.5,'s','01:02,5'],[1.1,'min','01:06']]){
+    const target={...goal(amount),unit,rest:true}
+    const planner=context.plannerTargetMarkup([target],false)
+    const workout=context.workoutRow({name:'Rest'},[target,target],null)
+    assert.equal(planner.replace(/<[^>]+>/g,''),expected)
+    assert.equal(workout.replace(/<[^>]+>/g,''),'Rest'+expected)
+  }
+})
+
 test('Peso depende das cargas ativas, incluindo o intervalo e a carga feminina',()=>{
   const station=()=>({levels:[{exerciseId:'a',targets:{a:goal(8),b:goal(5,12)}}]})
   const plan={levels:['Warmup'],order:['x'],interval:'y',stations:{x:station(),y:station()}}
@@ -53,6 +77,15 @@ test('séries multiplicam a meta uma vez e mantêm o peso na coluna própria',()
   assert.match(html,/2 × <\/span>3 <small>rep\.<\/small>.*class="weight">80%/)
   assert.equal(html.match(/Deadlift/g).length,1)
   assert.doesNotMatch(render([goal(3)]),/×/)
+})
+
+test('EMOM e Tabata separam as etapas consecutivas da meta de cada etapa',()=>{
+  for(const target of [goal(8),{...goal(20),unit:'s'}]){
+    const html=context.workoutRow({name:'Air Squat'},[target,target],null,false,3,'',true)
+    assert.match(html,/Air Squat .*3 etapas/)
+    assert.doesNotMatch(html,/×/)
+    assert.ok(html.includes('class="goal-value">'+target.amount+' '))
+  }
 })
 
 test('a meta comum aparece uma vez e cada variação permanece na coluna do nível',()=>{

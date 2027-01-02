@@ -80,7 +80,9 @@ No **Planner**, selecione **Warmup** ou **WOD** e clique no formato ao lado das 
 
 Em EMOM e Tabata, o exercício de intervalo ocupa uma etapa própria antes de cada exercício. Em listas longas no notebook, a tela acompanha a etapa destacada e mantém os nomes dos níveis no topo. Em Ladder e Death By…, o intervalo conserva a meta configurada.
 
-Para ajustar minutos, segundos ou voltas, digite o valor ou use os botões **−** e **+**. As setas do teclado também funcionam quando o campo está em foco.
+O treino e o **Rest** usam o controle **Tempo em foco**. Selecione **Minutos** ou **Segundos** para mudar os atalhos abaixo do relógio. O campo destacado aceita digitação e as setas para cima e para baixo ajustam uma unidade por vez. Os atalhos à esquerda subtraem e os da direita somam **1, 2 ou 5 minutos** ou **5, 15 ou 30 segundos**. O campo **Voltas** mantém os botões **−** e **+**.
+
+Os ajustes param entre **0 e 99 minutos** e entre **0 e 59 segundos**, sem alterar o outro campo. Com 2 minutos, **−5** leva a zero. Com 50 segundos, **+15** leva a 59. A duração total do treino precisa ser positiva.
 
 ### Treinar com ou sem níveis
 
@@ -157,6 +159,16 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, um
 
 ## Montar a sequência
 
+### Descanso
+
+Em **Todos**, sem filtro de categoria, busque **Rest**, **descanso** ou **pausa**. Arraste **Rest** para a posição desejada. A ampulheta identifica o descanso. Sem duração, o Planner mostra um traço e a execução mostra apenas **Rest**.
+
+Use o lápis para ajustar **Minutos** e **Segundos** separadamente. Os segundos aceitam vírgula ou ponto decimal. Uma pausa de 1 minuto e 30 segundos aparece como **01:30**. Treinos antigos com **1,5 min** ou **90 s** abrem com esses mesmos valores nos dois campos. Para remover a duração, use **Limpar** ou deixe os dois campos zerados ou vazios. Confirme em **Concluir**.
+
+Para repetir o descanso, use **Entre exercícios**. **Séries seguidas** fica desabilitado para Rest. Use **Duplicar** para criar outra pausa com duração independente. Cada pausa vale para todos os níveis, não soma pontos e não tem carga ou variações. O descanso faz parte do tempo total. EMOM e Tabata mantêm a duração fixa de suas etapas.
+
+### Exercícios e ordem
+
 - Escolha **Todos**, **CrossFit** ou **HYROX**. Combine a modalidade com uma categoria e uma busca por nome ou equipamento. Experimente `corrida`, `pular corda`, `barra`, `argolas` ou `kettlebell`.
 - Busque `sem equipamento`, `sem equipamentos`, `peso corporal` ou `calistenia` para encontrar os 32 movimentos que dispensam acessórios. A busca combina os termos de cada variação. Com **Core** ativo, `pranchas com toque no ombro` encontra Plank Shoulder Tap na família Dynamic Plank.
 - Use o **×** ou pressione **Esc** na busca para apagar o texto e manter os filtros. Clique novamente na categoria ativa para desmarcá-la e em **Todos** para ver as duas modalidades.
@@ -175,7 +187,7 @@ Por exemplo, configure Bent-Over Row com **25 s e 2,5 kg** no Warmup. No WOD, um
 
 ## Catálogo e metas iniciais
 
-O Planner reúne 101 movimentos em 57 entradas, com 18 famílias e 39 exercícios individuais. O filtro **CrossFit** reúne 97 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
+O Planner reúne 101 movimentos em 18 famílias e 39 exercícios individuais. Com **Rest**, o catálogo tem 58 entradas. O filtro **CrossFit** reúne 97 movimentos, incluindo adaptações de WODs. O filtro **HYROX** mostra Running e as oito estações na ordem da prova. Running, SkiErg, Rowing, Farmer’s Carry e Wall Ball aparecem nos dois filtros.
 
 As metas são sugestões editáveis para Warmup e WOD. As cargas começam em branco. As referências do catálogo são a [prova HYROX](https://hyrox.com/the-fitness-race/), a [biblioteca de movimentos do CrossFit](https://www.crossfit.com/crossfit-movements) e treinos publicados, incluindo [bicicleta ergométrica](https://www.crossfit.com/240313), [SkiErg](https://www.crossfit.com/231117), [Reverse Lunge](https://www.crossfit.com/231229), [Bent-Over Row](https://games.crossfit.com/workouts/open/2026/2?division=12&scaled=2) e [variações de Burpee](https://www.crossfit.com/workout/2025).
 
@@ -280,7 +292,9 @@ Os padrões editáveis são **Warmup** em RFT com duas voltas em até oito minut
 
 Com intervalo, faça o exercício destacado antes de cada item. Por exemplo, ao usar Stationary Bike como intervalo, pedale antes de cada exercício. Cada meta vale por trecho. Some a meta à leitura atual do visor da bicicleta. Sem intervalo, percorra a lista uma vez por volta.
 
-- Defina o tempo total da seção no **Planner**. O relógio principal e a barra de progresso cobrem todas as voltas. Em EMOM, Death By… e Tabata, os segundos da etapa aparecem junto à instrução. EMOM e Death By… usam minutos inteiros. Tabata dura quatro minutos.
+- Defina o tempo total da seção no **Planner**. O relógio principal e a barra de progresso cobrem todas as voltas. O resumo da Ladder inclui a progressão e o limite de tempo. O Tabata tem duração fixa de quatro minutos.
+- O cabeçalho do Warmup e do WOD mantém a regra do formato visível durante a preparação, o treino e a pausa, inclusive na sequência expandida e no modo somente quadro. Em **RFT**, “7 voltas” indica o total planejado. Na **Ladder**, cada valor da progressão corresponde a uma volta.
+- Em **EMOM**, **Death By…** e **Tabata**, os segundos da etapa aparecem junto à instrução. EMOM e Death By… usam minutos inteiros. No EMOM e no Tabata, séries consecutivas aparecem como etapas junto ao nome do exercício e a meta vale para cada etapa. Durante o descanso do Tabata, o destaque antecipa o próximo exercício e desaparece no descanso final.
 - **Iniciar** começa uma preparação de dez segundos. Depois, o relógio segue automaticamente até 00:00 em todos os formatos. O painel emite bipes durante a preparação e nos dez segundos finais, além dos sinais de início, transição e fim.
 - Use **Pausar**, **Continuar** e **Reiniciar** para controlar o cronômetro. Trocar de aba no painel pausa a contagem.
 - No Warmup e no WOD, use **Alt + ←** para abrir o Warmup e **Alt + →** para abrir o WOD. No Planner, os mesmos atalhos transferem exercícios.

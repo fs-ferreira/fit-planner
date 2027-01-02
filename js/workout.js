@@ -4,7 +4,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   const { $ } = UI
   const stageName=(plan,id)=>Stations.heading(plan.stations[id]).name
   const { names, samePlan } = Plans
-  const { formats, timeline, rotatesStations, clockText, stageInfo } = WorkoutFormats
+  const { formatTitle, readyInstruction, highlightedStation, rotatesStations, clockText, stageInfo } = WorkoutFormats
   const display=$('#display')
   const sheet=$('#workout-sequence')
   const expand=$('#expand-sequence')
@@ -25,7 +25,9 @@ function createWorkout(plans, {enableAudio, beep}) {
     display.classList.toggle('expanded',board || expand.getAttribute('aria-expanded')==='true')
     $('#board-heading').hidden=!board
     $('#board-toggle').setAttribute('aria-checked',String(!board))
-    $('#board-section').textContent=names[index]+' · '+formats[current.plan.format.type][0]
+    const title=names[index]+' · '+formatTitle(current.plan.format)
+    $('#session-mode').textContent=title
+    $('#board-section').textContent=title
     $('#board-name').textContent=name || ''
     $('#board-cap').textContent=clockText(current.plan.format.duration)
   }
@@ -115,7 +117,7 @@ function createWorkout(plans, {enableAudio, beep}) {
       ?'Adicione um exercício à sequência de '+names[i]+' no Planner.'
       :issue.message || 'Revise as metas e unidades desta seção no Planner.'
     for(const button of [$('#play'),$('#reset'),$('#adjust-loads')]) button.disabled=Boolean(issue)
-    $('#session-mode').textContent=names[i]+' · '+formats[current.plan.format.type][0]
+    $('#adjust-loads').hidden=!Plans.selectedIds(current.plan).some(id=>!Stations.isRest(current.plan.stations[id]))
     sheet.scrollTop=0
     renderHeadings()
     renderList()
@@ -148,10 +150,8 @@ function createWorkout(plans, {enableAudio, beep}) {
     const varied=Plans.selectedIds(plan).filter(id=>Stations.varied(plan.stations[id])).length
     display.classList.toggle('compact',plan.order.length+varied>5 || plan.levels.length>=3)
     renderSequence(plan,current.step)
-    if(plan.order.length && rotatesStations(plan.format.type)){
-      const order=timeline(plan)
-      const inRest=stageInfo(current).rest && current.step<7
-      const next=order[(current.step+(inRest?1:0))%order.length]
+    const next=highlightedStation(current)
+    if(next){
       $('#interval').classList.toggle('current-step',plan.interval===next)
       for(const [i,row] of Array.from($('#stations').children).entries()){
         row.classList.toggle('current-step',plan.order[i]===next)
@@ -168,16 +168,15 @@ function createWorkout(plans, {enableAudio, beep}) {
     const prep=phase==='prep'
     const warning=active && seconds<=10
     const labels={
-      ready:'Tempo definido',prep:'Prepare-se',
+      ready:readyInstruction(plan.format),prep:'Prepare-se',
       work:warning?'Últimos segundos':'Tempo restante',
       done:'Tempo encerrado'
     }
     let status=labels[phase]
     if(stage.seconds!==undefined){
-      const order=timeline(plan)
-      const next=order[step%order.length]
-      if(type==='death') status='Meta · '+(step+1)+' por exercício'
-      else if(stage.rest) status=step===7?'Descanso final':'Descanso · A seguir, '+stageName(plan,order[(step+1)%order.length])
+      const next=highlightedStation(current)
+      if(type==='death') status='Repita a sequência · Meta '+(step+1)
+      else if(stage.rest) status=next?'Descanso · A seguir, '+stageName(plan,next):'Descanso final'
       else status=stageName(plan,next)
       status+=' · '+stage.seconds+' s'
     }
@@ -201,6 +200,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   function finish(){
     current.running=false
     current.phase='done'
+    sheet.querySelector('.current-step')?.classList.remove('current-step')
     beep(880,.3)
     beep(660,.3,.25)
     beep(440,.9,.5)
@@ -267,6 +267,7 @@ function createWorkout(plans, {enableAudio, beep}) {
   $('#reset').onclick=reset
   const editLoads=createSessionLoads(plan=>{
     current.plan=samePlan(current.base,plan)?current.base:plan
+    updateBoard()
     renderHeadings()
     renderList()
   })

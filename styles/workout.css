@@ -105,13 +105,18 @@ main {
 .clock .primary { min-width: 13vw; }
 
 #mode {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+#session-mode { flex: none; max-width: 100%; text-wrap: balance; }
+
 #session-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: .86em;
   font-weight: var(--semibold);
   text-transform: none;
@@ -119,7 +124,7 @@ main {
   color: var(--gray);
 }
 
-#session-name:not(:empty)::before { content: ' · '; }
+#session-name:not(:empty)::before { content: '·'; margin-inline: .35em; }
 #adjust-loads.adjusted { background: var(--tint); border-color: var(--accent-border); }
 
 #display .heading {

@@ -303,11 +303,115 @@ test('os planos antigos preservam estações válidas e pesos sem unidade', () =
   assert.equal(wod.interval, null)
 })
 
+test('Tempo em foco limita cada ajuste ao intervalo do campo selecionado',()=>{
+  const {WorkoutFormats:{clampDurationPart,restParts}}=setup()
+  assert.equal(clampDurationPart(2-5,'min'),0)
+  assert.equal(clampDurationPart(98+5,'min'),99)
+  assert.equal(clampDurationPart(50+30,'s'),59)
+  assert.equal(clampDurationPart(12.5-15,'s'),0)
+  assert.equal(clampDurationPart(12.5+15,'s'),27.5)
+  assert.equal(clampDurationPart(59.5,'s'),59)
+  const rest=restParts({amount:120,unit:'min'})
+  assert.equal(rest.minutes,99)
+  assert.equal(rest.seconds,59)
+})
+
+test('Rest aparece em Todos e aceita uma duração opcional sem pontuar em categorias',()=>{
+  const {Families,Plans,Stations}=setup()
+  for(const term of ['Rest','descanso','pausa']){
+    assert.equal(Families.search(term)[0].family.id,'rest')
+  }
+  assert.equal(Families.search('descanso','','cardio').length,0)
+  const [plan]=Plans.emptyPlans()
+  const rest=Stations.create('rest',0,1)
+  Plans.insert(plan,rest)
+  assert.equal(Plans.validateDrafts([plan]),null)
+  assert.equal(Stations.active(rest)[0].amount,null)
+  assert.deepEqual(Stations.counts([rest],0),Stations.counts([],0))
+  for(const value of [0,-1,NaN,Infinity,'30',undefined]){
+    assert.equal(Stations.setRestDuration(rest,value),false)
+  }
+  assert.equal(Stations.setRestDuration(rest,12.5),true)
+  assert.equal(Stations.active(rest)[0].amount,12.5)
+  assert.equal(Stations.setRestDuration(rest,null),true)
+  assert.equal(Stations.active(rest)[0].amount,null)
+  assert.equal(Plans.validTarget({amount:null,unit:'s',weight:null,weightUnit:'kg'}),false)
+})
+
+test('Rest mantém uma duração por ocorrência ao duplicar, copiar, mudar níveis e recarregar',()=>{
+  const {Plans,Stations,WorkoutLibrary,WorkoutFormats}=setup()
+  const plans=Plans.normalizePlans()
+  const wod=plans[1]
+  const rest=Stations.create('rest',1,2)
+  Plans.insert(wod,rest,1)
+  const copy=Plans.duplicate(wod,rest.id)
+  Stations.setRestDuration(rest,30.5)
+  plans[0]=Plans.pasteSequence(plans[0],Plans.copySequence(wod))
+  assert.equal(Stations.active(plans[0].stations[plans[0].order[1]])[0].amount,30.5)
+  assert.ok(WorkoutLibrary.save('Com descanso',plans).entry)
+  const saved=WorkoutLibrary.list()[0].plans[1]
+  assert.ok(Plans.samePlan(saved,wod))
+  const adjusted=Plans.withSessionLoads(saved,[{id:rest.id,unit:'kg',values:['2','3']}]).plan
+  assert.ok(Plans.samePlan(adjusted,saved))
+  for(const station of Object.values(saved.stations)) Stations.remap(station,[0,1,1])
+  saved.levels.push('Extra')
+  assert.equal(Plans.validateDrafts([saved]),null)
+  for(const type of ['emom','tabata','death','ladder']){
+    saved.format={type,metric:'reps',steps:[9,6,3]}
+    for(const id of [rest.id,copy]){
+      const targets=WorkoutFormats.displayedTargets(saved,id,2)
+      assert.equal(targets.length,3)
+      assert.ok(targets.every(t=>t.unit==='s' && t.amount===(id===copy?null:30.5) && !Stations.hasLoad(t)))
+    }
+  }
+})
+
+test('Rest em minutos pode ser intervalo e volta à posição original sem séries',()=>{
+  const {Plans,Stations,WorkoutFormats,WorkoutLibrary}=setup()
+  const plans=Plans.normalizePlans()
+  const plan=plans[1]
+  Plans.clearIntervalExercise(plan)
+  const rest=Stations.create('rest',1,2)
+  Plans.insert(plan,rest,1)
+  assert.equal(Stations.setRestDuration(rest,1.5,'min'),true)
+  assert.equal(Stations.setRestDuration(rest,2,'m'),false)
+  assert.equal(Stations.setRestDuration(plan.stations.bike,2,'min'),false)
+  assert.ok(Stations.active(rest).every(t=>t.unit==='min' && t.amount===1.5))
+  Plans.setIntervalExercise(plan,1)
+  assert.equal(plan.interval,rest.id)
+  assert.equal(WorkoutFormats.timeline(plan).join(),plan.order.flatMap(id=>[rest.id,id]).join())
+  assert.ok(WorkoutLibrary.save('Pausa em minutos',plans).entry)
+  const saved=WorkoutLibrary.list()[0].plans[1]
+  assert.ok(Plans.samePlan(saved,plan))
+  assert.equal(Plans.clearIntervalExercise(saved),1)
+  assert.equal(saved.order[1],rest.id)
+  const duplicate=Plans.duplicate(saved,rest.id)
+  assert.ok(Stations.setRestDuration(saved.stations[duplicate],30,'s'))
+  assert.equal(saved.stations[rest.id].unit,'min')
+  assert.equal(saved.stations[duplicate].unit,'s')
+  saved.stations[rest.id].sets=2
+  assert.equal(Plans.validateDrafts([saved]).conflict,rest.id)
+})
+
+test('a leitura de Rest descarta séries, pesos e durações inválidas',()=>{
+  const {Stations,Plans}=setup()
+  const plan=Plans.emptyPlans()[1]
+  const rest=Stations.create('rest',1,2)
+  Plans.insert(plan,rest)
+  rest.sets=3
+  rest.splitWeights=true
+  rest.levels[0].targets.rest={amount:-3,weight:25}
+  rest.levels[1].targets.rest.amount=12
+  assert.equal(Plans.validateDrafts([plan]).conflict,rest.id)
+  const saved=Plans.normalizePlans([null,plan])[1].stations[rest.id]
+  assert.ok(Plans.samePlan(saved,Stations.create('rest',1,2,rest.id)))
+})
+
 test('o catálogo reúne 18 famílias, incluindo 24 combinações de barra, e mantém os filtros',()=>{
   const { Families,CatalogData }=setup()
-  assert.equal(Families.entries.length,57)
+  assert.equal(Families.entries.length,58)
   assert.equal(Families.entries.filter(f=>f.variants.length>1).length,18)
-  assert.equal(CatalogData.exerciseIds.length,101)
+  assert.equal(CatalogData.exerciseIds.length,102)
   assert.equal(Families.search('','CrossFit').flatMap(f=>f.matches).length,97)
   assert.equal(Families.search('','HYROX').length,9)
   assert.equal(Families.search('joelhos','CrossFit','upper')[0].family.id,'pushUps')
@@ -593,6 +697,60 @@ test('as alterações ficam no rascunho e unidades incompatíveis impedem a apli
   assert.equal(Plans.validateDrafts(drafts).conflict, 'bike')
   assert.equal(plans[1].stations.bike.unit, 'cal')
   assert.equal(Plans.validateDrafts(plans), null)
+})
+
+test('RFT exibe o total prescrito e um único limite para todas as voltas',()=>{
+  const {WorkoutFormats:f}=setup()
+  assert.equal(f.formatTitle(f.defaultFormat(0)),'RFT · 2 voltas')
+  for(const [rounds,text] of [[1,'1 volta'],[7,'7 voltas'],[999,'999 voltas']]){
+    const format={type:'rft',duration:2100,rounds}
+    assert.equal(f.formatTitle(format),'RFT · '+text)
+    assert.equal(f.formatTitle(format,true),'RFT · '+text)
+    assert.equal(f.formatSummary(format),text+' · 35:00')
+  }
+})
+
+test('os oito formatos identificam o objetivo na execução e a duração no Planner',()=>{
+  const {WorkoutFormats:f}=setup()
+  const cases=[
+    [{type:'amrap'},/Máximo de voltas/],
+    [{type:'time'},/1 volta/],
+    [{type:'emom'},/1 etapa por minuto/],
+    [{type:'tabata'},/8 × 20 s \/ 10 s/],
+    [{type:'chipper'},/1 passagem em ordem/],
+    [{type:'rft',rounds:4},/4 voltas/],
+    [{type:'ladder',metric:'reps',steps:[21,15,9]},/3 voltas/],
+    [{type:'death'},/\+1 por minuto/]
+  ]
+  assert.equal(cases.length,Object.keys(f.formats).length)
+  for(const [params,rule] of cases){
+    const format={...params,duration:240}
+    assert.match(f.formatTitle(format),rule)
+    assert.ok(f.readyInstruction(format))
+    assert.match(f.formatSummary(format),/04:00$/)
+  }
+  assert.equal(f.formatSummary({type:'ladder',metric:'kg',steps:[2.5,5],duration:735}),'2,5–5 kg · 12:15')
+})
+
+test('o destaque acompanha o intervalo e o próximo exercício e termina no último descanso',()=>{
+  const {Plans,WorkoutFormats:f}=setup()
+  const [plan]=Plans.normalizePlans()
+  plan.format={type:'tabata',duration:240}
+  const current={plan,phase:'work',duration:240,remaining:240000}
+  function station(remaining){
+    current.remaining=remaining*1000
+    return f.highlightedStation({...current,...f.stageInfo(current)})
+  }
+  assert.equal(station(240),'bike')
+  assert.equal(station(220),'lunge')
+  assert.equal(station(210),'lunge')
+  assert.equal(station(11),'press')
+  assert.equal(station(10),null)
+  plan.format.type='emom'
+  assert.equal(station(180),'lunge')
+  assert.equal(station(1),'row')
+  current.phase='done'
+  assert.equal(station(0),null)
 })
 
 test('Ladder e Death By preservam o intervalo e as metas salvas', () => {

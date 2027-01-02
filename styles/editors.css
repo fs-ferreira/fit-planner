@@ -36,10 +36,21 @@
 .repeat-option label[hidden] { display: none; }
 .repeat-option input[type=radio] { width: 17px; height: 17px; accent-color: var(--primary); }
 .repeat-option label:has(:checked) { color: var(--accent); }
+.repeat-option label:has(:disabled) { color: var(--gray); opacity: .6; cursor: default; }
 #set-stepper { width: 138px; margin-left: auto; }
 #set-stepper[inert] { opacity: .45; }
 #set-stepper .field { height: 42px; }
 
+#rest-dialog { width: 30.5rem; padding: var(--space-6) 1.625rem; }
+#rest-dialog .heading { margin-bottom: 1.875rem; }
+#rest-heading { margin: 0; font-size: 1.3125rem; letter-spacing: -.025em; }
+#rest-heading .exercise { width: var(--size-md); }
+#clear-rest { margin-right: calc(-1 * var(--space-2)); }
+#rest-dialog .buttons {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+#rest-dialog .buttons button { --button-size: 2.75rem; }
 #target-heading .exercise { width: var(--size); }
 
 #movement-options {
@@ -193,16 +204,18 @@
   gap: var(--space-4) var(--space-3);
 }
 
-#format-form[data-type="rft"] #format-fields {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-#duration-fields:not([hidden]), #ladder-fields:not([hidden]) {
-  display: contents;
-}
-
-#minutes-field {
+#format-fields .duration-fields {
   grid-column: 1 / -1;
+}
+#rounds-field {
+  grid-column: 1 / -1;
+  width: min(100%,17.5rem);
+  justify-self: center;
+  text-align: center;
+}
+
+#ladder-fields:not([hidden]) {
+  display: contents;
 }
 
 #steps {

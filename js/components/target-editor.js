@@ -7,7 +7,9 @@ function createTargetEditor({getPlan,getSection,onChange}){
   const {formatNumber,readDecimal}=WorkoutFormats
   const {setupChoice,setChoice}=Choice
   let station,family,inserting,position,choosing,lift
-  const editor=createEditor('target',()=>onChange(station.id,inserting))
+  const changed=()=>onChange(station.id,inserting)
+  const editor=createEditor('target',changed)
+  const editRest=createRestEditor(changed,commit)
   const {form:targetForm,dialog:targetDialog}=editor
   const targetUnit=targetForm.elements.unit
   const weightUnit=targetForm.elements.weightUnit
@@ -193,6 +195,8 @@ function createTargetEditor({getPlan,getSection,onChange}){
     position=index
     station=addition??structuredClone(plan.stations[id])
     family=Families.byId.get(station.familyId)
+    const heading=icon(exercises[family.variants[0]].symbol,'exercise')+names[getSection()]+' · '+family.name
+    if(Stations.isRest(station)) return editRest(station,heading)
     lift=Stations.isLift(station)
     station.varyByLevel=!lift && station.varyByLevel
     const sharedLift=lift && station.levels.length>1
@@ -202,7 +206,7 @@ function createTargetEditor({getPlan,getSection,onChange}){
     choosing=false
     const targets=Stations.active(station)
     targetForm.querySelector('[type=submit]').textContent=inserting?'Adicionar':'Concluir'
-    $('#target-heading').innerHTML=icon(exercises[family.variants[0]].symbol,'exercise')+names[getSection()]+' · '+family.name
+    $('#target-heading').innerHTML=heading
     const loaded=targets.filter(Stations.hasLoad)
     setChoice(targetUnit,sharedValue(targets,'unit'))
     setChoice(weightUnit,loaded.length ? sharedValue(loaded,'weightUnit') : targets[0].weightUnit)
@@ -251,14 +255,17 @@ function createTargetEditor({getPlan,getSection,onChange}){
     else amounts.firstElementChild.select()
   }
 
+  function commit(){
+    if(inserting) return Plans.insert(getPlan(),station,position)
+    getPlan().stations[station.id]=station
+    return true
+  }
   editor.onSubmit(fail=>{
     if(choosing) return fail(fields.querySelector('.choice'),'Escolha o movimento para todos os níveis.')
     if(!capture(fail)) return
     if(weightUnit.disabled) station.splitWeights=false
     delete station.liftReview
-    if(inserting) return Plans.insert(getPlan(),station,position)
-    getPlan().stations[station.id]=station
-    return true
+    return commit()
   })
   return editTargets
 }

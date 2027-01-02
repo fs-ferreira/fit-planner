@@ -35,6 +35,7 @@
 
 #display.expanded #mode {
   grid-area: mode;
+  justify-content: flex-start;
   font-size: clamp(13px,1.1vw,21px);
 }
 

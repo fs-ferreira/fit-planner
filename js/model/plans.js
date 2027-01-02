@@ -161,6 +161,7 @@ const Plans = (() => {
     const parse=text=>text.trim()?WorkoutFormats.readDecimal(text):null
     for(const {id,values,femaleValues=values,unit} of rows){
       const station=next.stations[id]
+      if(Stations.isRest(station)) continue
       const ladder=loadLadder(plan) && id!==plan.interval
       if(!ladder) station.weightUnit=unit
       for(const [i,level] of station.levels.entries()){
@@ -197,6 +198,9 @@ const Plans = (() => {
           return {section,message:'Revise os movimentos de '+names[section]+'.'}
         }
         const targets=active(station)
+        if(Stations.isRest(station) && (station.sets!==1 || station.splitWeights || sharedValue(targets,'amount')==='')){
+          return {section,conflict:id}
+        }
         if(Stations.isLift(station) && (station.varyByLevel || station.liftReview || !sharedValue(targets,'amount'))){
           return {section,conflict:id}
         }

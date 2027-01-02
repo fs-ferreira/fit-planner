@@ -2,7 +2,7 @@
 
 function createLibrary({getDrafts, hasChanges, validate, load, saved: onSaved, discard, discardAffected, session, onSelection}) {
   const { $, iconButton, createEditor } = UI
-  const { formats, clockText } = WorkoutFormats
+  const { formatTitle, clockText } = WorkoutFormats
   const library = $('#library-dialog')
   const opener = $('#open-library')
   const list = $('#library-list')
@@ -28,7 +28,7 @@ function createLibrary({getDrafts, hasChanges, validate, load, saved: onSaved, d
     plans.forEach(({format}, i) => {
       const part = document.createElement('span')
       part.innerHTML = icon(i ? 'wod' : 'warmup')
-      part.append(Plans.names[i] + ' · ' + formats[format.type][0] + ' ' + clockText(format.duration))
+      part.append(Plans.names[i] + ' · ' + formatTitle(format,true) + ' · ' + clockText(format.duration))
       details.append(part)
     })
     return details
